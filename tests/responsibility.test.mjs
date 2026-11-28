@@ -249,3 +249,9 @@ test('reprise des dossiers existants', () => {
     'presumee',
   );
 });
+
+test('indemnisation attendue : date de réponse vide signalée sans tiret', () => {
+  const r = { origin: 'Transport', imputation: 'Transporteur', carrierSentAt: '2025-11-26' };
+  assert.match(indemnityInfo(r).text, /date de réponse attendue à renseigner/);
+  assert.doesNotMatch(indemnityInfo(r).text, /—/);
+});

@@ -3359,7 +3359,7 @@ export default function App() {
                           >
                             <CheckCircle2 size={16} /> Clôturer le dossier
                           </button>
-                          <small>Résultat et imputation, puis le dossier passe « Résolu ».</small>
+                          <small>Résultat et qui est en faute, puis le dossier passe « Résolu ».</small>
                         </div>
                       )}
                     <form
