@@ -18,7 +18,9 @@ test('imputation proposée seulement quand elle est certaine', () => {
   assert.equal(imputationFor('Fraude mauvais produit reçu'), 'Autre');
   // Peut venir de chez nous comme du transporteur : à choisir
   assert.equal(imputationFor('Colis perdu'), '');
-  assert.equal(imputationFor('Retard de livraison express'), '');
+  // Retards : transporteur proposé (modifiable)
+  assert.equal(imputationFor('Retard de livraison express'), 'Transporteur');
+  assert.equal(imputationFor('Retard de livraison classique'), 'Transporteur');
 });
 
 test('résultat → imputation, sans écraser un choix de l’agent', () => {

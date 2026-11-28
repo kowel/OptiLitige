@@ -1825,6 +1825,14 @@ export async function POST(req: Request) {
           return out({ error: e instanceof Error ? e.message : String(e) }, 400);
         }
         r.compensation = Number(b.compensation);
+        // Valeur du produit revenu chez nous et revendable : déduite du reste à charge
+        // (app/carrier-cost.mjs). Absente d'un formulaire ancien : valeur inchangée.
+        if (b.recovered !== undefined) {
+          const recovered = Number(b.recovered || 0);
+          if (!Number.isFinite(recovered) || recovered < 0)
+            return out({ error: 'Valeur récupérée invalide' }, 400);
+          r.recovered = Math.round(recovered * 100) / 100;
+        }
         // Date d'attribution : déclenche la notification « Dossier attribué »
         if (String(b.assignee || '') !== String(r.assignee || '')) r.assignedAt = now;
         r.assignee = String(b.assignee || '');

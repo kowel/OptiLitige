@@ -260,10 +260,15 @@ type NewDossierForm = Omit<Partial<Dossier>, 'amount' | 'disputeValue'> & {
 };
 // Formulaire de traitement d'un dossier : champs du dossier (montants tels que saisis) et
 // qualification de clôture ou motif de réouverture
-type EditForm = Omit<Partial<Dossier>, 'credit' | 'disputeValue' | 'compensation' | 'indemTps'> & {
+type EditForm = Omit<
+  Partial<Dossier>,
+  'credit' | 'disputeValue' | 'compensation' | 'indemTps' | 'recovered'
+> & {
   credit?: number | string;
   disputeValue?: number | string;
   compensation?: number | string;
+  /** Valeur du produit revenu et revendable (€), app/carrier-cost.mjs */
+  recovered?: number | string;
   indemTps?: number | string;
   verdict?: string;
   reason?: string;
@@ -1294,6 +1299,7 @@ export default function App() {
                 status: p.status,
                 statusSince: r.status !== p.status ? now : r.statusSince,
                 compensation: Number(p.compensation),
+                recovered: Number(p.recovered || 0),
                 assignee: p.assignee,
                 assignedAt: (p.assignee || '') !== (r.assignee || '') ? now : r.assignedAt,
                 outcome: p.outcome || '',
@@ -1626,6 +1632,7 @@ export default function App() {
       disputeValue: stakeOf(x),
       solco: x.solco || '',
       compensationState: x.compensationState || '',
+      recovered: x.recovered || 0,
       carrierDecision: x.carrierDecision || '',
       indemTps: x.indemTps || 0,
       followUp: followUpText(x.followUp),
@@ -3672,6 +3679,22 @@ export default function App() {
                           </button>
                         </div>
                       )}
+                      <label>
+                        Valeur récupérée (€)
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          disabled={!canEdit}
+                          value={edit.recovered ?? 0}
+                          onChange={(e) => setEdit({ ...edit, recovered: e.target.value })}
+                        />
+                        <small className="field-note">
+                          Produit revenu chez nous et revendable (ex. colis retourné après un
+                          retard, client remboursé) : sa valeur est déduite du reste à notre charge.
+                          0 si rien n’est revenu ; moins que le prix s’il revient abîmé.
+                        </small>
+                      </label>
                       <label>
                         Numéro de facture
                         <input

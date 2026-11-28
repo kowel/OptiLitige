@@ -17,6 +17,7 @@ test('PC de 3 000 € perdu, indemnisé 250 € au forfait : 2 750 € à notre 
   assert.deepEqual(carrierCostOf(lost), {
     refunded: 3000,
     compensated: 250,
+    recovered: 0,
     netLoss: 2750,
     value: 3000,
   });
@@ -90,4 +91,29 @@ test('Par transporteur : remboursé, indemnisé, reste à charge, couverture, pl
     top.map((t) => t.record.ref),
     ['IMP-1', 'IMP-2'],
   );
+});
+
+test('coût transporteur : la valeur récupérée (produit revenu, revendable) est déduite', () => {
+  // Retard, le client abandonne, le colis revient, client remboursé 1 000 €, pas d'indemnisation
+  const back = {
+    origin: 'Transport',
+    carrier: 'DPD',
+    imputation: 'Transporteur',
+    creditIssued: true,
+    credit: 1000,
+    compensation: 0,
+    recovered: 1000,
+  };
+  assert.deepEqual(carrierCostOf(back), {
+    refunded: 1000,
+    compensated: 0,
+    recovered: 1000,
+    netLoss: 0,
+    value: 0,
+  });
+  // Revenu abîmé : seule la part récupérée est déduite
+  assert.equal(carrierCostOf({ ...back, recovered: 600, compensation: 100 }).netLoss, 300);
+  const { total } = carrierCostStats([back, { ...back, recovered: 0 }]);
+  assert.equal(total.recovered, 1000);
+  assert.equal(total.netLoss, 1000);
 });
