@@ -16,6 +16,7 @@ const lost = {
 test('PC de 3 000 € perdu, indemnisé 250 € au forfait : 2 750 € à notre charge', () => {
   assert.deepEqual(carrierCostOf(lost), {
     refunded: 3000,
+    other: 0,
     compensated: 250,
     recovered: 0,
     netLoss: 2750,
@@ -106,6 +107,7 @@ test('coût transporteur : la valeur récupérée (produit revenu, revendable) e
   };
   assert.deepEqual(carrierCostOf(back), {
     refunded: 1000,
+    other: 0,
     compensated: 0,
     recovered: 1000,
     netLoss: 0,
@@ -116,4 +118,19 @@ test('coût transporteur : la valeur récupérée (produit revenu, revendable) e
   const { total } = carrierCostStats([back, { ...back, recovered: 0 }]);
   assert.equal(total.recovered, 1000);
   assert.equal(total.netLoss, 1000);
+});
+
+test('coût transporteur : produit renvoyé et frais comptés dans le reste à charge', () => {
+  const r = {
+    origin: 'Transport',
+    carrier: 'DPD',
+    imputation: 'Transporteur',
+    resent: 79.9,
+    fees: 6.5,
+    recovered: 49.9,
+    compensation: 0,
+  };
+  assert.equal(carrierCostOf(r).other, 86.4);
+  assert.equal(carrierCostOf(r).netLoss, 36.5);
+  assert.equal(carrierCostStats([r]).total.other, 86.4);
 });

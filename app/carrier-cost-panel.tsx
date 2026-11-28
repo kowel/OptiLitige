@@ -23,6 +23,7 @@ type CostRow = {
   refunded: number;
   compensated: number;
   recovered: number;
+  other: number;
   covered: number;
   netLoss: number;
   coverageRate: number | null;
@@ -44,6 +45,7 @@ const COLUMNS: [keyof CostRow, string][] = [
   ['dossiers', 'Dossiers faute transporteur'],
   ['value', 'Valeur des litiges'],
   ['refunded', 'Remboursé aux clients'],
+  ['other', 'Produits renvoyés et frais'],
   ['covered', 'Indemnisé par le transporteur'],
   ['recovered', 'Valeur récupérée'],
   ['netLoss', 'Reste à notre charge'],
@@ -246,9 +248,10 @@ export default function CarrierCostPanel({
           suivi transporteur.
         </li>
         <li>
-          <b>Reste à notre charge</b> : remboursé moins indemnisé moins valeur récupérée, dossier
-          par dossier (une indemnisation supérieure à l’avoir ne compense pas les autres dossiers).{' '}
-          <b>Couverture</b> : indemnisations ÷ remboursements, sur les dossiers remboursés.
+          <b>Reste à notre charge</b> : remboursé plus produits renvoyés et frais, moins indemnisé,
+          moins valeur récupérée, dossier par dossier (une indemnisation supérieure à l’avoir ne
+          compense pas les autres dossiers). <b>Couverture</b> : indemnisations ÷ remboursements,
+          sur les dossiers remboursés.
         </li>
         <li>
           Un produit renvoyé au client sans avoir n’apparaît pas dans « Remboursé » : sa valeur

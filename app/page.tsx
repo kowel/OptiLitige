@@ -65,7 +65,7 @@ import BulkBar from './bulk-bar';
 import MyDay from './my-day';
 import ReportView from './report-view';
 import ReportPeriod from './report-period';
-import TreatmentGuide, { GUIDE_HELP, SectionHint } from './treatment-guide';
+import TreatmentGuide, { GUIDE_HELP } from './treatment-guide';
 import HelpTip, { setHelpOpen, useHelpOpen } from './help-tip';
 import CarrierDelaySettings from './carrier-delay-settings';
 import PrefillBanner from './prefill-banner';
@@ -107,6 +107,9 @@ import RelancesPanel from './relances-panel';
 import PeriodPicker from './period-picker';
 import { inPeriod, periodLabel } from './period.mjs';
 import { openingEntry, participants } from './participants.mjs';
+import ResponsibilityPanel from './responsibility-panel';
+import { FAULT_OPTIONS, faultKey, parseFault } from './responsibility.mjs';
+import CostSummary from './cost-summary';
 import ListTools from './list-tools';
 import {
   EMPTY_ADVANCED,
@@ -136,13 +139,7 @@ import {
   stores,
   STORE_BRAND,
 } from './catalogs';
-import {
-  waitingCarrier,
-  overdueCarrier,
-  imputations,
-  noCarrierClaim,
-  followUpText,
-} from './followup';
+import { waitingCarrier, overdueCarrier, noCarrierClaim, followUpText } from './followup';
 import type {
   AdvancedFilters,
   AppData,
@@ -180,6 +177,7 @@ import {
   ArrowLeft,
   Sparkles,
   Truck,
+  UserRound,
   Monitor,
   Clock,
   Check,
@@ -262,8 +260,19 @@ type NewDossierForm = Omit<Partial<Dossier>, 'amount' | 'disputeValue'> & {
 // qualification de clôture ou motif de réouverture
 type EditForm = Omit<
   Partial<Dossier>,
-  'credit' | 'disputeValue' | 'compensation' | 'indemTps' | 'recovered'
+  | 'credit'
+  | 'disputeValue'
+  | 'compensation'
+  | 'indemTps'
+  | 'recovered'
+  | 'claimed'
+  | 'resent'
+  | 'fees'
 > & {
+  /** Montant réclamé au transporteur, produit renvoyé au client, frais engagés (€) */
+  claimed?: number | string;
+  resent?: number | string;
+  fees?: number | string;
   credit?: number | string;
   disputeValue?: number | string;
   compensation?: number | string;
@@ -1300,6 +1309,13 @@ export default function App() {
                 statusSince: r.status !== p.status ? now : r.statusSince,
                 compensation: Number(p.compensation),
                 recovered: Number(p.recovered || 0),
+                faultDetail: p.faultDetail || '',
+                faultState: p.imputation ? p.faultState || 'presumee' : '',
+                faultProof: p.faultProof || '',
+                carrierProof: p.carrierDecision === 'Refusé' && !!p.carrierProof,
+                claimed: Number(p.claimed || 0),
+                resent: Number(p.resent || 0),
+                fees: Number(p.fees || 0),
                 assignee: p.assignee,
                 assignedAt: (p.assignee || '') !== (r.assignee || '') ? now : r.assignedAt,
                 outcome: p.outcome || '',
@@ -1633,6 +1649,14 @@ export default function App() {
       solco: x.solco || '',
       compensationState: x.compensationState || '',
       recovered: x.recovered || 0,
+      // Responsabilité et montants (app/responsibility.mjs)
+      faultDetail: x.faultDetail || '',
+      faultState: x.faultState || '',
+      faultProof: x.faultProof || '',
+      carrierProof: !!x.carrierProof,
+      claimed: x.claimed || '',
+      resent: x.resent || 0,
+      fees: x.fees || 0,
       carrierDecision: x.carrierDecision || '',
       indemTps: x.indemTps || 0,
       followUp: followUpText(x.followUp),
@@ -2897,331 +2921,365 @@ export default function App() {
                   demo={demo}
                   admin={admin}
                 />
-                <div className={'detail-grid' + (guideOpen ? '' : ' no-guide')}>
+                {/* Où en est le dossier : dossier, transporteur, client, délai */}
+                <section className="detail-states" aria-label="Où en est le dossier">
+                  <div>
+                    <small>Dossier</small>
+                    <Badge status={r.status} />
+                  </div>
+                  <div>
+                    <small>Transporteur{r.carrier ? ' · ' + r.carrier : ''}</small>
+                    <span className="state-pill">
+                      {r.origin !== 'Transport' || noCarrierClaim.includes(String(r.imputation))
+                        ? 'Ne concerne pas'
+                        : r.carrierStatus || 'À transmettre'}
+                    </span>
+                  </div>
+                  <div>
+                    <small>Client</small>
+                    <span className="state-pill">{r.clientStage || '—'}</span>
+                  </div>
+                  <div>
+                    <small>
+                      {r.status === 'Résolu' ? 'Ouverture → clôture' : 'Depuis l’ouverture'}
+                    </small>
+                    <b>
+                      {r.status === 'Résolu' && !r.closed
+                        ? 'date à renseigner'
+                        : days(r.created, r.closed).toFixed(1).replace('.', ',') + ' jours'}
+                    </b>
+                  </div>
+                </section>
+                <div className="detail-grid detail-grid-v2">
                   <section className="panel detail-info">
-                    <div className="panel-heading">
-                      <h2>Informations du dossier</h2>
-                      <span className="panel-heading-actions">
-                        <span className={'priority ' + (r.priority === 'Haute' ? 'high' : '')}>
-                          Priorité {(r.priority || 'Normale').toLowerCase()}
+                    <div className="info-col">
+                      <div className="panel-heading">
+                        <h2>Informations du dossier</h2>
+                        <span className="panel-heading-actions">
+                          <span className={'priority ' + (r.priority === 'Haute' ? 'high' : '')}>
+                            Priorité {(r.priority || 'Normale').toLowerCase()}
+                          </span>
+                          {/* Correction des informations (montant, commande…) : responsables */}
+                          {admin && (
+                            <button
+                              type="button"
+                              className="secondary small-btn"
+                              onClick={() => setModal('edit-info')}
+                            >
+                              <Pencil size={14} /> Modifier
+                            </button>
+                          )}
                         </span>
-                        {/* Correction des informations (montant, commande…) : responsables */}
-                        {admin && (
-                          <button
-                            type="button"
-                            className="secondary small-btn"
-                            onClick={() => setModal('edit-info')}
-                          >
-                            <Pencil size={14} /> Modifier
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                    <div className="info-grid">
-                      {(
-                        [
-                          ['Enseigne', <BrandName key="brand" brand={r.brand} store={r.store} />],
-                          ['Type de produit', r.productType || 'Non renseigné'],
-                          ['Référence produit', r.productRef || '—'],
-                          ['Ticket / BT', [r.ticket, r.bt].filter(Boolean).join(' / ') || '—'],
-                          ['Résultat du litige', r.outcome || '—'],
-                          ['Imputation', r.imputation || '—'],
-                          ['Prise en charge', date(r.takenAt)],
-                          ['Demandeur', r.requester || r.creator],
+                      </div>
+                      <div className="info-grid">
+                        {(
                           [
-                            'Propriétaire du dossier',
-                            participants(r, data.members).owner?.name || '—',
-                          ],
-                          ['Compte client', r.customerAccount || '—'],
-                          ['Client', r.customer],
-                          ['Commande', r.order],
-                          // Seul le montant concerné par le litige s'affiche (toute la commande
-                          // ou une partie) ; le montant de commande repris reste dans l'export
-                          ['Montant concerné par le litige', money(stakeOf(r))],
-                          ['Type à l’ouverture', r.type],
-                          ['Transporteur', r.carrier || '—'],
-                          ['Origine', r.origin],
-                          ['Clôture', date(r.closed)],
-                          ['Réouverture(s)', r.reopened.map(date).join(', ') || '—'],
-                        ] as [string, ReactNode][]
-                      ).map(([label, value]) => (
-                        <div key={label}>
-                          <small>{label}</small>
-                          <strong>{value}</strong>
-                        </div>
-                      ))}
-                    </div>
-                    {/* Contentieux du client sur cette commande : responsables seulement */}
-                    {admin && (
-                      <DossierContentieux
-                        record={r}
-                        list={data.contentieux || []}
-                        busy={busy}
-                        onOpen={(focus) => {
-                          nav('contentieux');
-                          setCtFocus(focus);
-                        }}
-                        onLink={(c, accept) =>
-                          action({
-                            action: accept ? 'contentieux-link' : 'contentieux-decline',
-                            id: c.id,
-                            version: c.version,
-                            dossierId: r.id,
-                          } as ActionPayload)
-                        }
-                      />
-                    )}
-                    {r.carrierStatus && (
-                      <div className={'carrier-summary ' + (overdueCarrier(r) ? 'overdue' : '')}>
-                        <Truck size={18} />
-                        <div>
-                          <b>
-                            {r.carrierStatus}
-                            {overdueCarrier(r) ? ' · Relance à effectuer' : ''}
-                          </b>
-                          <p>
-                            {r.carrierCaseRef ? 'Réf. ' + r.carrierCaseRef + ' · ' : ''}Prochaine
-                            relance : {date(r.carrierFollowupAt)} · Réponse attendue :{' '}
-                            {date(r.carrierResponseDue)}
-                          </p>
-                          <p>Client : {r.clientStage || 'À préciser'}</p>
-                          <button className="text-btn" onClick={() => setModal('client')}>
-                            Mettre à jour le suivi client →
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                    <div className="description">
-                      <small>Description du signalement</small>
-                      <p>{r.description}</p>
-                    </div>
-                    {r.resolution && (
-                      <div className="resolution">
-                        <CheckCheck size={18} />
-                        <div>
-                          <b>Dernière résolution : {r.resolution.verdict}</b>
-                          <p>{r.resolution.reason}</p>
-                        </div>
-                      </div>
-                    )}
-                    {r.sourceData && (
-                      <details className="source-data">
-                        <summary>Données source Microsoft Lists · {r.sourceList}</summary>
-                        {Object.entries(r.sourceData).map(([k, v]) => (
-                          <div key={k}>
-                            <b>{k}</b>
-                            <span>{String(v ?? '')}</span>
+                            ['Enseigne', <BrandName key="brand" brand={r.brand} store={r.store} />],
+                            ['Type de produit', r.productType || 'Non renseigné'],
+                            ['Référence produit', r.productRef || '—'],
+                            ['Ticket / BT', [r.ticket, r.bt].filter(Boolean).join(' / ') || '—'],
+                            ['Résultat du litige', r.outcome || '—'],
+                            ['Imputation', r.imputation || '—'],
+                            ['Prise en charge', date(r.takenAt)],
+                            ['Demandeur', r.requester || r.creator],
+                            [
+                              'Propriétaire du dossier',
+                              participants(r, data.members).owner?.name || '—',
+                            ],
+                            ['Compte client', r.customerAccount || '—'],
+                            ['Client', r.customer],
+                            ['Commande', r.order],
+                            // Seul le montant concerné par le litige s'affiche (toute la commande
+                            // ou une partie) ; le montant de commande repris reste dans l'export
+                            ['Montant concerné par le litige', money(stakeOf(r))],
+                            ['Type à l’ouverture', r.type],
+                            ['Transporteur', r.carrier || '—'],
+                            ['Origine', r.origin],
+                            ['Clôture', date(r.closed)],
+                            ['Réouverture(s)', r.reopened.map(date).join(', ') || '—'],
+                          ] as [string, ReactNode][]
+                        ).map(([label, value]) => (
+                          <div key={label}>
+                            <small>{label}</small>
+                            <strong>{value}</strong>
                           </div>
                         ))}
-                      </details>
-                    )}
-                    <div className="detail-tabs">
-                      {['Échanges', 'Avoirs', 'Pièces jointes', 'Transporteur', 'Historique'].map(
-                        (t) => (
-                          <button
-                            className={tab === t ? 'active' : ''}
-                            key={t}
-                            onClick={() => setTab(t)}
-                          >
-                            {t}
-                            {t === 'Échanges' ? ' (' + r.comments.length + ')' : ''}
-                            {t === 'Pièces jointes'
-                              ? ' (' + (r.attachments || []).length + ')'
-                              : ''}
-                            {t === 'Avoirs' && (r.credits || []).length
-                              ? ' (' + (r.credits || []).length + ')'
-                              : ''}
-                          </button>
-                        ),
+                      </div>
+                      {/* Contentieux du client sur cette commande : responsables seulement */}
+                      {admin && (
+                        <DossierContentieux
+                          record={r}
+                          list={data.contentieux || []}
+                          busy={busy}
+                          onOpen={(focus) => {
+                            nav('contentieux');
+                            setCtFocus(focus);
+                          }}
+                          onLink={(c, accept) =>
+                            action({
+                              action: accept ? 'contentieux-link' : 'contentieux-decline',
+                              id: c.id,
+                              version: c.version,
+                              dossierId: r.id,
+                            } as ActionPayload)
+                          }
+                        />
+                      )}
+                      {r.carrierStatus && (
+                        <div className={'carrier-summary ' + (overdueCarrier(r) ? 'overdue' : '')}>
+                          <Truck size={18} />
+                          <div>
+                            <b>
+                              {r.carrierStatus}
+                              {overdueCarrier(r) ? ' · Relance à effectuer' : ''}
+                            </b>
+                            <p>
+                              {r.carrierCaseRef ? 'Réf. ' + r.carrierCaseRef + ' · ' : ''}Prochaine
+                              relance : {date(r.carrierFollowupAt)} · Réponse attendue :{' '}
+                              {date(r.carrierResponseDue)}
+                            </p>
+                            <p>Client : {r.clientStage || 'À préciser'}</p>
+                            <button className="text-btn" onClick={() => setModal('client')}>
+                              Mettre à jour le suivi client →
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                      <div className="description">
+                        <small>Description du signalement</small>
+                        <p>{r.description}</p>
+                      </div>
+                      {r.resolution && (
+                        <div className="resolution">
+                          <CheckCheck size={18} />
+                          <div>
+                            <b>Dernière résolution : {r.resolution.verdict}</b>
+                            <p>{r.resolution.reason}</p>
+                          </div>
+                        </div>
+                      )}
+                      {r.sourceData && (
+                        <details className="source-data">
+                          <summary>Données source Microsoft Lists · {r.sourceList}</summary>
+                          {Object.entries(r.sourceData).map(([k, v]) => (
+                            <div key={k}>
+                              <b>{k}</b>
+                              <span>{String(v ?? '')}</span>
+                            </div>
+                          ))}
+                        </details>
                       )}
                     </div>
-                    {tab === 'Échanges' ? (
-                      <>
-                        <HelpTip id="echanges" title="Échanges">
-                          <p>
-                            Tapez @ puis un nom pour prévenir un collègue (il reçoit une
-                            notification). Les messages des collègues apparaissent ici en direct.
-                            Pour être prévenu de tout ce qui se passe sur ce dossier : « Suivre ce
-                            dossier » en haut.
-                          </p>
-                        </HelpTip>
-                        <div className="comments">
-                          {/* En tête des échanges : ouverture du dossier (qui, quand) */}
-                          {(() => {
-                            const o = openingEntry(r, data.members);
-                            return o ? (
-                              <article className="comment comment-opening">
-                                <span className="avatar">{o.author[0]}</span>
-                                <div>
-                                  <b>{o.author}</b>
-                                  <time>
-                                    {o.withTime
-                                      ? 'Le ' + dateTime(o.date)
-                                      : 'Le ' +
-                                        new Date(o.date).toLocaleDateString('fr-FR', {
-                                          timeZone: 'UTC',
-                                        })}
-                                  </time>
-                                  <p>Ouverture du dossier</p>
-                                </div>
-                              </article>
-                            ) : null;
-                          })()}
-                          {r.comments.length ? (
-                            r.comments.map((c) => (
-                              <article
-                                key={c.id}
-                                className={
-                                  'comment' + (arrived.includes(c.id) ? ' just-arrived' : '')
-                                }
-                              >
-                                <span className="avatar">{c.author[0]}</span>
-                                <div>
-                                  <b>{c.author}</b>
-                                  <time>Le {dateTime(c.date)}</time>
-                                  <p>{c.text}</p>
-                                  {(c.mentions?.length as number) > 0 && (
-                                    <small className="mention">
-                                      {c
-                                        .mentions!.map(
-                                          (email: string) =>
-                                            '@' +
-                                            (data.members.find((m) => m.email === email)?.name ||
-                                              email),
-                                        )
-                                        .join(' ')}
-                                    </small>
-                                  )}
-                                </div>
-                              </article>
-                            ))
-                          ) : (
-                            <p className="muted">
-                              Aucun échange. Ajoutez une première note au dossier.
-                            </p>
-                          )}
-                        </div>
-                        <CommentComposer
-                          key={r.id}
-                          members={data.members}
-                          busy={busy}
-                          onSubmit={(text, mentions) =>
-                            action({
-                              action: 'comment',
-                              id: r.id,
-                              version: r.version,
-                              text,
-                              mentions,
-                            })
-                          }
-                        />
-                      </>
-                    ) : tab === 'Avoirs' ? (
-                      <>
-                        <HelpTip id="avoirs" title="Avoirs">
-                          <p>
-                            Le Service Litige demande l’avoir ici (motif, montant, imputation), fait
-                            l’avoir dans l’ERP, puis saisit son numéro et valide : l’avoir est émis.
-                            Les demandes en attente sont aussi regroupées dans « Avoirs à traiter ».
-                            La RC et le SAV consultent les avoirs sans pouvoir les modifier.
-                          </p>
-                        </HelpTip>
-                        <CreditPanel
-                          key={r.id}
-                          record={r}
-                          member={{ ...me, role: demo ? view : me.role }}
-                          settings={creditSettings}
-                          busy={busy}
-                          onAction={(payload) => action({ ...payload, id: r.id })}
-                        />
-                      </>
-                    ) : tab === 'Pièces jointes' ? (
-                      <>
-                        <HelpTip id="pieces-jointes" title="Pièces jointes">
-                          <p>
-                            Ajoutez photos, bons de livraison, preuves de dépôt ou e-mails
-                            (glisser-déposer, ou appareil photo sur téléphone). Ils sont visibles de
-                            tous les services et suivent le dossier.
-                          </p>
-                        </HelpTip>
-                        <Attachments
-                          key={r.id}
-                          record={r}
-                          member={me}
-                          demo={demo}
-                          onChanged={async (message: string) => {
-                            setError('');
-                            try {
-                              await fetchDetail(r.id);
-                              await load(true);
-                              setNotice(message);
-                            } catch (e) {
-                              setError(e instanceof Error ? e.message : String(e));
-                            }
-                          }}
-                        />
-                      </>
-                    ) : tab === 'Transporteur' ? (
-                      <>
-                        <HelpTip id="transporteur" title="Transporteur">
-                          <p>
-                            En haut, le formulaire de réclamation du transporteur, pré-rempli avec
-                            ce dossier : l’envoi direct arrivera avec son API ; en attendant, ouvrez
-                            le formulaire en ligne et collez-y le résumé. En bas, les e-mails aux
-                            commerciaux du transporteur, quand le service client tarde : choisissez
-                            un modèle, ouvrez l’e-mail dans votre messagerie, consignez-le, puis
-                            notez la date de transmission dans le traitement : les relances se
-                            programment seules.
-                          </p>
-                        </HelpTip>
-                        <CarrierPlatform
-                          record={r}
-                          canEdit={canEdit}
-                          forms={data.claimForms || {}}
-                        />
-                        <h3 className="transport-section-title">
-                          E-mails aux commerciaux du transporteur
-                        </h3>
-                        <TransportConversation
-                          key={
-                            'echanges-' +
-                            r.id +
-                            ':' +
-                            JSON.stringify(data.claimTemplates || []).length
-                          }
-                          record={r}
-                          me={me}
-                          templates={data.claimTemplates || DEFAULT_CLAIM_TEMPLATES}
-                          signatures={data.mailSignatures || DEFAULT_SIGNATURES}
-                          onSaveTemplates={(templates) =>
-                            action({ action: 'claim-templates', templates } as ActionPayload)
-                          }
-                          mailbox={data.mailbox || mailbox}
-                          connected={false}
-                          canEdit={canEdit}
-                          busy={busy}
-                          onSave={(message) =>
-                            action({ action: 'transport', id: r.id, version: r.version, message })
-                          }
-                        />
-                      </>
-                    ) : (
-                      <div className="timeline">
-                        {[...(r.history || [])].reverse().map((h, i: number) => (
-                          <div key={i}>
-                            <span />
-                            <div>
-                              <b>{h.text}</b>
-                              <p>
-                                {/* Les lignes « Migration » reprennent des dates sans heure */}
-                                {h.author} · le{' '}
-                                {h.author === 'Migration' ? date(h.date) : dateTime(h.date)}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
+                    <div className="tabs-col">
+                      <div className="detail-tabs">
+                        {['Échanges', 'Avoirs', 'Pièces jointes', 'Transporteur', 'Historique'].map(
+                          (t) => (
+                            <button
+                              className={tab === t ? 'active' : ''}
+                              key={t}
+                              onClick={() => setTab(t)}
+                            >
+                              {t}
+                              {t === 'Échanges' ? ' (' + r.comments.length + ')' : ''}
+                              {t === 'Pièces jointes'
+                                ? ' (' + (r.attachments || []).length + ')'
+                                : ''}
+                              {t === 'Avoirs' && (r.credits || []).length
+                                ? ' (' + (r.credits || []).length + ')'
+                                : ''}
+                            </button>
+                          ),
+                        )}
                       </div>
-                    )}
+                      {tab === 'Échanges' ? (
+                        <>
+                          <HelpTip id="echanges" title="Échanges">
+                            <p>
+                              Tapez @ puis un nom pour prévenir un collègue (il reçoit une
+                              notification). Les messages des collègues apparaissent ici en direct.
+                              Pour être prévenu de tout ce qui se passe sur ce dossier : « Suivre ce
+                              dossier » en haut.
+                            </p>
+                          </HelpTip>
+                          <div className="comments">
+                            {/* En tête des échanges : ouverture du dossier (qui, quand) */}
+                            {(() => {
+                              const o = openingEntry(r, data.members);
+                              return o ? (
+                                <article className="comment comment-opening">
+                                  <span className="avatar">{o.author[0]}</span>
+                                  <div>
+                                    <b>{o.author}</b>
+                                    <time>
+                                      {o.withTime
+                                        ? 'Le ' + dateTime(o.date)
+                                        : 'Le ' +
+                                          new Date(o.date).toLocaleDateString('fr-FR', {
+                                            timeZone: 'UTC',
+                                          })}
+                                    </time>
+                                    <p>Ouverture du dossier</p>
+                                  </div>
+                                </article>
+                              ) : null;
+                            })()}
+                            {r.comments.length ? (
+                              r.comments.map((c) => (
+                                <article
+                                  key={c.id}
+                                  className={
+                                    'comment' + (arrived.includes(c.id) ? ' just-arrived' : '')
+                                  }
+                                >
+                                  <span className="avatar">{c.author[0]}</span>
+                                  <div>
+                                    <b>{c.author}</b>
+                                    <time>Le {dateTime(c.date)}</time>
+                                    <p>{c.text}</p>
+                                    {(c.mentions?.length as number) > 0 && (
+                                      <small className="mention">
+                                        {c
+                                          .mentions!.map(
+                                            (email: string) =>
+                                              '@' +
+                                              (data.members.find((m) => m.email === email)?.name ||
+                                                email),
+                                          )
+                                          .join(' ')}
+                                      </small>
+                                    )}
+                                  </div>
+                                </article>
+                              ))
+                            ) : (
+                              <p className="muted">
+                                Aucun échange. Ajoutez une première note au dossier.
+                              </p>
+                            )}
+                          </div>
+                          <CommentComposer
+                            key={r.id}
+                            members={data.members}
+                            busy={busy}
+                            onSubmit={(text, mentions) =>
+                              action({
+                                action: 'comment',
+                                id: r.id,
+                                version: r.version,
+                                text,
+                                mentions,
+                              })
+                            }
+                          />
+                        </>
+                      ) : tab === 'Avoirs' ? (
+                        <>
+                          <HelpTip id="avoirs" title="Avoirs">
+                            <p>
+                              Le Service Litige demande l’avoir ici (motif, montant, imputation),
+                              fait l’avoir dans l’ERP, puis saisit son numéro et valide : l’avoir
+                              est émis. Les demandes en attente sont aussi regroupées dans « Avoirs
+                              à traiter ». La RC et le SAV consultent les avoirs sans pouvoir les
+                              modifier.
+                            </p>
+                          </HelpTip>
+                          <CreditPanel
+                            key={r.id}
+                            record={r}
+                            member={{ ...me, role: demo ? view : me.role }}
+                            settings={creditSettings}
+                            busy={busy}
+                            onAction={(payload) => action({ ...payload, id: r.id })}
+                          />
+                        </>
+                      ) : tab === 'Pièces jointes' ? (
+                        <>
+                          <HelpTip id="pieces-jointes" title="Pièces jointes">
+                            <p>
+                              Ajoutez photos, bons de livraison, preuves de dépôt ou e-mails
+                              (glisser-déposer, ou appareil photo sur téléphone). Ils sont visibles
+                              de tous les services et suivent le dossier.
+                            </p>
+                          </HelpTip>
+                          <Attachments
+                            key={r.id}
+                            record={r}
+                            member={me}
+                            demo={demo}
+                            onChanged={async (message: string) => {
+                              setError('');
+                              try {
+                                await fetchDetail(r.id);
+                                await load(true);
+                                setNotice(message);
+                              } catch (e) {
+                                setError(e instanceof Error ? e.message : String(e));
+                              }
+                            }}
+                          />
+                        </>
+                      ) : tab === 'Transporteur' ? (
+                        <>
+                          <HelpTip id="transporteur" title="Transporteur">
+                            <p>
+                              En haut, le formulaire de réclamation du transporteur, pré-rempli avec
+                              ce dossier : l’envoi direct arrivera avec son API ; en attendant,
+                              ouvrez le formulaire en ligne et collez-y le résumé. En bas, les
+                              e-mails aux commerciaux du transporteur, quand le service client tarde
+                              : choisissez un modèle, ouvrez l’e-mail dans votre messagerie,
+                              consignez-le, puis notez la date de transmission dans le traitement :
+                              les relances se programment seules.
+                            </p>
+                          </HelpTip>
+                          <CarrierPlatform
+                            record={r}
+                            canEdit={canEdit}
+                            forms={data.claimForms || {}}
+                          />
+                          <h3 className="transport-section-title">
+                            E-mails aux commerciaux du transporteur
+                          </h3>
+                          <TransportConversation
+                            key={
+                              'echanges-' +
+                              r.id +
+                              ':' +
+                              JSON.stringify(data.claimTemplates || []).length
+                            }
+                            record={r}
+                            me={me}
+                            templates={data.claimTemplates || DEFAULT_CLAIM_TEMPLATES}
+                            signatures={data.mailSignatures || DEFAULT_SIGNATURES}
+                            onSaveTemplates={(templates) =>
+                              action({ action: 'claim-templates', templates } as ActionPayload)
+                            }
+                            mailbox={data.mailbox || mailbox}
+                            connected={false}
+                            canEdit={canEdit}
+                            busy={busy}
+                            onSave={(message) =>
+                              action({ action: 'transport', id: r.id, version: r.version, message })
+                            }
+                          />
+                        </>
+                      ) : (
+                        <div className="timeline">
+                          {[...(r.history || [])].reverse().map((h, i: number) => (
+                            <div key={i}>
+                              <span />
+                              <div>
+                                <b>{h.text}</b>
+                                <p>
+                                  {/* Les lignes « Migration » reprennent des dates sans heure */}
+                                  {h.author} · le{' '}
+                                  {h.author === 'Migration' ? date(h.date) : dateTime(h.date)}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </section>
                   <section className="panel treatment">
                     <div className="panel-heading">
@@ -3273,6 +3331,12 @@ export default function App() {
                         </button>
                       )}
                     </div>
+                    {/* Qui fait quoi, et quand : repliable (bouton « Ouvrir l'aide » en haut de la fiche) */}
+                    {guideOpen && (
+                      <div className={'detail-guide inline' + (guideSlide ? ' slide-in' : '')}>
+                        <TreatmentGuide record={r} role={demo ? view : me.role} />
+                      </div>
+                    )}
                     <PrefillBanner
                       record={r}
                       canEdit={canEdit}
@@ -3287,7 +3351,11 @@ export default function App() {
                             type="button"
                             className="primary"
                             disabled={busy}
-                            onClick={() => setModal('close')}
+                            onClick={() => {
+                              // Fenêtre « Clôturer » : faute établie par défaut (case à décocher sinon)
+                              setEdit((e) => ({ ...e, faultState: 'etablie' }));
+                              setModal('close');
+                            }}
                           >
                             <CheckCircle2 size={16} /> Clôturer le dossier
                           </button>
@@ -3328,98 +3396,56 @@ export default function App() {
                         if (ok && goNext && next) openFromList(next);
                       }}
                     >
-                      <h3 className="first-step">1. Statut et prise en charge</h3>
-                      <SectionHint
-                        who={['Service Litige']}
-                        when="Dès l’arrivée du dossier (sous 24 h), puis à chaque changement d’étape"
-                      />
-                      <label>
-                        Statut du dossier
-                        <select
-                          value={edit.status}
-                          onChange={(e) => setEdit({ ...edit, status: e.target.value })}
-                        >
-                          {statuses
-                            .filter(
-                              (s) =>
-                                s === r.status ||
-                                (
-                                  {
-                                    Nouveau: ['Pris en charge'],
-                                    'Pris en charge': ['En attente RC', 'Résolu'],
-                                    'En attente RC': ['Pris en charge', 'Résolu'],
-                                    Résolu: ['Réouvert'],
-                                    Réouvert: ['Pris en charge', 'En attente RC', 'Résolu'],
-                                  } as Record<string, string[]>
-                                )[r.status].includes(s),
-                            )
-                            .filter(
-                              (s) =>
-                                canEdit ||
-                                s === r.status ||
-                                s === 'Réouvert' ||
-                                (r.status === 'En attente RC' && s === 'Pris en charge'),
-                            )
-                            .map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                        </select>
-                      </label>
-                      <label>
-                        Suivi par (facultatif)
-                        <select
-                          disabled={!canEdit}
-                          value={edit.assignee}
-                          onChange={(e) => setEdit({ ...edit, assignee: e.target.value })}
-                        >
-                          <option value="">Toute l’équipe</option>
-                          {data.members
-                            .filter((m) => treatsDisputes(m.role))
-                            .map((m) => (
-                              <option key={m.email} value={m.email}>
-                                {m.name}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <div
-                        className={
-                          'carrier-block' +
-                          (edit.carrierDecision === NOT_CARRIER ? ' not-concerned' : '')
-                        }
-                      >
-                        <h3>2. Réclamation au transporteur</h3>
-                        <SectionHint
-                          who={['Service Litige']}
-                          when="Juste après la prise en charge (litiges transport), puis à chaque relance"
-                        />
-                        {edit.carrierDecision === NOT_CARRIER && (
-                          <p className="not-concerned-note">
-                            Ne concerne pas le transporteur : rien à réclamer ni à relancer
-                            (décision en partie 3).
-                          </p>
-                        )}
+                      {/* Dossier : statut, suivi, valeur en litige */}
+                      <div className="treat-top">
                         <label>
-                          État du dossier transporteur
+                          Statut du dossier
                           <select
-                            disabled={!canEdit}
-                            value={edit.carrierStatus || 'À transmettre'}
-                            onChange={(e) => setEdit({ ...edit, carrierStatus: e.target.value })}
+                            value={edit.status}
+                            onChange={(e) => setEdit({ ...edit, status: e.target.value })}
                           >
-                            {!carrierStages.includes(edit.carrierStatus as string) &&
-                              edit.carrierStatus && <option>{edit.carrierStatus}</option>}
-                            {carrierStages.map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
+                            {statuses
+                              .filter(
+                                (s) =>
+                                  s === r.status ||
+                                  (
+                                    {
+                                      Nouveau: ['Pris en charge'],
+                                      'Pris en charge': ['En attente RC', 'Résolu'],
+                                      'En attente RC': ['Pris en charge', 'Résolu'],
+                                      Résolu: ['Réouvert'],
+                                      Réouvert: ['Pris en charge', 'En attente RC', 'Résolu'],
+                                    } as Record<string, string[]>
+                                  )[r.status].includes(s),
+                              )
+                              .filter(
+                                (s) =>
+                                  canEdit ||
+                                  s === r.status ||
+                                  s === 'Réouvert' ||
+                                  (r.status === 'En attente RC' && s === 'Pris en charge'),
+                              )
+                              .map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
                           </select>
                         </label>
                         <label>
-                          Référence de réclamation transporteur
-                          <input
+                          Suivi par (facultatif)
+                          <select
                             disabled={!canEdit}
-                            value={edit.carrierCaseRef}
-                            onChange={(e) => setEdit({ ...edit, carrierCaseRef: e.target.value })}
-                          />
+                            value={edit.assignee}
+                            onChange={(e) => setEdit({ ...edit, assignee: e.target.value })}
+                          >
+                            <option value="">Toute l’équipe</option>
+                            {data.members
+                              .filter((m) => treatsDisputes(m.role))
+                              .map((m) => (
+                                <option key={m.email} value={m.email}>
+                                  {m.name}
+                                </option>
+                              ))}
+                          </select>
                         </label>
                         <label>
                           Montant concerné par le litige (€)
@@ -3432,420 +3458,523 @@ export default function App() {
                             onChange={(e) => setEdit({ ...edit, disputeValue: e.target.value })}
                           />
                         </label>
-                        <label>
-                          Transmission au transporteur
-                          <input
-                            name="carrierSentAt"
-                            disabled={!canEdit}
-                            type="date"
-                            value={edit.carrierSentAt?.slice(0, 10) || ''}
-                            onChange={(e) =>
-                              // Relance et réponse attendue calculées seules (modifiables ensuite)
-                              setEdit({
-                                ...edit,
-                                ...autoCarrierDates(edit, e.target.value, carrierDelays),
-                              })
-                            }
-                          />
-                        </label>
-                        <label>
-                          Prochaine relance
-                          <span className="input-with-action">
-                            <input
-                              name="carrierFollowupAt"
-                              disabled={!canEdit}
-                              type="date"
-                              value={edit.carrierFollowupAt?.slice(0, 10) || ''}
-                              onChange={(e) =>
-                                setEdit({ ...edit, carrierFollowupAt: e.target.value })
-                              }
-                            />
-                            {canEdit && r.carrierSentAt && !r.carrierReplyAt && (
+                      </div>
+                      {/* Responsabilité : qui est en faute, qui paie, indemnisation (app/responsibility.mjs) */}
+                      <ResponsibilityPanel
+                        saved={r}
+                        preview={{ ...r, ...edit } as Dossier}
+                        canEdit={canEdit}
+                        onChange={(patch) => setTreat(patch as EditForm)}
+                      />
+                      <div className="lanes">
+                        <section className="lane" aria-label="Côté transporteur">
+                          <h3>
+                            <Truck size={16} /> Côté transporteur
+                            <span className="lane-tag">
+                              {canEdit ? 'modifiable' : 'lecture seule'}
+                            </span>
+                          </h3>
+                          {r.origin !== 'Transport' ? (
+                            <p className="lane-note">
+                              Litige d’origine interne : pas de dossier transporteur.
+                            </p>
+                          ) : noCarrierClaim.includes(String(edit.imputation)) ? (
+                            <>
+                              <p className="lane-note">
+                                Le transporteur n’est pas en faute : rien à lui réclamer (« Ne
+                                concerne pas le transporteur »).
+                              </p>
+                              {edit.carrierSentAt && (
+                                <p className="lane-note">
+                                  Réclamation close · réf. {edit.carrierCaseRef || '—'} · envoyée le{' '}
+                                  {date(edit.carrierSentAt)}
+                                  {edit.carrierReplyAt
+                                    ? ' · réponse le ' + date(edit.carrierReplyAt)
+                                    : ''}
+                                  {edit.faultProof ? ' · justificatif : ' + edit.faultProof : ''}
+                                </p>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              <h4>Réclamation</h4>
+                              <label>
+                                État du dossier transporteur
+                                <select
+                                  disabled={!canEdit}
+                                  value={edit.carrierStatus || 'À transmettre'}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, carrierStatus: e.target.value })
+                                  }
+                                >
+                                  {!carrierStages.includes(edit.carrierStatus as string) &&
+                                    edit.carrierStatus && <option>{edit.carrierStatus}</option>}
+                                  {carrierStages.map((s) => (
+                                    <option key={s}>{s}</option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label>
+                                Référence de réclamation transporteur
+                                <input
+                                  disabled={!canEdit}
+                                  value={edit.carrierCaseRef}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, carrierCaseRef: e.target.value })
+                                  }
+                                />
+                              </label>
+                              <label>
+                                Transmission au transporteur
+                                <input
+                                  name="carrierSentAt"
+                                  disabled={!canEdit}
+                                  type="date"
+                                  value={edit.carrierSentAt?.slice(0, 10) || ''}
+                                  onChange={(e) =>
+                                    // Relance et réponse attendue calculées seules (modifiables ensuite)
+                                    setEdit({
+                                      ...edit,
+                                      ...autoCarrierDates(edit, e.target.value, carrierDelays),
+                                    })
+                                  }
+                                />
+                              </label>
+                              <label>
+                                Prochaine relance
+                                <span className="input-with-action">
+                                  <input
+                                    name="carrierFollowupAt"
+                                    disabled={!canEdit}
+                                    type="date"
+                                    value={edit.carrierFollowupAt?.slice(0, 10) || ''}
+                                    onChange={(e) =>
+                                      setEdit({ ...edit, carrierFollowupAt: e.target.value })
+                                    }
+                                  />
+                                  {canEdit && r.carrierSentAt && !r.carrierReplyAt && (
+                                    <button
+                                      type="button"
+                                      className="secondary small-btn"
+                                      disabled={busy}
+                                      title={
+                                        'Note la relance et repousse la prochaine de ' +
+                                        carrierDelays.followupDays +
+                                        ' jours'
+                                      }
+                                      onClick={() => followupDone(r)}
+                                    >
+                                      <Check size={13} /> Relance faite
+                                    </button>
+                                  )}
+                                </span>
+                                <small className="field-note">
+                                  Calculée seule : transmission + {carrierDelays.followupDays}{' '}
+                                  jours, puis + {carrierDelays.followupDays} jours à chaque «
+                                  Relance faite ». Modifiable.
+                                </small>
+                              </label>
+                              <label>
+                                Réponse attendue le
+                                <input
+                                  name="carrierResponseDue"
+                                  disabled={!canEdit}
+                                  type="date"
+                                  value={edit.carrierResponseDue?.slice(0, 10) || ''}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, carrierResponseDue: e.target.value })
+                                  }
+                                />
+                                <small className="field-note">
+                                  Calculée seule : transmission + {carrierDelays.responseDays}{' '}
+                                  jours. Modifiable.
+                                </small>
+                              </label>
+                              <label>
+                                Montant réclamé au transporteur (€)
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  disabled={!canEdit}
+                                  value={edit.claimed ?? ''}
+                                  onChange={(e) => setEdit({ ...edit, claimed: e.target.value })}
+                                />
+                                <small className="field-note">
+                                  Ce que nous lui demandons (souvent un forfait).
+                                </small>
+                              </label>
+                              <h4>Réponse du transporteur</h4>
+                              <label hidden={edit.carrierDecision === NOT_CARRIER}>
+                                Réponse reçue le
+                                <input
+                                  name="carrierReplyAt"
+                                  disabled={!canEdit}
+                                  type="date"
+                                  value={edit.carrierReplyAt?.slice(0, 10) || ''}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, carrierReplyAt: e.target.value })
+                                  }
+                                />
+                              </label>
+                              {/* Issue de la réclamation : alimente les ratios acceptés / refusés */}
+                              <label>
+                                Décision du transporteur
+                                <select
+                                  disabled={!canEdit}
+                                  value={edit.carrierDecision || ''}
+                                  onChange={(e) => setTreat({ carrierDecision: e.target.value })}
+                                >
+                                  <option value="">En attente de décision</option>
+                                  {CARRIER_DECISIONS.map((d: string) => (
+                                    <option key={d} value={d}>
+                                      {d === 'Partiel' ? 'Accepté en partie' : d}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                              {edit.carrierDecision === 'Refusé' && (
+                                <label className="check-line">
+                                  <input
+                                    type="checkbox"
+                                    disabled={!canEdit}
+                                    checked={!!edit.carrierProof}
+                                    onChange={(e) => setTreat({ carrierProof: e.target.checked })}
+                                  />
+                                  Le transporteur prouve qu’il n’est pas en faute (attestation de
+                                  fraude, preuve de livraison…)
+                                </label>
+                              )}
+                              <label hidden={edit.carrierDecision === NOT_CARRIER}>
+                                Indemnisation transporteur reçue (€)
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  required={edit.carrierDecision !== NOT_CARRIER}
+                                  disabled={!canEdit}
+                                  value={edit.compensation}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, compensation: e.target.value })
+                                  }
+                                />
+                              </label>
+                              {/* Écart et avoir anticipé, calculés sur les valeurs saisies */}
+                              {(() => {
+                                const preview = { ...r, ...edit } as Dossier;
+                                const gap = indemnityGap(preview);
+                                const anticipated = isAnticipatedCredit(preview);
+                                if (gap === null && !anticipated) return null;
+                                return (
+                                  <div className="gap-line">
+                                    {gap !== null && (
+                                      <span className={gap > 0 ? 'gap-open' : 'gap-closed'}>
+                                        Écart d’indemnisation : <b>{money(gap)}</b>
+                                      </span>
+                                    )}
+                                    {anticipated && (
+                                      <span
+                                        className="anticipated-badge"
+                                        title="Avoir émis avant la réponse du transporteur"
+                                      >
+                                        Avoir anticipé
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                               <button
                                 type="button"
-                                className="secondary small-btn"
-                                disabled={busy}
-                                title={
-                                  'Note la relance et repousse la prochaine de ' +
-                                  carrierDelays.followupDays +
-                                  ' jours'
-                                }
-                                onClick={() => followupDone(r)}
+                                className="text-btn"
+                                onClick={() => setTab('Transporteur')}
                               >
-                                <Check size={13} /> Relance faite
+                                E-mails et modèles de réclamation : onglet Transporteur →
                               </button>
-                            )}
-                          </span>
-                          <small className="field-note">
-                            Calculée seule : transmission + {carrierDelays.followupDays} jours, puis
-                            + {carrierDelays.followupDays} jours à chaque « Relance faite ».
-                            Modifiable.
-                          </small>
-                        </label>
-                        <label>
-                          Réponse attendue le
-                          <input
-                            name="carrierResponseDue"
-                            disabled={!canEdit}
-                            type="date"
-                            value={edit.carrierResponseDue?.slice(0, 10) || ''}
-                            onChange={(e) =>
-                              setEdit({ ...edit, carrierResponseDue: e.target.value })
-                            }
-                          />
-                          <small className="field-note">
-                            Calculée seule : transmission + {carrierDelays.responseDays} jours.
-                            Modifiable.
-                          </small>
-                        </label>
-                      </div>
-                      <div className="form-divider" />
-                      <h3>3. Réponse du transporteur</h3>
-                      <SectionHint
-                        who={['Service Litige']}
-                        when="À réception de la réponse du transporteur"
-                      />
-                      <label hidden={edit.carrierDecision === NOT_CARRIER}>
-                        Réponse reçue le
-                        <input
-                          name="carrierReplyAt"
-                          disabled={!canEdit}
-                          type="date"
-                          value={edit.carrierReplyAt?.slice(0, 10) || ''}
-                          onChange={(e) => setEdit({ ...edit, carrierReplyAt: e.target.value })}
-                        />
-                      </label>
-                      {/* Issue de la réclamation : alimente les ratios acceptés / refusés */}
-                      <label>
-                        Décision du transporteur
-                        <select
-                          disabled={!canEdit}
-                          value={edit.carrierDecision || ''}
-                          onChange={(e) => setTreat({ carrierDecision: e.target.value })}
-                        >
-                          <option value="">En attente de décision</option>
-                          {CARRIER_DECISIONS.map((d: string) => (
-                            <option key={d} value={d}>
-                              {d === 'Partiel' ? 'Accepté en partie' : d}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label hidden={edit.carrierDecision === NOT_CARRIER}>
-                        Indemnisation transporteur reçue (€)
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          required={edit.carrierDecision !== NOT_CARRIER}
-                          disabled={!canEdit}
-                          value={edit.compensation}
-                          onChange={(e) => setEdit({ ...edit, compensation: e.target.value })}
-                        />
-                      </label>
-                      {/* Écart et avoir anticipé, calculés sur les valeurs saisies */}
-                      {(() => {
-                        const preview = { ...r, ...edit } as Dossier;
-                        const gap = indemnityGap(preview);
-                        const anticipated = isAnticipatedCredit(preview);
-                        const internal = noCarrierClaim.includes(String(preview.imputation));
-                        if (gap === null && !anticipated && !internal) return null;
-                        return (
-                          <div className="gap-line">
-                            {internal && (
-                              <span className="gap-internal">
-                                Imputation {String(preview.imputation).toLowerCase()} (partie 5) :
-                                pas d’écart d’indemnisation, rien à réclamer au transporteur
-                              </span>
-                            )}
-                            {gap !== null && (
-                              <span className={gap > 0 ? 'gap-open' : 'gap-closed'}>
-                                Écart d’indemnisation : <b>{money(gap)}</b>
-                              </span>
-                            )}
-                            {anticipated && (
-                              <span
-                                className="anticipated-badge"
-                                title="Avoir émis avant la réponse du transporteur"
-                              >
-                                Avoir anticipé
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })()}
-                      <div className="form-divider" />
-                      <h3>4. Solution pour le client</h3>
-                      <SectionHint
-                        who={['Service Litige', 'RC', 'SAV']}
-                        when="Dès que la solution est décidée ; la RC et le SAV la complètent avec « Compléter le suivi client »"
-                      />
-                      <label>
-                        Étape côté client
-                        <select
-                          disabled={!canEdit}
-                          value={edit.clientStage}
-                          onChange={(e) => setEdit({ ...edit, clientStage: e.target.value })}
-                        >
-                          {!clientStages.includes(edit.clientStage as string) &&
-                            edit.clientStage && <option>{edit.clientStage}</option>}
-                          {clientStages.map((s) => (
-                            <option key={s}>{s}</option>
-                          ))}
-                        </select>
-                      </label>
-                      {/* Avoirs : le circuit est dans l'onglet Avoirs (demande, validation, émission avec son
+                            </>
+                          )}
+                        </section>
+                        <section className="lane" aria-label="Côté client">
+                          <h3>
+                            <UserRound size={16} /> Côté client
+                            <span className="lane-tag">
+                              {canEdit
+                                ? 'modifiable'
+                                : 'suivi modifiable · montants en lecture seule'}
+                            </span>
+                          </h3>
+                          <h4>Suivi</h4>
+                          <label>
+                            Étape côté client
+                            <select
+                              disabled={!canEdit && !creatorView}
+                              value={edit.clientStage}
+                              onChange={(e) => setEdit({ ...edit, clientStage: e.target.value })}
+                            >
+                              {!clientStages.includes(edit.clientStage as string) &&
+                                edit.clientStage && <option>{edit.clientStage}</option>}
+                              {clientStages.map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            Prochaine action client
+                            <textarea
+                              disabled={!canEdit && !creatorView}
+                              value={edit.followUp}
+                              onChange={(e) => setEdit({ ...edit, followUp: e.target.value })}
+                            />
+                          </label>
+                          {!canEdit && creatorView && (
+                            <button
+                              type="button"
+                              className="secondary"
+                              disabled={busy}
+                              onClick={() =>
+                                action({
+                                  action: 'client-followup',
+                                  id: r.id,
+                                  version: r.version,
+                                  clientStage: edit.clientStage,
+                                  rcCheck: edit.rcCheck,
+                                  followUp: edit.followUp,
+                                })
+                              }
+                            >
+                              <Check size={15} /> Enregistrer le suivi client
+                            </button>
+                          )}
+                          <h4>Ce que nous avons donné au client</h4>
+                          {/* Avoirs : le circuit est dans l'onglet Avoirs (demande, validation, émission avec son
                           numéro) ; ici un résumé. La saisie directe reste pour les anciens dossiers
                           repris de SharePoint qui ont déjà un avoir noté ici. */}
-                      {(r.creditNumber || r.creditIssued) &&
-                      !(r.credits || []).some((c) => c.status === 'issued') ? (
-                        <>
-                          <label>
-                            Numéro d’avoir
-                            <input
-                              name="creditNumber"
-                              maxLength={200}
-                              disabled={!canEdit}
-                              value={edit.creditNumber}
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setEdit((previous) => ({
-                                  ...previous,
-                                  creditNumber: value,
-                                  creditCreated: value.trim()
-                                    ? previous.creditCreated || r.creditCreated || creditToday()
-                                    : '',
-                                }));
-                              }}
-                            />
-                          </label>
-                          {!!edit.creditNumber!.trim() && (
-                            <label>
-                              Montant de l’avoir (€)
-                              <input
-                                name="credit"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                required
-                                disabled={!canEdit}
-                                value={edit.credit}
-                                onChange={(e) => setEdit({ ...edit, credit: e.target.value })}
-                              />
-                            </label>
-                          )}
-                          {!edit.creditNumber!.trim() && r.creditIssued && !r.creditNumber && (
-                            <p className="legacy-credit-note">
-                              Un avoir historique de {money(r.credit)} est déjà renseigné sans
-                              numéro. Il sera conservé ; complétez le numéro pour modifier ses
-                              informations.
-                            </p>
-                          )}
-                          <label>
-                            Date d’émission de l’avoir
-                            <input
-                              name="creditCreated"
-                              disabled={!canEdit || !edit.creditNumber!.trim()}
-                              required={!!edit.creditNumber!.trim()}
-                              type="date"
-                              value={edit.creditCreated?.slice(0, 10) || ''}
-                              onChange={(e) => setEdit({ ...edit, creditCreated: e.target.value })}
-                            />
-                          </label>
-                        </>
-                      ) : (
-                        <div className="credit-summary-block">
-                          <span className="field-label">Avoirs du dossier</span>
-                          {(r.credits || []).length ? (
-                            <ul className="credit-summary">
-                              {(r.credits || []).map((c) => (
-                                <li key={c.id}>
-                                  <b>{money(c.approvedAmount ?? c.amount)}</b>
-                                  <span>{CREDIT_KINDS[c.kind] || c.kind}</span>
-                                  <span>{CREDIT_STATUSES[c.status] || c.status}</span>
-                                  {c.issue?.number && <span>n° {c.issue.number}</span>}
-                                </li>
-                              ))}
-                            </ul>
+                          {(r.creditNumber || r.creditIssued) &&
+                          !(r.credits || []).some((c) => c.status === 'issued') ? (
+                            <>
+                              <label>
+                                Numéro d’avoir
+                                <input
+                                  name="creditNumber"
+                                  maxLength={200}
+                                  disabled={!canEdit}
+                                  value={edit.creditNumber}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    setEdit((previous) => ({
+                                      ...previous,
+                                      creditNumber: value,
+                                      creditCreated: value.trim()
+                                        ? previous.creditCreated || r.creditCreated || creditToday()
+                                        : '',
+                                    }));
+                                  }}
+                                />
+                              </label>
+                              {!!edit.creditNumber!.trim() && (
+                                <label>
+                                  Montant de l’avoir (€)
+                                  <input
+                                    name="credit"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    required
+                                    disabled={!canEdit}
+                                    value={edit.credit}
+                                    onChange={(e) => setEdit({ ...edit, credit: e.target.value })}
+                                  />
+                                </label>
+                              )}
+                              {!edit.creditNumber!.trim() && r.creditIssued && !r.creditNumber && (
+                                <p className="legacy-credit-note">
+                                  Un avoir historique de {money(r.credit)} est déjà renseigné sans
+                                  numéro. Il sera conservé ; complétez le numéro pour modifier ses
+                                  informations.
+                                </p>
+                              )}
+                              <label>
+                                Date d’émission de l’avoir
+                                <input
+                                  name="creditCreated"
+                                  disabled={!canEdit || !edit.creditNumber!.trim()}
+                                  required={!!edit.creditNumber!.trim()}
+                                  type="date"
+                                  value={edit.creditCreated?.slice(0, 10) || ''}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, creditCreated: e.target.value })
+                                  }
+                                />
+                              </label>
+                            </>
                           ) : (
-                            <p className="field-note">Aucun avoir pour ce dossier.</p>
+                            <div className="credit-summary-block">
+                              <span className="field-label">Avoirs du dossier</span>
+                              {(r.credits || []).length ? (
+                                <ul className="credit-summary">
+                                  {(r.credits || []).map((c) => (
+                                    <li key={c.id}>
+                                      <b>{money(c.approvedAmount ?? c.amount)}</b>
+                                      <span>{CREDIT_KINDS[c.kind] || c.kind}</span>
+                                      <span>{CREDIT_STATUSES[c.status] || c.status}</span>
+                                      {c.issue?.number && <span>n° {c.issue.number}</span>}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p className="field-note">Aucun avoir pour ce dossier.</p>
+                              )}
+                              <button
+                                type="button"
+                                className="text-btn"
+                                onClick={() => setTab('Avoirs')}
+                              >
+                                Ouvrir l’onglet Avoirs →
+                              </button>
+                            </div>
                           )}
-                          <button
-                            type="button"
-                            className="text-btn"
-                            onClick={() => setTab('Avoirs')}
-                          >
-                            Ouvrir l’onglet Avoirs →
-                          </button>
+                          <label>
+                            Produit renvoyé au client (€)
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              disabled={!canEdit}
+                              value={edit.resent ?? ''}
+                              onChange={(e) => setEdit({ ...edit, resent: e.target.value })}
+                            />
+                            <small className="field-note">
+                              Valeur d’un produit de remplacement expédié.
+                            </small>
+                          </label>
+                          <label>
+                            Frais engagés (€)
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              disabled={!canEdit}
+                              value={edit.fees ?? ''}
+                              onChange={(e) => setEdit({ ...edit, fees: e.target.value })}
+                            />
+                            <small className="field-note">
+                              Étiquette retour, réexpédition, réparation.
+                            </small>
+                          </label>
+                          <label>
+                            Numéro de facture
+                            <input
+                              disabled={!canEdit}
+                              value={edit.invoice}
+                              onChange={(e) => setEdit({ ...edit, invoice: e.target.value })}
+                            />
+                          </label>
+                          <h4>Ce qui nous revient</h4>
+                          <label>
+                            Valeur récupérée (€)
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              disabled={!canEdit}
+                              value={edit.recovered ?? 0}
+                              onChange={(e) => setEdit({ ...edit, recovered: e.target.value })}
+                            />
+                            <small className="field-note">
+                              Produit revenu chez nous et revendable (ex. colis retourné après un
+                              retard, client remboursé) : sa valeur est déduite du reste à notre
+                              charge. 0 si rien n’est revenu ; moins que le prix s’il revient abîmé.
+                            </small>
+                          </label>
+                        </section>
+                      </div>
+                      {/* Bilan et clôture */}
+                      <section className="bilan" aria-label="Bilan et clôture">
+                        <h3>Bilan et clôture</h3>
+                        <div className="bilan-grid">
+                          <CostSummary record={{ ...r, ...edit } as Dossier} />
+                          <div>
+                            <label>
+                              Résultat du litige
+                              <select
+                                disabled={!canEdit}
+                                // Obligatoire au passage en « Résolu » ; un ancien dossier résolu reste
+                                // modifiable sans qualifier le résultat
+                                required={edit.status === 'Résolu' && r.status !== 'Résolu'}
+                                value={edit.outcome}
+                                onChange={(e) => setTreat({ outcome: e.target.value })}
+                              >
+                                <option value="">À qualifier</option>
+                                {(data.catalogs?.outcomes || outcomes).map((s: string) => (
+                                  <option key={s}>{s}</option>
+                                ))}
+                              </select>
+                            </label>
+                            {edit.status === 'Résolu' && (
+                              <label>
+                                Date de clôture
+                                <input
+                                  type="date"
+                                  disabled={!canEdit}
+                                  value={edit.closedDate || ''}
+                                  min={closedDay({ closed: r.created } as Dossier) || undefined}
+                                  max={creditToday()}
+                                  onChange={(e) => setEdit({ ...edit, closedDate: e.target.value })}
+                                />
+                                <small className="field-note">
+                                  {r.status === 'Résolu'
+                                    ? r.closed
+                                      ? 'Date à laquelle le dossier a été résolu ; modifiable si elle est fausse.'
+                                      : 'Ce dossier résolu n’a pas de date de clôture (reprise de SharePoint) : choisissez-la, sinon son délai se compte jusqu’à aujourd’hui.'
+                                    : 'Vide : aujourd’hui. Choisissez une date passée si le dossier a été résolu avant.'}
+                                </small>
+                              </label>
+                            )}
+                            {edit.status === 'Réouvert' && r.status === 'Résolu' && (
+                              <label>
+                                Motif de réouverture
+                                <textarea
+                                  required
+                                  value={edit.reopenReason}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, reopenReason: e.target.value })
+                                  }
+                                />
+                              </label>
+                            )}
+                          </div>
                         </div>
-                      )}
-                      <label>
-                        Valeur récupérée (€)
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          disabled={!canEdit}
-                          value={edit.recovered ?? 0}
-                          onChange={(e) => setEdit({ ...edit, recovered: e.target.value })}
-                        />
-                        <small className="field-note">
-                          Produit revenu chez nous et revendable (ex. colis retourné après un
-                          retard, client remboursé) : sa valeur est déduite du reste à notre charge.
-                          0 si rien n’est revenu ; moins que le prix s’il revient abîmé.
-                        </small>
-                      </label>
-                      <label>
-                        Numéro de facture
-                        <input
-                          disabled={!canEdit}
-                          value={edit.invoice}
-                          onChange={(e) => setEdit({ ...edit, invoice: e.target.value })}
-                        />
-                      </label>
-                      <small>
-                        Avoir : demandé par la RC ou le SAV, validé puis émis dans l’ERP par le
-                        Service Litige, avec son numéro, dans l’onglet Avoirs. Aucun avoir comptable
-                        n’est émis depuis cette application.
-                      </small>
-                      <div className="form-divider" />
-                      <h3>5. Clôture</h3>
-                      <SectionHint
-                        who={['Service Litige']}
-                        when="Quand le client a sa solution : « Clôturer le dossier » en haut du traitement (ou statut « Résolu » en partie 1)"
-                      />
-                      <label>
-                        Résultat du litige
-                        <select
-                          disabled={!canEdit}
-                          // Obligatoire au passage en « Résolu » ; un ancien dossier résolu reste
-                          // modifiable sans qualifier le résultat
-                          required={edit.status === 'Résolu' && r.status !== 'Résolu'}
-                          value={edit.outcome}
-                          onChange={(e) => setTreat({ outcome: e.target.value })}
-                        >
-                          <option value="">À qualifier</option>
-                          {(data.catalogs?.outcomes || outcomes).map((s: string) => (
-                            <option key={s}>{s}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label>
-                        Imputation
-                        <select
-                          disabled={!canEdit}
-                          required={edit.status === 'Résolu' && r.status !== 'Résolu'}
-                          value={edit.imputation}
-                          onChange={(e) => setTreat({ imputation: e.target.value })}
-                        >
-                          <option value="">À préciser</option>
-                          {imputations.map((s) => (
-                            <option key={s}>{s}</option>
-                          ))}
-                        </select>
-                        <small className="field-note">
-                          Interne : erreur ou faute de notre côté · Transporteur : à la charge du
-                          transporteur · Autre : un tiers (point relais qui renvoie le colis trop
-                          tôt…)
-                        </small>
-                      </label>
-                      {edit.status === 'Résolu' && (
-                        <label>
-                          Date de clôture
-                          <input
-                            type="date"
-                            disabled={!canEdit}
-                            value={edit.closedDate || ''}
-                            min={closedDay({ closed: r.created } as Dossier) || undefined}
-                            max={creditToday()}
-                            onChange={(e) => setEdit({ ...edit, closedDate: e.target.value })}
-                          />
-                          <small className="field-note">
-                            {r.status === 'Résolu'
-                              ? r.closed
-                                ? 'Date à laquelle le dossier a été résolu ; modifiable si elle est fausse.'
-                                : 'Ce dossier résolu n’a pas de date de clôture (reprise de SharePoint) : choisissez-la, sinon son délai se compte jusqu’à aujourd’hui.'
-                              : 'Vide : aujourd’hui. Choisissez une date passée si le dossier a été résolu avant.'}
-                          </small>
-                        </label>
-                      )}
-                      {/* Plus de « Qualification à la résolution » : la conclusion (avéré / non avéré)
-                          est déduite du résultat du litige (app/treatment-rules.mjs) */}
-                      {edit.status === 'Réouvert' && r.status === 'Résolu' && (
-                        <label>
-                          Motif de réouverture
-                          <textarea
-                            required
-                            value={edit.reopenReason}
-                            onChange={(e) => setEdit({ ...edit, reopenReason: e.target.value })}
-                          />
-                        </label>
-                      )}
-                      {/* Anciens champs de la liste SharePoint (Check RC, Solco, Indem tps…) : plus
-                          affichés ; leurs valeurs restent dans le dossier, l'export et « Données
-                          source », et sont renvoyées telles quelles à l'enregistrement */}
-                      <div className="save-bar">
-                        <button
-                          className="primary"
-                          disabled={busy || (!canEdit && edit.status === r.status)}
-                        >
-                          <Check size={16} />
-                          Enregistrer le traitement
-                        </button>
-                        {canEdit && admin && prevInList(r.id) && (
+                        <div className="save-bar">
                           <button
-                            name="prev"
-                            className="secondary"
-                            disabled={busy}
-                            title="Enregistre ce dossier puis ouvre celui au-dessus dans la liste"
+                            className="primary"
+                            disabled={busy || (!canEdit && edit.status === r.status)}
                           >
-                            <ChevronLeft size={15} /> Enregistrer et dossier précédent
+                            <Check size={16} />
+                            Enregistrer le traitement
                           </button>
-                        )}
-                        {canEdit && nextInList(r.id) && (
-                          <button
-                            name="next"
-                            className="secondary"
-                            disabled={busy}
-                            title="Enregistre ce dossier puis ouvre le suivant de la liste"
-                          >
-                            Enregistrer et dossier suivant <ChevronRight size={15} />
-                          </button>
-                        )}
-                      </div>
+                          {canEdit && admin && prevInList(r.id) && (
+                            <button
+                              name="prev"
+                              className="secondary"
+                              disabled={busy}
+                              title="Enregistre ce dossier puis ouvre celui au-dessus dans la liste"
+                            >
+                              <ChevronLeft size={15} /> Enregistrer et dossier précédent
+                            </button>
+                          )}
+                          {canEdit && nextInList(r.id) && (
+                            <button
+                              name="next"
+                              className="secondary"
+                              disabled={busy}
+                              title="Enregistre ce dossier puis ouvre le suivant de la liste"
+                            >
+                              Enregistrer et dossier suivant <ChevronRight size={15} />
+                            </button>
+                          )}
+                        </div>
+                      </section>
                     </form>
-                    <div className="delay">
-                      <Clock size={19} />
-                      <div>
-                        {r.status === 'Résolu' && !r.closed ? (
-                          <>
-                            <b>Date de clôture à renseigner</b>
-                            <small>
-                              Dossier résolu sans date de clôture : choisissez-la en partie 5
-                            </small>
-                          </>
-                        ) : (
-                          <>
-                            <b>{days(r.created, r.closed).toFixed(1)} jours</b>
-                            <small>
-                              {r.closed
-                                ? 'Délai ouverture → clôture'
-                                : 'Depuis l’ouverture du dossier'}
-                            </small>
-                          </>
-                        )}
-                      </div>
-                    </div>
                   </section>
-                  {/* Qui fait quoi, et quand : à droite, reste visible en faisant défiler */}
-                  {guideOpen && (
-                    <aside
-                      className={'detail-guide' + (guideSlide ? ' slide-in' : '')}
-                      aria-label="Qui fait quoi, et quand"
-                    >
-                      <TreatmentGuide record={r} role={demo ? view : me.role} />
-                    </aside>
-                  )}
                 </div>
               </>
             ) : (
@@ -5260,7 +5389,14 @@ export default function App() {
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    if (await saveTreatment(r, { ...edit, status: 'Résolu' })) setModal('');
+                    if (
+                      await saveTreatment(r, {
+                        ...edit,
+                        status: 'Résolu',
+                        faultState: edit.faultState === 'presumee' ? 'presumee' : 'etablie',
+                      })
+                    )
+                      setModal('');
                   }}
                 >
                   <label>
@@ -5277,21 +5413,43 @@ export default function App() {
                     </select>
                   </label>
                   <label>
-                    Imputation *
+                    Qui est en faute ? *
                     <select
                       required
-                      value={edit.imputation}
-                      onChange={(e) => setTreat({ imputation: e.target.value })}
+                      value={faultKey({ ...r, ...edit } as Dossier)}
+                      onChange={(e) => {
+                        const f = parseFault(e.target.value);
+                        if (f) setTreat(f as EditForm);
+                      }}
                     >
-                      <option value="">Choisir…</option>
-                      {imputations.map((s) => (
-                        <option key={s}>{s}</option>
+                      {FAULT_OPTIONS.map(([v, l]) => (
+                        <option key={v} value={v}>
+                          {v ? l : 'Choisir…'}
+                        </option>
                       ))}
                     </select>
                     <small className="field-note">
-                      Proposée selon le résultat quand elle est certaine ; à choisir sinon (Interne
-                      : notre faute · Transporteur · Autre : un tiers).
+                      Proposée selon le résultat quand elle est certaine ; modifiable.
                     </small>
+                  </label>
+                  <label className="check-line">
+                    <input
+                      type="checkbox"
+                      checked={edit.faultState !== 'presumee'}
+                      onChange={(e) =>
+                        setEdit({ ...edit, faultState: e.target.checked ? 'etablie' : 'presumee' })
+                      }
+                    />
+                    La faute est établie (prouvée)
+                  </label>
+                  <label>
+                    Justificatif
+                    <input
+                      maxLength={300}
+                      placeholder="Ex. réponse du transporteur, photo, attestation"
+                      value={edit.faultProof || ''}
+                      onChange={(e) => setEdit({ ...edit, faultProof: e.target.value })}
+                    />
                   </label>
                   <label>
                     Date de clôture

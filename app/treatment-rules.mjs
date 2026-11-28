@@ -5,6 +5,7 @@
 //  - Champs transporteur : « Ne concerne pas le transporteur » quand rien n'est à réclamer,
 //    état « Réponse reçue » et date du jour quand une décision arrive.
 import { NOT_CARRIER } from './carrier-tracking.mjs';
+import { detailFor } from './responsibility.mjs';
 
 // Résultats qui veulent dire « litige non avéré »
 const NOT_PROVEN = ['Livraison conforme'];
@@ -56,7 +57,11 @@ export function applyTreatmentRules(prev, next, today) {
   if (next.outcome !== prev.outcome) {
     const before = imputationFor(prev.outcome);
     const after = imputationFor(next.outcome);
-    if (!next.imputation || next.imputation === before) next.imputation = after || '';
+    if (!next.imputation || next.imputation === before) {
+      next.imputation = after || '';
+      // Précision de la faute proposée avec (app/responsibility.mjs) : client pour une fraude…
+      next.faultDetail = after ? detailFor(next.outcome) : '';
+    }
   }
   // Rien à réclamer au transporteur (faute interne ou tiers) : « Ne concerne pas », dossier clos
   if (next.imputation !== prev.imputation) {

@@ -168,6 +168,25 @@ export interface Dossier {
   compensation?: number;
   /** Valeur du produit revenu chez nous et revendable (€), déduite du reste à charge */
   recovered?: number;
+  /** Responsabilité (app/responsibility.mjs) : précision de la faute (avec imputation), certitude,
+   * justificatif et historique des changements */
+  faultDetail?: string;
+  faultState?: '' | 'presumee' | 'etablie';
+  faultProof?: string;
+  faultLog?: {
+    date: string;
+    by: string;
+    name: string;
+    fault: string;
+    state: string;
+    proof: string;
+  }[];
+  /** Décision « Refusé » avec la preuve que le transporteur n'est pas en faute */
+  carrierProof?: boolean;
+  /** Montant réclamé au transporteur, produit renvoyé au client, frais engagés (€) */
+  claimed?: number;
+  resent?: number;
+  fees?: number;
   compensationState?: string;
   /** Décision du transporteur sur la réclamation : Accepté, Partiel ou Refusé */
   carrierDecision?: string;

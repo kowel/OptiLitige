@@ -2109,4 +2109,110 @@
     border: 1px solid #38385f;
     background: #202539
 }
+:root[data-theme='dark'] .detail-states {
+    background: #202539;
+    border: 1px solid #38385f
+}
+:root[data-theme='dark'] .detail-states small {
+    color: #babbc4
+}
+:root[data-theme='dark'] .state-pill {
+    background: #29204d;
+    color: #b0a6e7
+}
+:root[data-theme='dark'] .detail-grid-v2 .info-col {
+    border-right: 1px solid #38385f
+}
+:root[data-theme='dark'] .responsibility,
+:root[data-theme='dark'] .bilan {
+    border: 1px solid #3d3464;
+    background: #21263b
+}
+:root[data-theme='dark'] .lane-tag {
+    color: #babbc4
+}
+:root[data-theme='dark'] .resp-box {
+    background: #242a40
+}
+:root[data-theme='dark'] .resp-box small {
+    color: #babbc4
+}
+:root[data-theme='dark'] .resp-box.ok {
+    background: #215242;
+    color: #95efdc
+}
+:root[data-theme='dark'] .resp-box.warn {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .resp-box.bad {
+    background: #4d2020;
+    color: #e4a0a3
+}
+:root[data-theme='dark'] .resp-box.acc {
+    background: #28204e;
+    color: #b0a6e7
+}
+:root[data-theme='dark'] .resp-state {
+    border: 1px solid #383863;
+    background: #202539
+}
+:root[data-theme='dark'] .resp-state button {
+    color: #babbc4
+}
+:root[data-theme='dark'] .resp-proof {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .resp-check {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .resp-log summary {
+    color: #babbc4
+}
+:root[data-theme='dark'] .resp-log li {
+    border: 1px solid #37375d;
+    background: #202539
+}
+:root[data-theme='dark'] .resp-pill.ok {
+    background: #215242;
+    color: #95efdc
+}
+:root[data-theme='dark'] .resp-pill.warn {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .lane {
+    border: 1px solid #38385f;
+    background: #202539
+}
+:root[data-theme='dark'] .lane h4 {
+    border-top: 1px solid #36365c;
+    color: #babbc4
+}
+:root[data-theme='dark'] .lane-note {
+    background: #242a40;
+    color: #c4c5ce
+}
+:root[data-theme='dark'] .cost-summary div {
+    border-bottom: 1px dashed #383863
+}
+:root[data-theme='dark'] .cost-summary div span:first-child {
+    color: #babbc4
+}
+:root[data-theme='dark'] .cost-summary .cost-total {
+    border-top: 2px solid #383863
+}
+:root[data-theme='dark'] .cost-summary .cost-total.loss span {
+    color: #e3a0a3
+}
+:root[data-theme='dark'] .cost-summary .cost-total.zero span {
+    color: #92f1dd
+}
+@media (max-width: 1000px) {
+    :root[data-theme='dark'] .detail-grid-v2 .info-col {
+        border-bottom: 1px solid #38385f
+    }
+}
 }
