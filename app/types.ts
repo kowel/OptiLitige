@@ -166,6 +166,8 @@ export interface Dossier {
   creditCreated?: string | null;
   creditIssuedAt?: string | null; // moment où l'avoir est renseigné (notification « Avoir émis »)
   compensation?: number;
+  /** Valeur du produit revenu chez nous et revendable (€), déduite du reste à charge */
+  recovered?: number;
   compensationState?: string;
   /** Décision du transporteur sur la réclamation : Accepté, Partiel ou Refusé */
   carrierDecision?: string;

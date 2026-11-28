@@ -15,10 +15,13 @@ export function verdictOf(outcome) {
   return NOT_PROVEN.includes(outcome) || isFraud(outcome) ? 'Non avéré' : 'Avéré';
 }
 
-// Imputation certaine pour ces résultats ; les autres (colis perdu, endommagé, retards…)
-// peuvent venir de chez nous comme du transporteur : l'agent choisit
+// Imputation proposée pour ces résultats (modifiable) ; les autres (colis perdu, endommagé…)
+// peuvent venir de chez nous comme du transporteur : l'agent choisit. Retards : le plus souvent
+// le transporteur (28/11/2026) ; à changer en Interne si le colis est parti en retard de chez nous.
 const IMPUTATION_BY_OUTCOME = {
   'Contestation de livraison': 'Transporteur',
+  'Retard de livraison classique': 'Transporteur',
+  'Retard de livraison express': 'Transporteur',
   Inversion: 'Interne',
   Montage: 'Interne',
   Logistique: 'Interne',
