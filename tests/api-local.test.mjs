@@ -1236,3 +1236,74 @@ test('API locale : date de clôture choisie à la main', async () => {
   assert.equal(r.status, 'Résolu');
   assert.ok(r.closed);
 });
+
+test('API locale : responsabilité (faute, certitude, justificatif, historique, montants)', async () => {
+  const login = await fetch(origin + '/signin-with-chatgpt?return_to=/', { redirect: 'manual' });
+  const cookie = login.headers.get('set-cookie')?.split(';')[0];
+  const get = async () =>
+    (await fetch(origin + '/api/data', { headers: { Cookie: cookie } })).json();
+  const post = async (p) => {
+    const r = await fetch(origin + '/api/data', {
+      method: 'POST',
+      headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    return { status: r.status, body: await r.json() };
+  };
+  const created = await post({
+    action: 'create',
+    record: {
+      title: 'Test responsabilité',
+      customer: 'Fictif',
+      customerAccount: 'C-TEST',
+      order: 'LOCAL-RESP',
+      amount: 10,
+      origin: 'Transport',
+      type: 'Inversion',
+      brand: 'GROSBILL',
+      productType: 'PC',
+      description: 'Test technique local uniquement.',
+    },
+  });
+  const id = created.body.id;
+  let r = (await get()).records.find((x) => x.id === id);
+  const save = (extra) =>
+    post({ ...r, action: 'update', status: 'Pris en charge', compensation: 0, ...extra });
+  // Faute présumée du transporteur, montants
+  assert.equal(
+    (await save({ imputation: 'Transporteur', faultDetail: '', claimed: 549, resent: 10, fees: 5 }))
+      .status,
+    200,
+  );
+  r = (await get()).records.find((x) => x.id === id);
+  assert.deepEqual(
+    [r.imputation, r.faultState, r.claimed, r.resent, r.fees, r.faultLog.length],
+    ['Transporteur', 'presumee', 549, 10, 5, 1],
+  );
+  // Précision inconnue refusée
+  assert.equal((await save({ imputation: 'Autre', faultDetail: 'Inconnu' })).status, 400);
+  // Preuve du transporteur, puis faute du client établie avec justificatif
+  assert.equal(
+    (
+      await save({
+        imputation: 'Autre',
+        faultDetail: 'Client',
+        faultState: 'etablie',
+        faultProof: 'Attestation de fraude',
+        carrierDecision: 'Refusé',
+        carrierProof: true,
+      })
+    ).status,
+    200,
+  );
+  r = (await get()).records.find((x) => x.id === id);
+  assert.deepEqual(
+    [r.faultDetail, r.faultState, r.faultProof, r.carrierProof, r.faultLog.length],
+    ['Client', 'etablie', 'Attestation de fraude', true, 2],
+  );
+  assert.equal(r.faultLog[1].state, 'Établie');
+  // Enregistrement sans changement de faute : pas de nouvelle ligne d'historique
+  assert.equal((await save({})).status, 200);
+  r = (await get()).records.find((x) => x.id === id);
+  assert.equal(r.faultLog.length, 2);
+});

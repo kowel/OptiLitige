@@ -2111,6 +2111,112 @@
     border: 1px solid #21273d;
     background: #131725
 }
+:root[data-theme='dark'] .detail-states {
+    background: #131725;
+    border: 1px solid #21273d
+}
+:root[data-theme='dark'] .detail-states small {
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .state-pill {
+    background: #131a31;
+    color: #aeacec
+}
+:root[data-theme='dark'] .detail-grid-v2 .info-col {
+    border-right: 1px solid #21273d
+}
+:root[data-theme='dark'] .responsibility,
+:root[data-theme='dark'] .bilan {
+    border: 1px solid #1e2640;
+    background: #131826
+}
+:root[data-theme='dark'] .lane-tag {
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .resp-box {
+    background: #151a29
+}
+:root[data-theme='dark'] .resp-box small {
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .resp-box.ok {
+    background: #215242;
+    color: #95efdc
+}
+:root[data-theme='dark'] .resp-box.warn {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .resp-box.bad {
+    background: #4d2020;
+    color: #e4a0a3
+}
+:root[data-theme='dark'] .resp-box.acc {
+    background: #131a31;
+    color: #aeacec
+}
+:root[data-theme='dark'] .resp-state {
+    border: 1px solid #21283f;
+    background: #131725
+}
+:root[data-theme='dark'] .resp-state button {
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .resp-proof {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .resp-check {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .resp-log summary {
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .resp-log li {
+    border: 1px solid #20273b;
+    background: #131725
+}
+:root[data-theme='dark'] .resp-pill.ok {
+    background: #215242;
+    color: #95efdc
+}
+:root[data-theme='dark'] .resp-pill.warn {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'] .lane {
+    border: 1px solid #21273d;
+    background: #131725
+}
+:root[data-theme='dark'] .lane h4 {
+    border-top: 1px solid #20263b;
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .lane-note {
+    background: #151a29;
+    color: #c3c6cf
+}
+:root[data-theme='dark'] .cost-summary div {
+    border-bottom: 1px dashed #21283f
+}
+:root[data-theme='dark'] .cost-summary div span:first-child {
+    color: #b9bcc5
+}
+:root[data-theme='dark'] .cost-summary .cost-total {
+    border-top: 2px solid #21283f
+}
+:root[data-theme='dark'] .cost-summary .cost-total.loss span {
+    color: #e3a0a3
+}
+:root[data-theme='dark'] .cost-summary .cost-total.zero span {
+    color: #92f1dd
+}
+@media (max-width: 1000px) {
+    :root[data-theme='dark'] .detail-grid-v2 .info-col {
+        border-bottom: 1px solid #21273d
+    }
+}
 :root[data-theme='dark'] {
     --purple: #a3a0ff;
     --ink: #c7d3ea;
@@ -4480,6 +4586,112 @@
 :root[data-theme='dark'][data-dark='graphite'] .carrier-form-fields > div {
     border: 1px solid #38383e;
     background: #212125
+}
+:root[data-theme='dark'][data-dark='graphite'] .detail-states {
+    background: #212125;
+    border: 1px solid #38383e
+}
+:root[data-theme='dark'][data-dark='graphite'] .detail-states small {
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .state-pill {
+    background: #28282d;
+    color: #b0a6e7
+}
+:root[data-theme='dark'][data-dark='graphite'] .detail-grid-v2 .info-col {
+    border-right: 1px solid #38383e
+}
+:root[data-theme='dark'][data-dark='graphite'] .responsibility,
+:root[data-theme='dark'][data-dark='graphite'] .bilan {
+    border: 1px solid #37383f;
+    background: #222226
+}
+:root[data-theme='dark'][data-dark='graphite'] .lane-tag {
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-box {
+    background: #252529
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-box small {
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-box.ok {
+    background: #215242;
+    color: #95efdc
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-box.warn {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-box.bad {
+    background: #4d2020;
+    color: #e4a0a3
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-box.acc {
+    background: #28292e;
+    color: #b0a6e7
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-state {
+    border: 1px solid #393940;
+    background: #212125
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-state button {
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-proof {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-check {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-log summary {
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-log li {
+    border: 1px solid #36373d;
+    background: #212125
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-pill.ok {
+    background: #215242;
+    color: #95efdc
+}
+:root[data-theme='dark'][data-dark='graphite'] .resp-pill.warn {
+    background: #514121;
+    color: #f6ce8d
+}
+:root[data-theme='dark'][data-dark='graphite'] .lane {
+    border: 1px solid #38383e;
+    background: #212125
+}
+:root[data-theme='dark'][data-dark='graphite'] .lane h4 {
+    border-top: 1px solid #36363c;
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .lane-note {
+    background: #252529;
+    color: #c8c8ca
+}
+:root[data-theme='dark'][data-dark='graphite'] .cost-summary div {
+    border-bottom: 1px dashed #393940
+}
+:root[data-theme='dark'][data-dark='graphite'] .cost-summary div span:first-child {
+    color: #bebec0
+}
+:root[data-theme='dark'][data-dark='graphite'] .cost-summary .cost-total {
+    border-top: 2px solid #393940
+}
+:root[data-theme='dark'][data-dark='graphite'] .cost-summary .cost-total.loss span {
+    color: #e3a0a3
+}
+:root[data-theme='dark'][data-dark='graphite'] .cost-summary .cost-total.zero span {
+    color: #92f1dd
+}
+@media (max-width: 1000px) {
+    :root[data-theme='dark'][data-dark='graphite'] .detail-grid-v2 .info-col {
+        border-bottom: 1px solid #38383e
+    }
 }
 :root[data-theme='dark'][data-dark='graphite'] {
     --purple: #a594ff;
@@ -7525,5 +7737,133 @@
 }
 :root[data-theme='light'][data-light='ardoise'] .carrier-platform-actions a.secondary {
     text-decoration: none
+}
+:root[data-theme='light'][data-light='ardoise'] .detail-states {
+    background: white;
+    border: 1px solid #ececee
+}
+:root[data-theme='light'][data-light='ardoise'] .detail-states small {
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .state-pill {
+    background: #f3f4f7;
+    color: #4756b5
+}
+:root[data-theme='light'][data-light='ardoise'] .detail-grid-v2 .info-col {
+    border-right: 1px solid #ececee
+}
+:root[data-theme='light'][data-light='ardoise'] .responsibility,
+:root[data-theme='light'][data-light='ardoise'] .bilan {
+    border: 1px solid #e7eaf0;
+    background: #fcfcfd
+}
+:root[data-theme='light'][data-light='ardoise'] .lane-tag {
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box {
+    background: #f3f4f5
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box small {
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box.ok {
+    background: #e3f5ef;
+    color: #14725e
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box.warn {
+    background: #fdf2dd;
+    color: #8a5a0e
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box.bad {
+    background: #fdeeee;
+    color: #a8343a
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box.acc {
+    background: #f2f3f7;
+    color: #4756b5
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-box.ok small,
+:root[data-theme='light'][data-light='ardoise'] .resp-box.warn small,
+:root[data-theme='light'][data-light='ardoise'] .resp-box.bad small,
+:root[data-theme='light'][data-light='ardoise'] .resp-box.acc small {
+    color: inherit
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-state {
+    border: 1px solid #e7e8ea;
+    background: white
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-state button {
+    border: 0;
+    background: none;
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-state button.active {
+    background: var(--purple);
+    color: white
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-proof {
+    background: #fdf2dd;
+    color: #8a5a0e
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-proof-actions button {
+    border: 1px solid currentColor;
+    background: none;
+    color: inherit
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-check {
+    background: #fdf2dd;
+    color: #8a5a0e
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-log summary {
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-log li {
+    border: 1px solid #eeeff1;
+    background: white
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-pill.ok {
+    background: #e3f5ef;
+    color: #14725e
+}
+:root[data-theme='light'][data-light='ardoise'] .resp-pill.warn {
+    background: #fdf2dd;
+    color: #8a5a0e
+}
+:root[data-theme='light'][data-light='ardoise'] .lane {
+    border: 1px solid #ececee;
+    background: white
+}
+:root[data-theme='light'][data-light='ardoise'] .lane h4 {
+    border-top: 1px solid #f1f2f3;
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .lane h3 + h4 {
+    border-top: 0
+}
+:root[data-theme='light'][data-light='ardoise'] .lane-note {
+    background: #f3f4f5;
+    color: #6a6c71
+}
+:root[data-theme='light'][data-light='ardoise'] .cost-summary div {
+    border-bottom: 1px dashed #e7e8ea
+}
+:root[data-theme='light'][data-light='ardoise'] .cost-summary div span:first-child {
+    color: #818387
+}
+:root[data-theme='light'][data-light='ardoise'] .cost-summary .cost-total {
+    border-bottom: 0;
+    border-top: 2px solid #e7e8ea
+}
+:root[data-theme='light'][data-light='ardoise'] .cost-summary .cost-total.loss span {
+    color: #b83a3f
+}
+:root[data-theme='light'][data-light='ardoise'] .cost-summary .cost-total.zero span {
+    color: #14866d
+}
+@media (max-width: 1000px) {
+    :root[data-theme='light'][data-light='ardoise'] .detail-grid-v2 .info-col {
+        border-right: 0;
+        border-bottom: 1px solid #ececee
+    }
 }
 }

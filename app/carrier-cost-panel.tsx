@@ -22,6 +22,8 @@ type CostRow = {
   value: number;
   refunded: number;
   compensated: number;
+  recovered: number;
+  other: number;
   covered: number;
   netLoss: number;
   coverageRate: number | null;
@@ -43,7 +45,9 @@ const COLUMNS: [keyof CostRow, string][] = [
   ['dossiers', 'Dossiers faute transporteur'],
   ['value', 'Valeur des litiges'],
   ['refunded', 'Remboursé aux clients'],
+  ['other', 'Produits renvoyés et frais'],
   ['covered', 'Indemnisé par le transporteur'],
+  ['recovered', 'Valeur récupérée'],
   ['netLoss', 'Reste à notre charge'],
   ['coverageRate', 'Couverture'],
   ['avgCompensation', 'Indemnisation moyenne'],
@@ -74,7 +78,10 @@ export default function CarrierCostPanel({
   } = carrierCostStats(rows) as {
     rows: CostRow[];
     total: CostRow;
-    top: ({ record: Dossier } & Pick<CostRow, 'value' | 'refunded' | 'compensated' | 'netLoss'>)[];
+    top: ({ record: Dossier } & Pick<
+      CostRow,
+      'value' | 'refunded' | 'compensated' | 'recovered' | 'netLoss'
+    >)[];
   };
   const agent = (email?: string) =>
     email ? members.find((m) => m.email === email)?.name || email : '';
@@ -200,6 +207,7 @@ export default function CarrierCostPanel({
                   <th>Valeur du litige</th>
                   <th>Remboursé au client</th>
                   <th>Indemnisé</th>
+                  <th>Récupéré</th>
                   <th>Reste à notre charge</th>
                   <th />
                 </tr>
@@ -217,6 +225,7 @@ export default function CarrierCostPanel({
                     <td>{euros(t.value)}</td>
                     <td>{euros(t.refunded)}</td>
                     <td>{euros(t.compensated)}</td>
+                    <td>{euros(t.recovered)}</td>
                     <td className="bad">{euros(t.netLoss)}</td>
                     <td className="row-end">
                       <DossierRecap r={t.record} agent={agent(t.record.assignee)} />
@@ -239,13 +248,19 @@ export default function CarrierCostPanel({
           suivi transporteur.
         </li>
         <li>
-          <b>Reste à notre charge</b> : remboursé moins indemnisé, dossier par dossier (une
-          indemnisation supérieure à l’avoir ne compense pas les autres dossiers). <b>Couverture</b>{' '}
-          : indemnisations ÷ remboursements, sur les dossiers remboursés.
+          <b>Reste à notre charge</b> : remboursé plus produits renvoyés et frais, moins indemnisé,
+          moins valeur récupérée, dossier par dossier (une indemnisation supérieure à l’avoir ne
+          compense pas les autres dossiers). <b>Couverture</b> : indemnisations ÷ remboursements,
+          sur les dossiers remboursés.
         </li>
         <li>
           Un produit renvoyé au client sans avoir n’apparaît pas dans « Remboursé » : sa valeur
           reste visible dans « Valeur des litiges ».
+        </li>
+        <li>
+          <b>Valeur récupérée</b> : produit revenu chez nous et revendable (par exemple colis
+          retourné après un retard, client remboursé), saisie en partie 4 du traitement. Elle est
+          déduite : la perte réelle n’est que ce qui n’a pas été récupéré.
         </li>
       </ul>
     </section>
