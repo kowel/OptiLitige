@@ -312,9 +312,9 @@ export function indemnityInfo(r) {
       text:
         'Réclamation envoyée le ' +
         fr(r.carrierSentAt) +
-        ' ; réponse attendue le ' +
-        fr(r.carrierResponseDue) +
-        '.',
+        (r.carrierResponseDue
+          ? ' ; réponse attendue le ' + fr(r.carrierResponseDue) + '.'
+          : ' ; date de réponse attendue à renseigner.'),
     };
   if (dec === 'Refusé')
     return c.compensated
