@@ -25,6 +25,7 @@ import { CARRIER_DECISIONS } from '../../carrier-tracking.mjs';
 import { claimImported } from '../../claim-imported.mjs';
 import { canFlagImpatience, setImpatience } from '../../impatience.mjs';
 import { closedDay, closedDayError, closedFromDay } from '../../closing-date.mjs';
+import { FAULT_STATES, faultChange, parseFault } from '../../responsibility.mjs';
 import { syncWtShipments, wtSyncState } from '../welcometrack-store';
 import { WT_SHIPMENTS_KEY, normalizeAlertId } from '../../welcometrack.mjs';
 import { applyInfoEdit, changesText } from '../../edit-info.mjs';
@@ -1857,7 +1858,43 @@ export async function POST(req: Request) {
         // Imputation (Interne / Transporteur / Autre), vide tant que non précisée
         if (b.imputation && !IMPUTATIONS.includes(b.imputation))
           return out({ error: 'Imputation invalide.' }, 400);
+        // Responsabilité (app/responsibility.mjs) : précision de la faute, certitude
+        // (présumée / établie) et justificatif ; chaque changement entre dans son historique.
+        // Absents d'un formulaire ancien : valeurs inchangées.
+        const faultBefore = {
+          imputation: r.imputation,
+          faultDetail: r.faultDetail,
+          faultState: r.faultState,
+        };
         r.imputation = String(b.imputation || '');
+        const detail =
+          b.faultDetail !== undefined
+            ? String(b.faultDetail || '')
+            : r.imputation === faultBefore.imputation
+              ? String(r.faultDetail || '')
+              : '';
+        const fault = parseFault(r.imputation ? r.imputation + '|' + detail : '');
+        if (!fault) return out({ error: 'Précision de la faute invalide.' }, 400);
+        r.faultDetail = fault.faultDetail;
+        if (b.faultState !== undefined) {
+          if (b.faultState && !FAULT_STATES.includes(b.faultState))
+            return out({ error: 'Certitude de la faute invalide.' }, 400);
+          r.faultState = r.imputation ? (b.faultState === 'etablie' ? 'etablie' : 'presumee') : '';
+        } else if (!r.imputation) r.faultState = '';
+        else if (!r.faultState) r.faultState = 'presumee';
+        if (b.faultProof !== undefined) r.faultProof = String(b.faultProof || '').slice(0, 300);
+        // Décision « Refusé » avec la preuve que le transporteur n'est pas en faute
+        if (b.carrierProof !== undefined)
+          r.carrierProof = r.carrierDecision === 'Refusé' && !!b.carrierProof;
+        const line = faultChange(faultBefore, r, member, now);
+        if (line) r.faultLog = [...(Array.isArray(r.faultLog) ? r.faultLog : []), line].slice(-50);
+        // Montant réclamé au transporteur, produit renvoyé au client, frais engagés
+        for (const k of ['claimed', 'resent', 'fees'] as const) {
+          if (b[k] === undefined) continue;
+          const v = Number(b[k] || 0);
+          if (!Number.isFinite(v) || v < 0) return out({ error: 'Montant invalide' }, 400);
+          r[k] = Math.round(v * 100) / 100;
+        }
         for (const k of ['disputeValue', 'indemTps'] as const) {
           if (!Number.isFinite(Number(b[k] || 0)) || Number(b[k] || 0) < 0)
             return out({ error: 'Montant invalide' }, 400);

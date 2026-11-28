@@ -29,11 +29,14 @@ export function carrierCostOf(r) {
   const refunded = Math.max(r?.creditIssued ? num(r.credit) : 0, issued);
   const compensated = num(r?.compensation);
   const recovered = num(r?.recovered);
+  // Produit de remplacement renvoyé au client et frais engagés (retour, réexpédition…)
+  const other = num(r?.resent) + num(r?.fees);
   return {
     refunded: round2(refunded),
+    other: round2(other),
     compensated: round2(compensated),
     recovered: round2(recovered),
-    netLoss: round2(Math.max(0, refunded - compensated - recovered)),
+    netLoss: round2(Math.max(0, refunded + other - compensated - recovered)),
     value: round2(num(r?.disputeValue)),
   };
 }
@@ -48,6 +51,7 @@ function empty(key) {
     refunded: 0,
     compensated: 0,
     recovered: 0, // valeur des produits revenus et revendables
+    other: 0, // produits renvoyés au client et frais engagés
     covered: 0, // indemnisations des seuls dossiers remboursés (même périmètre que refunded)
     netLoss: 0,
   };
@@ -61,6 +65,7 @@ function add(g, r) {
   g.refunded += c.refunded;
   g.compensated += c.compensated;
   g.recovered += c.recovered;
+  g.other += c.other;
   g.netLoss += c.netLoss;
   if (c.refunded > 0) g.covered += c.compensated;
 }
@@ -71,6 +76,7 @@ function finish(g) {
     refunded: round2(g.refunded),
     compensated: round2(g.compensated),
     recovered: round2(g.recovered),
+    other: round2(g.other),
     netLoss: round2(g.netLoss),
     // Part de nos remboursements couverte par le transporteur
     // (indemnisations et avoirs pris sur les mêmes dossiers)
