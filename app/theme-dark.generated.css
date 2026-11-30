@@ -2238,4 +2238,8 @@
 :root[data-theme='dark'] .type-inversion {
     color: #eb999d
 }
+:root[data-theme='dark'] .row-notif {
+    background: #7c3238;
+    box-shadow: 0 0 0 2px #313854
+}
 }
