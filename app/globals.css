@@ -7254,7 +7254,7 @@ tbody tr.picked td {
   border-color: var(--purple);
   box-shadow: 0 0 0 1px var(--purple) inset;
 }
-.appearance-option > span:not(.appearance-swatch) {
+.appearance-option > span:not(.appearance-swatch, .appearance-layout-icon) {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -8759,5 +8759,54 @@ td.row-end {
 @media print {
   .priority-pill {
     display: none !important;
+  }
+}
+
+/* Disposition « Écran vertical » (menu Apparence) : le menu de gauche est replié et n'en laisse
+   dépasser qu'une fine bande le long du bord gauche ; la souris sur cette bande le fait revenir
+   (le clavier aussi, quand on y arrive avec Tab). Il se replie peu après le départ
+   de la souris. */
+html[data-layout='replie'] main {
+  margin-left: 6px;
+}
+html[data-layout='replie'] .sidebar {
+  transform: translateX(calc(-100% + 6px));
+  overflow: hidden;
+  z-index: 45;
+  border-right: 3px solid rgba(112, 82, 222, 0.45);
+  transition:
+    transform 0.2s ease 0.3s,
+    box-shadow 0.2s ease 0.3s;
+}
+html[data-layout='replie'] .sidebar > * {
+  opacity: 0;
+  transition: opacity 0.15s ease 0.3s;
+}
+html[data-layout='replie'] .sidebar:hover,
+html[data-layout='replie'] .sidebar:has(:focus-visible) {
+  transform: none;
+  overflow: auto;
+  border-right-color: var(--line);
+  box-shadow: 0 0 40px rgba(15, 20, 45, 0.25);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+html[data-layout='replie'] .sidebar:hover > *,
+html[data-layout='replie'] .sidebar:has(:focus-visible) > * {
+  opacity: 1;
+  transition: opacity 0.15s ease;
+}
+.appearance-layout-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 35px;
+  height: 22px;
+  opacity: 0.75;
+}
+@media print {
+  html[data-layout='replie'] main {
+    margin-left: 0;
   }
 }

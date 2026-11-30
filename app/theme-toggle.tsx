@@ -1,18 +1,31 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Monitor, Moon, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-react';
 
 // Bouton Apparence (en haut à droite) : mode Clair / Sombre / Auto, et pour chaque mode la
 // variante préférée de l'agent (clair Violet ou Ardoise, sombre Minuit ou Graphite).
 // Les choix sont retenus par le navigateur ; « Auto » suit le réglage de Windows. Ils sont
 // appliqués avant l'affichage par le petit script de app/layout.tsx (pas d'éclair au chargement).
 // Couleurs des variantes : app/theme-variants.generated.css (pnpm run theme:dark).
+// Disposition « Écran vertical » : le menu de gauche est replié et s'ouvre quand la souris
+// approche du bord gauche (html[data-layout='replie'], app/globals.css).
 export type ThemeChoice = 'auto' | 'light' | 'dark';
 export type LightVariant = 'violet' | 'ardoise';
 export type DarkVariant = 'minuit' | 'graphite';
+export type Layout = 'standard' | 'replie';
 const KEY = 'optilitige-theme';
 const LIGHT_KEY = 'optilitige-light';
 const DARK_KEY = 'optilitige-dark';
+const LAYOUT_KEY = 'optilitige-layout';
+const LAYOUTS: { id: Layout; label: string; hint: string; Icon: typeof Sun }[] = [
+  { id: 'standard', label: 'Standard', hint: 'Menu de gauche toujours affiché', Icon: PanelLeft },
+  {
+    id: 'replie',
+    label: 'Écran vertical',
+    hint: 'Menu replié : il s’ouvre en approchant la souris du bord gauche',
+    Icon: PanelLeftClose,
+  },
+];
 
 const MODES: { id: ThemeChoice; label: string; Icon: typeof Sun }[] = [
   { id: 'light', label: 'Clair', Icon: Sun },
@@ -109,13 +122,14 @@ function save(key: string, value: string) {
   }
 }
 
-type Prefs = { mode: ThemeChoice; light: LightVariant; dark: DarkVariant };
+type Prefs = { mode: ThemeChoice; light: LightVariant; dark: DarkVariant; layout: Layout };
 function stored(): Prefs {
   const m = read(KEY);
   return {
     mode: m === 'light' || m === 'dark' ? m : 'auto',
     light: read(LIGHT_KEY) === 'ardoise' ? 'ardoise' : 'violet',
     dark: read(DARK_KEY) === 'graphite' ? 'graphite' : 'minuit',
+    layout: read(LAYOUT_KEY) === 'replie' ? 'replie' : 'standard',
   };
 }
 
@@ -135,7 +149,12 @@ export default function ThemeToggle() {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
-  const current: Prefs = prefs ?? { mode: 'auto', light: 'violet', dark: 'minuit' };
+  const current: Prefs = prefs ?? {
+    mode: 'auto',
+    light: 'violet',
+    dark: 'minuit',
+    layout: 'standard',
+  };
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture des choix après le rendu serveur
     setPrefs(stored());
@@ -149,6 +168,13 @@ export default function ThemeToggle() {
     const follow = () => apply('auto', prefs.light, prefs.dark);
     media.addEventListener('change', follow);
     return () => media.removeEventListener('change', follow);
+  }, [prefs]);
+  // Disposition : appliquée tout de suite, sans fondu
+  useEffect(() => {
+    if (!prefs) return;
+    const root = document.documentElement;
+    if (prefs.layout === 'replie') root.dataset.layout = 'replie';
+    else delete root.dataset.layout;
   }, [prefs]);
   // Fermeture : clic à côté ou Échap
   useEffect(() => {
@@ -171,6 +197,7 @@ export default function ThemeToggle() {
     save(KEY, next.mode);
     save(LIGHT_KEY, next.light);
     save(DARK_KEY, next.dark);
+    save(LAYOUT_KEY, next.layout);
   };
   const ModeIcon = MODES.find((m) => m.id === current.mode)!.Icon;
   return (
@@ -242,6 +269,26 @@ export default function ThemeToggle() {
                 <small>{v.hint}</small>
               </span>
               {current.dark === v.id && <Check size={15} />}
+            </button>
+          ))}
+          <span className="appearance-title">Disposition</span>
+          {LAYOUTS.map(({ id, label, hint, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={current.layout === id}
+              className={'appearance-option' + (current.layout === id ? ' active' : '')}
+              onClick={() => change({ layout: id })}
+            >
+              <span className="appearance-layout-icon" aria-hidden="true">
+                <Icon size={17} />
+              </span>
+              <span>
+                <b>{label}</b>
+                <small>{hint}</small>
+              </span>
+              {current.layout === id && <Check size={15} />}
             </button>
           ))}
           <small className="appearance-note">Choix propre à cet ordinateur.</small>
