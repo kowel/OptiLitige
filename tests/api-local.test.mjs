@@ -47,6 +47,7 @@ test('API locale : identité, création, transitions, commentaires et import san
       order: 'LOCAL-TEST',
       amount: 1299.9,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
       productType: 'PC',
@@ -583,6 +584,7 @@ test('API locale : pièces jointes (envoi, téléchargement, suppression)', asyn
         order: 'LOCAL-PJ',
         amount: 10,
         origin: 'Transport',
+        bt: 'BT-TEST',
         type: 'Inversion',
         brand: 'GROSBILL',
         productType: 'PC',
@@ -692,6 +694,7 @@ test('API locale : demande d’avoir (demande, validation, émission)', async ()
       order: 'LOCAL-AVOIR',
       amount: 400,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Livraison endommagé',
       brand: 'GROSBILL',
       productType: 'PC',
@@ -807,6 +810,7 @@ test('API locale : suppression d’un dossier par un admin', async () => {
       order: 'LOCAL-SUPPR',
       amount: 10,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
       productType: 'PC',
@@ -986,7 +990,7 @@ test('API locale : adresse partagée (profils), compte client obligatoire, inver
     const after = (await call(null, '; optilitige_profil=Lydia')).body;
     const rec = after.records.find((r) => r.id === created.body.id);
     assert.equal(rec.customerAccount, 'C0042');
-    assert.equal(rec.customer, 'Non renseigné');
+    assert.equal(rec.customer, ''); // nom du client plus enregistré (compte client seulement)
     assert.equal(rec.creator, email + '#lydia');
     // Agir sans avoir choisi de profil : refusé (rien ne part au nom de la boîte)
     const noProfile = await call({ action: 'comment', id: rec.id, text: 'x', mentions: [] });
@@ -1166,6 +1170,7 @@ test('API locale : repère « client qui s’impatiente »', async () => {
       order: 'LOCAL-IMPATIENT',
       amount: 10,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
       productType: 'PC',
@@ -1206,6 +1211,7 @@ test('API locale : date de clôture choisie à la main', async () => {
       order: 'LOCAL-CLOTURE',
       amount: 10,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
       productType: 'PC',
@@ -1259,6 +1265,7 @@ test('API locale : responsabilité (faute, certitude, justificatif, historique, 
       order: 'LOCAL-RESP',
       amount: 10,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
       productType: 'PC',
@@ -1306,4 +1313,43 @@ test('API locale : responsabilité (faute, certitude, justificatif, historique, 
   assert.equal((await save({})).status, 200);
   r = (await get()).records.find((x) => x.id === id);
   assert.equal(r.faultLog.length, 2);
+});
+
+test('API locale : BT obligatoire pour un litige Transport', async () => {
+  const login = await fetch(origin + '/signin-with-chatgpt?return_to=/', { redirect: 'manual' });
+  const cookie = login.headers.get('set-cookie')?.split(';')[0];
+  const post = async (p) => {
+    const r = await fetch(origin + '/api/data', {
+      method: 'POST',
+      headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    return { status: r.status, body: await r.json() };
+  };
+  const record = {
+    title: 'Test BT',
+    customer: 'Fictif',
+    customerAccount: 'C-TEST',
+    order: 'LOCAL-BT',
+    amount: 10,
+    origin: 'Transport',
+    type: 'Inversion',
+    brand: 'GROSBILL',
+    productType: 'PC',
+    description: 'Test technique local uniquement.',
+  };
+  const refused = await post({ action: 'create', record });
+  assert.equal(refused.status, 400);
+  assert.match(refused.body.error, /BT/);
+  assert.equal((await post({ action: 'create', record: { ...record, bt: '   ' } })).status, 400);
+  assert.equal(
+    (await post({ action: 'create', record: { ...record, bt: 'XN52380412FR' } })).status,
+    200,
+  );
+  // Litige interne : BT facultatif
+  assert.equal(
+    (await post({ action: 'create', record: { ...record, origin: 'Interne', order: 'LOCAL-BT2' } }))
+      .status,
+    200,
+  );
 });

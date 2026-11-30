@@ -82,7 +82,7 @@ export default function PrintSheet({ record: r, members, me }: PrintSheetProps) 
         </div>
         <div>
           <h2>Commande et produit</h2>
-          <Row label="Client" value={r.customer} />
+          <Row label="Compte client" value={r.customerAccount} />
           <Row label="Commande" value={r.order} />
           <Row label="Montant concerné par le litige" value={money(stakeOf(r))} />
           <Row label="Enseigne" value={r.brand} />

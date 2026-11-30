@@ -1313,17 +1313,21 @@ export async function POST(req: Request) {
       const store = x.brand === STORE_BRAND ? String(x.store || '').trim() : '';
       if (x.brand === STORE_BRAND && !store)
         return out({ error: 'Choisissez le magasin concerné.' }, 400);
+      // Litige d'origine Transport (faute présumée du transporteur) : le BT (bon de transport)
+      // est obligatoire, il sert à la réclamation et au suivi du colis
+      if (x.origin === 'Transport' && !String(x.bt || '').trim())
+        return out(
+          { error: 'Indiquez le BT (bon de transport) : obligatoire pour un litige Transport.' },
+          400,
+        );
       const id = crypto.randomUUID();
       const r = {
         id,
         ref: 'LIT-' + now.slice(0, 4) + '-' + id.slice(0, 6).toUpperCase(),
         title: String(x.title).slice(0, 200),
         order: String(x.order).slice(0, 100),
-        // Nom du client facultatif ; numéro de compte client obligatoire
-        customer:
-          String(x.customer || '')
-            .trim()
-            .slice(0, 150) || 'Non renseigné',
+        // Nom du client : plus demandé (30/11/2026), le numéro de compte client l'identifie
+        customer: '',
         customerAccount: String(x.customerAccount).trim().slice(0, 60),
         description: String(x.description).slice(0, 10000),
         // Montant de commande : plus demandé à la création (repris des anciens dossiers seulement)
