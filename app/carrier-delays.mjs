@@ -29,13 +29,17 @@ export function addDays(day, n) {
  * Nouvelle date de transmission saisie : relance et réponse attendue remplies automatiquement,
  * sauf si l'agent les a déjà changées à la main (on ne remplace que des dates vides ou celles
  * calculées à partir de l'ancienne transmission).
- * @param {{ carrierSentAt?: string|null, carrierFollowupAt?: string|null, carrierResponseDue?: string|null }} current
+ * Un dossier encore « À transmettre » passe aussi « En attente réponse » : la réclamation est partie.
+ * @param {{ carrierSentAt?: string|null, carrierFollowupAt?: string|null, carrierResponseDue?: string|null, carrierStatus?: string|null }} current
  * @param {string} sentAt
  * @param {{ followupDays: number, responseDays: number }} delays
  */
 export function autoCarrierDates(current, sentAt, delays = DEFAULT_CARRIER_DELAYS) {
+  /** @type {Record<string, string>} */
   const patch = { carrierSentAt: sentAt };
   if (!sentAt) return patch;
+  if (!current?.carrierStatus || current.carrierStatus === 'À transmettre')
+    patch.carrierStatus = 'En attente réponse';
   const before = String(current?.carrierSentAt || '').slice(0, 10);
   const follow = String(current?.carrierFollowupAt || '').slice(0, 10);
   const due = String(current?.carrierResponseDue || '').slice(0, 10);

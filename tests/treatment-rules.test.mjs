@@ -44,7 +44,7 @@ test('résultat → imputation, sans écraser un choix de l’agent', () => {
 });
 
 test('imputation interne ou autre : ne concerne pas le transporteur, dossier transporteur clos', () => {
-  const base = { imputation: '', carrierDecision: '', carrierStatus: 'Envoyé au transporteur' };
+  const base = { imputation: '', carrierDecision: '', carrierStatus: 'En attente réponse' };
   const r = change(base, { imputation: 'Interne' });
   assert.equal(r.carrierDecision, 'Ne concerne pas le transporteur');
   assert.equal(r.carrierStatus, 'Clos');
@@ -77,7 +77,7 @@ test('règles annulées proprement : retour au transporteur, dossier transporteu
     outcome: '',
     imputation: '',
     carrierDecision: '',
-    carrierStatus: 'Envoyé au transporteur',
+    carrierStatus: 'En attente réponse',
     carrierSentAt: '2026-11-01',
   };
   const inv = change(base, { outcome: 'Inversion' });

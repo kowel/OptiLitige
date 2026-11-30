@@ -24,7 +24,6 @@ test('liste : ajout, suppression, ordre, doublons', () => {
 test('valeurs verrouillées : ni supprimées ni renommées', () => {
   const stages = [
     'À transmettre',
-    'Envoyé au transporteur',
     'En attente réponse',
     'Réponse reçue',
     'Indemnisation attendue',
