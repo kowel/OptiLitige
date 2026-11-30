@@ -2382,7 +2382,13 @@ export default function App() {
                     type="button"
                     className="priority-pill"
                     title={'Notifications prioritaires non lues : ' + pending.length}
+                    aria-expanded={notifications && currentAlertTab === 'priority'}
                     onClick={() => {
+                      // Second clic : referme les notifications
+                      if (notifications && currentAlertTab === 'priority') {
+                        setNotifications(false);
+                        return;
+                      }
                       setAlertTab('priority');
                       setNotifications(true);
                     }}
