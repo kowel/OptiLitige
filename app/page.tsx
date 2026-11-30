@@ -2899,7 +2899,7 @@ export default function App() {
                 </div>
                 <PrintSheet record={r} members={data.members} me={me} />
                 <RepeatCustomerBanner
-                  customer={r.customer}
+                  customer={r.customerAccount || r.customer}
                   info={repeatInfo(customers, r, repeatAlerts)}
                   onOpen={(x) => open(x)}
                 />
@@ -2987,7 +2987,6 @@ export default function App() {
                               participants(r, data.members).owner?.name || '—',
                             ],
                             ['Compte client', r.customerAccount || '—'],
-                            ['Client', r.customer],
                             ['Commande', r.order],
                             // Seul le montant concerné par le litige s'affiche (toute la commande
                             // ou une partie) ; le montant de commande repris reste dans l'export
@@ -3359,7 +3358,9 @@ export default function App() {
                           >
                             <CheckCircle2 size={16} /> Clôturer le dossier
                           </button>
-                          <small>Résultat et qui est en faute, puis le dossier passe « Résolu ».</small>
+                          <small>
+                            Résultat et qui est en faute, puis le dossier passe « Résolu ».
+                          </small>
                         </div>
                       )}
                     <form
@@ -4558,8 +4559,12 @@ export default function App() {
                                       <b>{x.ref}</b>
                                       <span>·</span>
                                       <BrandName brand={x.brand} store={x.store} />
-                                      <span>·</span>
-                                      {x.customer}
+                                      {x.customerAccount && (
+                                        <>
+                                          <span>·</span>
+                                          {x.customerAccount}
+                                        </>
+                                      )}
                                     </div>
                                   </td>
                                   <td>
@@ -5644,13 +5649,6 @@ export default function App() {
                       />
                     </label>
                     <label>
-                      BT
-                      <input
-                        value={form.bt || ''}
-                        onChange={(e) => setForm({ ...form, bt: e.target.value })}
-                      />
-                    </label>
-                    <label>
                       Demandeur *
                       {/* Comptes Microsoft de l'équipe (Équipe & accès) ; vous-même par défaut.
                           La recherche dans tout l'annuaire Outlook viendra avec Microsoft 365. */}
@@ -5681,14 +5679,6 @@ export default function App() {
                       />
                     </label>
                     <label>
-                      Nom du client (facultatif)
-                      <input
-                        value={form.customer || ''}
-                        onChange={(e) => setForm({ ...form, customer: e.target.value })}
-                        placeholder="Prénom et nom"
-                      />
-                    </label>
-                    <label>
                       Référence commande *
                       <input
                         required
@@ -5700,7 +5690,7 @@ export default function App() {
                     {modal === 'new' && (
                       <div className="span2">
                         <RepeatCustomerBanner
-                          customer={form.customer || ''}
+                          customer={form.customerAccount || ''}
                           info={repeatInfo(
                             customers,
                             { customer: form.customer, customerAccount: form.customerAccount },
@@ -5786,6 +5776,22 @@ export default function App() {
                         </select>
                       </label>
                     )}
+                    <label className="span2">
+                      {/* Obligatoire pour un litige Transport (faute présumée du transporteur) */}
+                      BT (bon de transport){form.origin === 'Transport' ? ' *' : ''}
+                      <input
+                        required={form.origin === 'Transport'}
+                        maxLength={200}
+                        value={form.bt || ''}
+                        onChange={(e) => setForm({ ...form, bt: e.target.value })}
+                      />
+                      {form.origin === 'Transport' && (
+                        <small className="field-note">
+                          Obligatoire pour un litige Transport : il sert à la réclamation et au
+                          suivi du colis.
+                        </small>
+                      )}
+                    </label>
                     <label className="span2">
                       Description et éléments du client *
                       <textarea

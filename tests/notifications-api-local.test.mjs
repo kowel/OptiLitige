@@ -30,6 +30,7 @@ test('API notifications : lecture explicite persistante, accès contrôlé et r�
       order: 'LOCAL-NOTIF',
       amount: 100,
       origin: 'Transport',
+      bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
       productType: 'PC',

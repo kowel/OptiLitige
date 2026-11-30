@@ -2248,6 +2248,21 @@
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset,
       0 10px 30px rgba(0, 0, 0, 0.35)
 }
+:root[data-theme='dark'] .modal-overlay:not(.boot-screen) {
+    background: #04060bb8
+}
+:root[data-theme='dark'] .modal {
+    background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)), var(--surface-3);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 24px 70px rgba(0, 0, 0, 0.6)
+}
+:root[data-theme='dark'] .modal input,
+:root[data-theme='dark'] .modal select,
+:root[data-theme='dark'] .modal textarea {
+    background: var(--surface);
+    border-color: rgba(255, 255, 255, 0.16)
+}
 :root[data-theme='dark'] .topbar {
     background: #0c111ee0;
     border-color: var(--line)
@@ -4723,6 +4738,21 @@
     border-color: var(--line);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset,
       0 10px 30px rgba(0, 0, 0, 0.35)
+}
+:root[data-theme='dark'][data-dark='graphite'] .modal-overlay:not(.boot-screen) {
+    background: #09090ab8
+}
+:root[data-theme='dark'][data-dark='graphite'] .modal {
+    background: linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)), var(--surface-3);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 24px 70px rgba(0, 0, 0, 0.6)
+}
+:root[data-theme='dark'][data-dark='graphite'] .modal input,
+:root[data-theme='dark'][data-dark='graphite'] .modal select,
+:root[data-theme='dark'][data-dark='graphite'] .modal textarea {
+    background: var(--surface);
+    border-color: rgba(255, 255, 255, 0.16)
 }
 :root[data-theme='dark'][data-dark='graphite'] .topbar {
     background: #19191de0;
