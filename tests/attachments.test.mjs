@@ -24,17 +24,18 @@ test('Formats acceptés et refusés', () => {
     'photo.jfif',
     'deballage.mp4',
     'video.MOV',
+    // Autres formats : acceptés, mais toujours téléchargés (jamais ouverts dans la page)
+    'archive.zip',
+    'page.htm',
+    'logo.svg',
+    '6286388tmp',
   ])
     assert.equal(checkAttachment({ name, size: 1000 }), '', name);
-  for (const name of [
-    'page.html',
-    'logo.svg',
-    'script.js',
-    'outil.exe',
-    'archive.zip',
-    'sans-extension',
-  ])
-    assert.match(checkAttachment({ name, size: 1000 }), /Format non accepté|invalide/, name);
+  assert.equal(contentTypeOf('page.htm'), 'application/octet-stream');
+  assert.equal(contentTypeOf('6286388tmp'), 'application/octet-stream');
+  assert.equal(isInline(contentTypeOf('logo.svg')), false);
+  for (const name of ['script.js', 'outil.exe', 'install.MSI', 'macro.vbs', 'run.ps1'])
+    assert.match(checkAttachment({ name, size: 1000 }), /Format non accepté/, name);
 });
 
 test('Reprise de l’historique : limites élargies', () => {
@@ -42,16 +43,16 @@ test('Reprise de l’historique : limites élargies', () => {
     checkAttachment({ name: 'video.mp4', size: 73 * 1024 * 1024 }, 46, REPRISE_LIMITS),
     '',
   );
-  assert.match(checkAttachment({ name: 'video.mp4', size: 73 * 1024 * 1024 }), /dépasse 15 Mo/);
+  assert.equal(checkAttachment({ name: 'video.mp4', size: 73 * 1024 * 1024 }), '');
   assert.match(
-    checkAttachment({ name: 'gros.mp4', size: 96 * 1024 * 1024 }, 0, REPRISE_LIMITS),
-    /dépasse 95 Mo/,
+    checkAttachment({ name: 'gros.mp4', size: 101 * 1024 * 1024 }, 0, REPRISE_LIMITS),
+    /dépasse 100 Mo/,
   );
 });
 
 test('Taille et nombre maximum', () => {
   assert.equal(checkAttachment({ name: 'a.pdf', size: MAX_ATTACHMENT_BYTES }), '');
-  assert.match(checkAttachment({ name: 'a.pdf', size: MAX_ATTACHMENT_BYTES + 1 }), /15 Mo/);
+  assert.match(checkAttachment({ name: 'a.pdf', size: MAX_ATTACHMENT_BYTES + 1 }), /100 Mo/);
   assert.match(checkAttachment({ name: 'a.pdf', size: 0 }), /vide/);
   assert.match(
     checkAttachment({ name: 'a.pdf', size: 10 }, MAX_ATTACHMENTS_PER_RECORD),

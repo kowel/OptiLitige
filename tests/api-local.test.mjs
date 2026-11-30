@@ -607,8 +607,19 @@ test('API locale : pièces jointes (envoi, téléchargement, suppression)', asyn
   assert.equal(sent.status, 200);
   const { attachment } = await sent.json();
   assert.equal(attachment.name, 'Réclamation transporteur.pdf');
-  // Format refusé, sans origine, sans connexion
-  assert.equal((await send('POST', form('page.html', '<script>'))).status, 400);
+  // Page HTML : acceptée mais servie en téléchargement, jamais affichée dans la page
+  const html = await send('POST', form('page.html', '<script>'));
+  assert.equal(html.status, 200);
+  const htmlId = (await html.json()).attachment.id;
+  const got = await fetch(origin + '/api/attachments?id=' + id + '&att=' + htmlId, {
+    headers: { Cookie: cookie },
+  });
+  assert.equal(got.headers.get('content-type'), 'application/octet-stream');
+  assert.match(got.headers.get('content-disposition') || '', /^attachment;/);
+  assert.equal(got.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal((await send('DELETE', JSON.stringify({ id, att: htmlId }))).status, 200);
+  // Programme refusé, sans origine, sans connexion
+  assert.equal((await send('POST', form('outil.exe', 'MZ'))).status, 400);
   assert.equal(
     (
       await fetch(origin + '/api/attachments', {

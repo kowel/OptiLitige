@@ -189,7 +189,7 @@ export default function Attachments({
           <Upload size={18} />
           <span>
             {progress ||
-              'Glissez vos fichiers ici : photos, PDF, Word, Excel, e-mails · 15 Mo maximum par fichier'}
+              'Glissez vos fichiers ici : photos, vidéos, PDF, Word, Excel, e-mails, archives · 100 Mo maximum par fichier'}
           </span>
           {/* Sur téléphone ou tablette : ouvre directement l'appareil photo (caméra arrière) */}
           <button

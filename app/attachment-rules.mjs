@@ -1,15 +1,16 @@
 // Règles des pièces jointes, partagées par l'API (app/api/attachments/route.ts),
 // l'écran (app/attachments.tsx) et les tests (tests/attachments.test.mjs).
 
-export const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024; // 15 Mo par fichier
+// 100 Mo par fichier : limite du stockage Supabase (les fichiers y partent directement)
+export const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 export const MAX_ATTACHMENTS_PER_RECORD = 30;
-// Reprise de l'historique SharePoint (pièces jointes d'origine) : limites élargies, sous la
-// taille maximale d'une requête Cloudflare Workers (100 Mo)
-export const REPRISE_LIMITS = { maxBytes: 95 * 1024 * 1024, maxCount: 200 };
+// Reprise de l'historique SharePoint (pièces jointes d'origine) : plus de fichiers par dossier
+export const REPRISE_LIMITS = { maxBytes: MAX_ATTACHMENT_BYTES, maxCount: 200 };
 
-// Extensions acceptées → type envoyé au navigateur. Le type déclaré par le navigateur de
-// l'agent n'est jamais repris : seul le nom du fichier compte. Les formats qui peuvent
-// exécuter du code dans le navigateur (HTML, SVG, scripts) sont refusés.
+// Extensions connues → type envoyé au navigateur. Le type déclaré par le navigateur de
+// l'agent n'est jamais repris : seul le nom du fichier compte. Tout autre fichier (archive,
+// page HTML, fichier sans extension…) est accepté mais enregistré et servi comme fichier à
+// télécharger (application/octet-stream) : il ne s'ouvre jamais dans la page.
 export const ATTACHMENT_TYPES = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
@@ -33,9 +34,49 @@ export const ATTACHMENT_TYPES = {
   mp4: 'video/mp4',
   mov: 'video/quicktime',
 };
-export const ACCEPT_ATTRIBUTE = Object.keys(ATTACHMENT_TYPES)
-  .map((ext) => '.' + ext)
-  .join(',');
+// Programmes et scripts : refusés (un fichier exécutable n'a rien à faire dans un litige)
+export const BLOCKED_EXTENSIONS = new Set([
+  'exe',
+  'msi',
+  'msp',
+  'bat',
+  'cmd',
+  'com',
+  'scr',
+  'pif',
+  'cpl',
+  'msc',
+  'dll',
+  'sys',
+  'drv',
+  'ps1',
+  'psm1',
+  'psd1',
+  'vbs',
+  'vbe',
+  'js',
+  'jse',
+  'mjs',
+  'wsf',
+  'wsh',
+  'hta',
+  'jar',
+  'lnk',
+  'reg',
+  'inf',
+  'sh',
+  'apk',
+  'app',
+  'iso',
+  'img',
+  'vhd',
+  'vhdx',
+  'appx',
+  'msix',
+  'gadget',
+]);
+// Tous les fichiers peuvent être choisis (le contrôle se fait à l'envoi)
+export const ACCEPT_ATTRIBUTE = undefined;
 
 // Seules ces images s'affichent directement dans le navigateur ; le reste se télécharge.
 const INLINE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
@@ -67,12 +108,8 @@ export function checkAttachment(
 ) {
   const clean = cleanFileName(name);
   if (!clean) return 'Nom de fichier invalide.';
-  if (!ATTACHMENT_TYPES[extensionOf(clean)])
-    return (
-      'Format non accepté : ' +
-      clean +
-      '. Formats acceptés : photos, vidéos, PDF, Word, Excel, e-mails, texte.'
-    );
+  if (BLOCKED_EXTENSIONS.has(extensionOf(clean)))
+    return 'Format non accepté : ' + clean + '. Les programmes et scripts sont refusés.';
   if (!Number.isFinite(size) || size <= 0) return 'Le fichier ' + clean + ' est vide.';
   if (size > maxBytes)
     return 'Le fichier ' + clean + ' dépasse ' + Math.round(maxBytes / 1024 / 1024) + ' Mo.';
