@@ -2231,6 +2231,9 @@
 :root[data-theme='dark'] html[data-layout='replie'] .sidebar {
     border-right: 3px solid #8c83ed73
 }
+:root[data-theme='dark'] .sticky-scrollbar {
+    background: var(--surface, #131725)
+}
 :root[data-theme='dark'] {
     --purple: #a3a0ff;
     --ink: #c7d3ea;
@@ -4735,6 +4738,9 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] html[data-layout='replie'] .sidebar {
     border-right: 3px solid #957fe673
+}
+:root[data-theme='dark'][data-dark='graphite'] .sticky-scrollbar {
+    background: var(--surface, #212125)
 }
 :root[data-theme='dark'][data-dark='graphite'] {
     --purple: #a594ff;
@@ -7942,5 +7948,9 @@
 :root[data-theme='light'][data-light='ardoise'] html[data-layout='replie'] .sidebar:has(:focus-visible) {
     border-right-color: var(--line);
     box-shadow: 0 0 40px #191c2340
+}
+:root[data-theme='light'][data-light='ardoise'] .sticky-scrollbar {
+    background: var(--surface, #ffffff);
+    border-top: 1px solid var(--line)
 }
 }
