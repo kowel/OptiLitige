@@ -1604,10 +1604,41 @@ export default function App() {
       }
     }
     setSelected(x.id);
-    // Ouvrir un dossier suivi vaut lecture de sa nouveauté (cloche → Abonnements)
-    const seen = (categoryAlerts.watch || [])
-      .filter((a) => a.record.id === x.id && a.unread)
+    // Ouvrir un dossier vaut lecture de ses notifications d'information : nouveauté d'un
+    // dossier suivi, inversion signalée, attribution, réouverture (les tâches comme « Avoir à
+    // traiter » ou « Hors délai » restent jusqu'à ce qu'elles soient faites)
+    const seen = (['watch', 'priority', 'assignments', 'reopened'] as const)
+      .flatMap((k) => categoryAlerts[k] || [])
+      .filter((a) => a.record?.id === x.id && a.unread)
       .map((a) => a.key);
+    // … et de ses messages (commentaires qui vous mentionnent ou vous répondent)
+    const mention = alerts.find((a) => a.record.id === x.id && a.unread);
+    if (mention?.unreadIds?.length) {
+      const keys = mention.unreadIds.map((c: string) => notificationKey(x.id, c));
+      if (demo)
+        setData((previous) => ({
+          ...previous,
+          notificationReadsByUser: {
+            ...(previous.notificationReadsByUser || {}),
+            [me.email]: [...(previous.notificationReadsByUser?.[me.email] || []), ...keys],
+          },
+        }));
+      else {
+        setData((previous) => ({
+          ...previous,
+          readNotificationIds: [...(previous.readNotificationIds || []), ...keys],
+        }));
+        fetch('/api/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'read-notification',
+            id: x.id,
+            commentIds: mention.unreadIds,
+          }),
+        }).catch(() => {});
+      }
+    }
     if (seen.length) {
       if (demo)
         setData((previous) => ({
@@ -1986,6 +2017,20 @@ export default function App() {
   // Rappels personnels (« Me rappeler le… », app/reminders.mjs)
   const reminders = (demo ? data.remindersByUser?.[me.email] : data.reminders) || NONE;
   const unread = alerts.filter((a) => a.unread).length;
+  // Notifications en attente par dossier (messages et cloche) : pastille dans la liste
+  const pendingByRecord = new Map<string, string[]>();
+  const addPending = (id: string | undefined, title: string) => {
+    if (!id) return;
+    pendingByRecord.set(id, [...(pendingByRecord.get(id) || []), title]);
+  };
+  for (const a of alerts)
+    if (a.unread)
+      addPending(
+        a.record.id,
+        a.unreadCount > 1 ? a.unreadCount + ' messages' : 'Message de ' + (a.author || '—'),
+      );
+  for (const list of Object.values(categoryAlerts))
+    for (const a of list) if (a.unread) addPending(a.record?.id, a.title);
   const alertCounts: Record<string, number> = {
       mentions: unread,
       ...Object.fromEntries(
@@ -2374,8 +2419,11 @@ export default function App() {
               {/* Notifications prioritaires (litiges en « Inversion ») non lues : bien visibles en
                   haut ; un clic ouvre la cloche sur l'onglet Prioritaires */}
               {(() => {
+                // Non lues ; pour le service litige (et responsables, admins), aussi celles
+                // pas encore prises en charge : la pastille reste tant que personne ne s'en occupe
+                const toTake = treatsDisputes(demo ? view : me.role);
                 const pending = (categoryAlerts.priority || [])
-                  .filter((a) => a.unread)
+                  .filter((a) => a.unread || (toTake && a.record.status === 'Nouveau'))
                   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
                 if (!pending.length) return null;
                 const last = pending[0].title.replace(/^Prioritaire · /, '');
@@ -4594,6 +4642,21 @@ export default function App() {
                                     >
                                       {x.priority === 'Haute' && <span className="priority-dot" />}
                                       {x.title}
+                                      {pendingByRecord.has(x.id) && (
+                                        <span
+                                          className="row-notif"
+                                          title={
+                                            'Notifications en attente :\n' +
+                                            pendingByRecord.get(x.id)!.join('\n')
+                                          }
+                                          aria-label={
+                                            pendingByRecord.get(x.id)!.length +
+                                            ' notification(s) en attente'
+                                          }
+                                        >
+                                          {pendingByRecord.get(x.id)!.length}
+                                        </span>
+                                      )}
                                     </button>
                                     <div className="row-sub">
                                       <b>{x.ref}</b>

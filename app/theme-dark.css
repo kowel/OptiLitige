@@ -419,4 +419,7 @@
   :root[data-theme='dark'] .type-inversion {
     color: #ff5c66;
   }
+  :root[data-theme='dark'] .row-notif {
+    box-shadow: 0 0 0 2px #131725;
+  }
 }

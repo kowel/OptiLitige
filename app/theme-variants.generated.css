@@ -2240,6 +2240,10 @@
 :root[data-theme='dark'] .type-inversion {
     color: #eb999d
 }
+:root[data-theme='dark'] .row-notif {
+    background: #7c3238;
+    box-shadow: 0 0 0 2px #1d2336
+}
 :root[data-theme='dark'] {
     --purple: #a3a0ff;
     --ink: #c7d3ea;
@@ -2521,6 +2525,9 @@
 }
 :root[data-theme='dark'] .type-inversion {
     color: #ff5c66
+}
+:root[data-theme='dark'] .row-notif {
+    box-shadow: 0 0 0 2px #0b0e18
 }
 /* ---- Sombre Graphite ---- */
 :root[data-theme='dark'][data-dark='graphite'] input,
@@ -4760,6 +4767,10 @@
 :root[data-theme='dark'][data-dark='graphite'] .type-inversion {
     color: #eb999d
 }
+:root[data-theme='dark'][data-dark='graphite'] .row-notif {
+    background: #7c3238;
+    box-shadow: 0 0 0 2px #313137
+}
 :root[data-theme='dark'][data-dark='graphite'] {
     --purple: #a594ff;
     --ink: #eef0f8;
@@ -5041,6 +5052,9 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] .type-inversion {
     color: #ff5c66
+}
+:root[data-theme='dark'][data-dark='graphite'] .row-notif {
+    box-shadow: 0 0 0 2px #141517
 }
 /* ---- Clair Ardoise ---- */
 :root[data-theme='light'][data-light='ardoise'] {
@@ -7981,5 +7995,10 @@
 }
 :root[data-theme='light'][data-light='ardoise'] .type-inversion {
     color: #d12f38
+}
+:root[data-theme='light'][data-light='ardoise'] .row-notif {
+    background: #e0505a;
+    color: #fff;
+    box-shadow: 0 0 0 2px #fff
 }
 }
