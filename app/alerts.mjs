@@ -15,6 +15,8 @@ import { treatsDisputes } from './roles.mjs';
 export const ALERT_CATEGORIES = [
   // Dossiers ouverts en « Inversion » : prévenir tout le monde, en premier
   { id: 'priority', label: 'Prioritaires' },
+  // Dossier résolu puis réouvert (souvent ancien) : à reprendre par le service litige
+  { id: 'reopened', label: 'Réouvertures' },
   { id: 'mentions', label: 'Mentions' },
   { id: 'reminders', label: 'Rappels' },
   { id: 'assignments', label: 'Attributions' },
@@ -26,7 +28,7 @@ export const ALERT_CATEGORIES = [
 ];
 
 export const ALERT_KEY_PATTERN =
-  /^(priority|assign|rc|late|credit|watch|reminder|report):[\w.:@+-]{1,300}$/;
+  /^(priority|reopen|assign|rc|late|credit|watch|reminder|report):[\w.:@+-]{1,300}$/;
 
 const open = (r) => r && r.status !== 'Résolu';
 
@@ -50,6 +52,7 @@ export function buildAlerts(
   const role = me?.role;
   const out = {
     priority: [],
+    reopened: [],
     assignments: [],
     rc: [],
     late: [],
@@ -138,6 +141,27 @@ export function buildAlerts(
         text: r.title,
         unread: !read.has(key),
       });
+    }
+
+    // Dossier réouvert : la personne à qui il est attribué, sinon tout le service litige (et les
+    // responsables). Disparaît quand le dossier quitte le statut « Réouvert » (repris en charge…).
+    if (r.status === 'Réouvert' && treatsDisputes(role)) {
+      const assignee = String(r.assignee || '').toLowerCase();
+      if (!assignee || assignee === email) {
+        const since = (r.reopened || []).slice(-1)[0] || r.statusSince || r.created;
+        const reason = [...(r.history || [])]
+          .reverse()
+          .find((h) => /^Réouverture : /.test(String(h?.text || '')));
+        const key = 'reopen:' + r.id + ':' + since;
+        out.reopened.push({
+          key,
+          record: r,
+          date: since,
+          title: 'Dossier réouvert : ' + r.ref,
+          text: reason ? String(reason.text).replace(/^Réouverture : /, 'Motif : ') : r.title,
+          unread: !read.has(key),
+        });
+      }
     }
 
     // Dossier attribué à l'agent (par quelqu'un d'autre ou par lui-même)

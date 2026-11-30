@@ -217,3 +217,42 @@ test('Avoir émis : la personne attribuée est prévenue, sans doublon ni ancien
     ['Votre avoir est émis : AV'],
   );
 });
+
+test('dossier réouvert : prévient le service litige, ou seulement la personne attribuée', () => {
+  const reopened = {
+    id: 'r1',
+    ref: 'IMP-1004',
+    title: 'Contestation',
+    status: 'Réouvert',
+    created: ago(1000),
+    reopened: [ago(2)],
+    creator: 'rc@x.fr',
+    history: [{ at: ago(2), text: 'Réouverture : Dépôt de plainte du client.' }],
+  };
+  const forLitige = buildAlerts([reopened], litige, { now }).reopened;
+  assert.equal(forLitige.length, 1);
+  assert.equal(forLitige[0].title, 'Dossier réouvert : IMP-1004');
+  assert.equal(forLitige[0].text, 'Motif : Dépôt de plainte du client.');
+  assert.ok(ALERT_KEY_PATTERN.test(forLitige[0].key));
+  // Responsables et admins aussi ; pas la RC qui a réouvert
+  assert.equal(buildAlerts([reopened], chef, { now }).reopened.length, 1);
+  assert.equal(buildAlerts([reopened], rc, { now }).reopened.length, 0);
+  // Attribué : seulement à la personne attribuée
+  const assigned = { ...reopened, assignee: 'autre@x.fr' };
+  assert.equal(buildAlerts([assigned], litige, { now }).reopened.length, 0);
+  assert.equal(
+    buildAlerts([assigned], { email: 'autre@x.fr', role: 'Service Litige' }, { now }).reopened
+      .length,
+    1,
+  );
+  // Lue, puis nouvelle réouverture : elle revient
+  const key = forLitige[0].key;
+  assert.equal(buildAlerts([reopened], litige, { now, readKeys: [key] }).reopened[0].unread, false);
+  const again = { ...reopened, reopened: [ago(2), ago(1)] };
+  assert.equal(buildAlerts([again], litige, { now, readKeys: [key] }).reopened[0].unread, true);
+  // Repris en charge : la notification disparaît
+  assert.equal(
+    buildAlerts([{ ...reopened, status: 'Pris en charge' }], litige, { now }).reopened.length,
+    0,
+  );
+});
