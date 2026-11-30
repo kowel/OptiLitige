@@ -2729,16 +2729,29 @@ export default function App() {
             )}
             {r ? (
               <>
-                <button
-                  className="back"
-                  onClick={() => {
-                    setReturnTo(r.id);
-                    setSelected(null);
-                  }}
-                >
-                  <ArrowLeft size={16} />
-                  Retour aux dossiers
-                </button>
+                {/* « Retour aux dossiers » et le type du dossier : restent en haut en faisant défiler */}
+                <div className="back-bar">
+                  <button
+                    className="back"
+                    onClick={() => {
+                      setReturnTo(r.id);
+                      setSelected(null);
+                    }}
+                  >
+                    <ArrowLeft size={16} />
+                    Retour aux dossiers
+                  </button>
+                  {r.type && (
+                    <span
+                      className={
+                        'back-type' + (PRIORITY_TYPES.includes(r.type) ? ' is-inversion' : '')
+                      }
+                      title="Type de litige"
+                    >
+                      {r.type}
+                    </span>
+                  )}
+                </div>
                 {/* Admins : passer au dossier précédent ou suivant de la liste sans y revenir
                     (repasse des dossiers un par un). Sans enregistrer : voir « Enregistrer et
                     dossier précédent / suivant » en bas du traitement. */}

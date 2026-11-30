@@ -352,6 +352,17 @@
 :root[data-theme='dark'] .back:focus-visible {
     outline: 3px solid #8786e955
 }
+:root[data-theme='dark'] .back-type {
+    border: 1px solid #1e2641;
+    background: #131725;
+    color: #d6dae7;
+    box-shadow: 0 4px 12px #8786e91f
+}
+:root[data-theme='dark'] .back-type.is-inversion {
+    border-color: #703a3e;
+    background: #4b1f1f;
+    color: #eb999d
+}
 :root[data-theme='dark'] .list-nav {
     background: #131725;
     box-shadow: 0 4px 12px #8786e91f
@@ -2526,6 +2537,11 @@
 :root[data-theme='dark'] .type-inversion {
     color: #ff5c66
 }
+:root[data-theme='dark'] .back-type.is-inversion {
+    border-color: #7a2a33;
+    background: #2a1519;
+    color: #ff5c66
+}
 :root[data-theme='dark'] .row-notif {
     box-shadow: 0 0 0 2px #0b0e18
 }
@@ -2878,6 +2894,17 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] .back:focus-visible {
     outline: 3px solid #9082e355
+}
+:root[data-theme='dark'][data-dark='graphite'] .back-type {
+    border: 1px solid #383840;
+    background: #212125;
+    color: #dddde0;
+    box-shadow: 0 4px 12px #9082e31f
+}
+:root[data-theme='dark'][data-dark='graphite'] .back-type.is-inversion {
+    border-color: #703a3e;
+    background: #4b1f1f;
+    color: #eb999d
 }
 :root[data-theme='dark'][data-dark='graphite'] .list-nav {
     background: #212125;
@@ -5053,6 +5080,11 @@
 :root[data-theme='dark'][data-dark='graphite'] .type-inversion {
     color: #ff5c66
 }
+:root[data-theme='dark'][data-dark='graphite'] .back-type.is-inversion {
+    border-color: #7a2a33;
+    background: #2a1519;
+    color: #ff5c66
+}
 :root[data-theme='dark'][data-dark='graphite'] .row-notif {
     box-shadow: 0 0 0 2px #141517
 }
@@ -5477,6 +5509,17 @@
 }
 :root[data-theme='light'][data-light='ardoise'] .back:focus-visible {
     outline: 3px solid #5968c855
+}
+:root[data-theme='light'][data-light='ardoise'] .back-type {
+    border: 1px solid #e7e9ee;
+    background: #fff;
+    color: #3f424a;
+    box-shadow: 0 4px 12px #5968c81f
+}
+:root[data-theme='light'][data-light='ardoise'] .back-type.is-inversion {
+    border-color: #f3c0c4;
+    background: #fff5f5;
+    color: #d12f38
 }
 :root[data-theme='light'][data-light='ardoise'] .list-nav {
     background: #fff;
