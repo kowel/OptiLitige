@@ -8854,3 +8854,21 @@ html[data-layout='replie'] .status-cell .late-badge {
   display: flex;
   width: max-content;
 }
+
+/* Liste des dossiers : pastille des notifications en attente (messages, cloche) */
+.row-notif {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 7px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e0505a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 1px;
+  box-shadow: 0 0 0 2px #fff;
+}
