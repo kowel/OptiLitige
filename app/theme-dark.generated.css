@@ -2229,7 +2229,13 @@
 :root[data-theme='dark'] html[data-layout='replie'] .sidebar {
     border-right: 3px solid #957fe673
 }
-:root[data-theme='dark'] .sticky-scrollbar {
-    background: var(--surface, #202539)
+:root[data-theme='dark'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td {
+    background: #4b391f
+}
+:root[data-theme='dark'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td:first-child {
+    box-shadow: inset 4px 0 0 #f3b472
+}
+:root[data-theme='dark'] .type-inversion {
+    color: #eb999d
 }
 }

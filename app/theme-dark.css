@@ -409,3 +409,14 @@
     outline-color: #4a4f8a;
   }
 }
+
+@media screen {
+  /* Dossiers d'inversion : même contour que les dossiers de 2 000 € ou plus */
+  :root[data-theme='dark'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) {
+    outline: 2px solid #f3b472;
+    outline-offset: -2px;
+  }
+  :root[data-theme='dark'] .type-inversion {
+    color: #ff5c66;
+  }
+}
