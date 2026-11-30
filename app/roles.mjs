@@ -2,8 +2,8 @@
 //
 // - RC, SAV : créent les litiges et les suivent.
 // - Service Litige : traite les litiges, les transporteurs et les avoirs.
-// - Responsable : rôle créé le 20/11/2026 ; en attendant que ses droits soient définis, il fait
-//   comme le Service Litige et voit Analyses litiges (À DÉFINIR : voir POINT_REPRISE.md).
+// - Responsable : rôle créé le 20/11/2026 ; comme le Service Litige (traitement, Analyses litiges)
+//   et, depuis le 30/11/2026, crée aussi des dossiers (bouton « Nouveau litige »).
 // - Admin (anciennement « Responsables ») : tout, dont Équipe & accès, Paramètres, Contentieux.
 
 export const ROLES = ['RC', 'SAV', 'Service Litige', 'Responsable', 'Admin'];
