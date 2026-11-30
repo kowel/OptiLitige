@@ -1504,7 +1504,8 @@ export default function App() {
     canEdit = treatsDisputes(demo ? view : me.role),
     // Demandes d'avoir en attente (menu « Avoirs à traiter »)
     creditsToDo = records.reduce((n, x) => n + openCredits(x).length, 0),
-    canCreate = !['Service Litige', 'Responsable'].includes(demo ? view : me.role),
+    // Création : tout le monde sauf le Service Litige (les Responsables créent aussi, 30/11/2026)
+    canCreate = (demo ? view : me.role) !== 'Service Litige',
     listed = records.find((x) => x.id === selected),
     r = demo ? listed : detail && detail.id === selected ? detail : undefined,
     // Le dossier ouvert a été modifié par quelqu'un d'autre depuis son ouverture
