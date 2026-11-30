@@ -1,6 +1,5 @@
 'use client';
 import { useState, useEffect, useRef, useDeferredValue } from 'react';
-import StickyScrollbar from './sticky-scrollbar';
 import type { ReactNode } from 'react';
 import Importer from './importer';
 import CommentComposer from './comment-composer';
@@ -54,7 +53,7 @@ import { matchesSearch, sameOrderRecords } from './search.mjs';
 import { demoAccessEntry, describeAccessChange } from './access-log.mjs';
 import { DEFAULT_SLA, formatHours, lateRules } from './sla.mjs';
 import SlaSettings from './sla-settings';
-import { ALERT_CATEGORIES } from './alerts.mjs';
+import { ALERT_CATEGORIES, PRIORITY_TYPES } from './alerts.mjs';
 import { toggleWatch } from './watch.mjs';
 import { useWorkload } from './use-workload';
 import { sameComments, shareComments, useLiveComments } from './live-comments';
@@ -2346,7 +2345,6 @@ export default function App() {
       {/* Espace réel : déconnexion après 2 heures sans action */}
       <IdleLogout enabled={!demo} signOutHref={data.signOut || '/auth/deconnexion'} />
       <ChartPrefsContext.Provider value={chartPrefs}>
-        <StickyScrollbar />
         <main data-view={view}>
           <header className="topbar">
             <div className="breadcrumb">
@@ -4558,6 +4556,8 @@ export default function App() {
                                   className={
                                     [
                                       amountMark(x, amountAlerts).className,
+                                      // Inversion (prioritaire) : même repère que les gros montants
+                                      PRIORITY_TYPES.includes(x.type) ? 'inversion-row' : '',
                                       picked.includes(x.id) ? 'picked' : '',
                                     ]
                                       .filter(Boolean)
@@ -4621,10 +4621,14 @@ export default function App() {
                                     </span>
                                   </td>
                                   <td className="litige-type">
-                                    {x.type || '—'}
+                                    {PRIORITY_TYPES.includes(x.type) ? (
+                                      <span className="type-inversion">{x.type}</span>
+                                    ) : (
+                                      x.type || '—'
+                                    )}
                                     {x.productType && <small>{x.productType}</small>}
                                   </td>
-                                  <td>
+                                  <td className="status-cell">
                                     <Badge status={x.status} />
                                     {lateOf(x).length > 0 && (
                                       <span
