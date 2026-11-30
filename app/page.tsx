@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, useDeferredValue } from 'react';
+import StickyScrollbar from './sticky-scrollbar';
 import type { ReactNode } from 'react';
 import Importer from './importer';
 import CommentComposer from './comment-composer';
@@ -2345,6 +2346,7 @@ export default function App() {
       {/* Espace réel : déconnexion après 2 heures sans action */}
       <IdleLogout enabled={!demo} signOutHref={data.signOut || '/auth/deconnexion'} />
       <ChartPrefsContext.Provider value={chartPrefs}>
+        <StickyScrollbar />
         <main data-view={view}>
           <header className="topbar">
             <div className="breadcrumb">
