@@ -15,8 +15,12 @@ const number = (v: number) =>
 
 export default function MyData({ records, email }: { records: Dossier[]; email: string }) {
   const [period, setPeriod] = useState('30');
-  const mine = records.filter((r) => r.creator === email && inPeriod(r.created, period));
+  const all = records.filter((r) => r.creator === email);
+  const mine = all.filter((r) => inPeriod(r.created, period));
   const d = myData(mine);
+  // « Où en sont mes dossiers ? » : l'état d'aujourd'hui de TOUS ses dossiers, quelle que soit
+  // la période (un dossier ancien réouvert doit y apparaître)
+  const now = myData(all);
   return (
     <div className="my-data">
       <div className="analytics-filter">
@@ -64,13 +68,17 @@ export default function MyData({ records, email }: { records: Dossier[]; email: 
       <div className="ct-dashboard-grid">
         <ChartCard
           title="Où en sont mes dossiers ?"
-          subtitle="Répartition par statut"
+          subtitle={
+            'Répartition par statut · tous vos dossiers (' +
+            now.total +
+            '), quelle que soit la période'
+          }
           icon={FolderOpen}
         >
           <StatChart
             id="my-statuses"
             label="Mes dossiers par statut"
-            rows={d.statuses}
+            rows={now.statuses}
             fallback="donut"
           />
         </ChartCard>
