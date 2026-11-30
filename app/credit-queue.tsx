@@ -105,7 +105,7 @@ export default function CreditQueue({
             </header>
             <p>
               <b>{r.title}</b>
-              {r.customer && !r.customer.startsWith('Non renseigné') ? ' · ' + r.customer : ''}
+              {r.customerAccount ? ' · ' + r.customerAccount : ''}
               {r.order && !String(r.title).includes(r.order) ? ' · commande ' + r.order : ''}
             </p>
             <p className="muted">

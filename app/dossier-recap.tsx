@@ -18,7 +18,7 @@ export default function DossierRecap({ r, agent }: { r: Dossier; agent: string }
   const pending: CreditRequest[] = openCredits(r);
   const issued = (r.credits || []).filter((c) => c.status === 'issued');
   const rows: [string, string][] = [
-    ['Client', [r.customer, r.customerAccount].filter(Boolean).join(' · ') || '—'],
+    ['Compte client', r.customerAccount || '—'],
     ['Commande', r.order || '—'],
     ['Enseigne', [r.brand, r.store].filter(Boolean).join(' · ') || '—'],
     ['Type', [r.type, r.productType].filter(Boolean).join(' · ') || '—'],

@@ -46,6 +46,26 @@
       0 1px 0 rgba(255, 255, 255, 0.03) inset,
       0 10px 30px rgba(0, 0, 0, 0.35);
   }
+  /* Fenêtres (nouveau litige, clôturer…) : nettement plus claires que la page, sur un voile plus
+     sombre, pour bien les détacher de l'arrière-plan */
+  :root[data-theme='dark'] .modal-overlay:not(.boot-screen) {
+    background: rgba(5, 8, 20, 0.72);
+  }
+  :root[data-theme='dark'] .modal {
+    /* surface la plus claire de la palette sombre choisie (nuit, graphite…) */
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06)), var(--surface-3);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 24px 70px rgba(0, 0, 0, 0.6);
+  }
+  :root[data-theme='dark'] .modal input,
+  :root[data-theme='dark'] .modal select,
+  :root[data-theme='dark'] .modal textarea {
+    background: var(--surface);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
   :root[data-theme='dark'] .topbar {
     background: rgba(22, 28, 47, 0.88);
     border-color: var(--line);

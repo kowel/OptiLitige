@@ -13,7 +13,6 @@ export const EDITABLE_FIELDS = [
   ['disputeValue', 'Montant concerné par le litige', 'amount', 0, true],
   // Compte client : obligatoire à la création, facultatif ici (anciens dossiers repris sans)
   ['customerAccount', 'Numéro de compte client', 'text', 60, false],
-  ['customer', 'Nom du client', 'text', 150, false],
   ['brand', 'Enseigne', 'text', 120, true],
   ['store', 'Magasin', 'text', 120, false],
   ['productType', 'Type de produit', 'text', 120, true],
