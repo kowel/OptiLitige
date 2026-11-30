@@ -2215,4 +2215,15 @@
         border-bottom: 1px solid #38385f
     }
 }
+:root[data-theme='dark'] .priority-pill {
+    border: 1px solid #733b3f;
+    background: #4d2020;
+    color: #e59ea2
+}
+:root[data-theme='dark'] .priority-pill:hover {
+    border-color: #dd888d
+}
+:root[data-theme='dark'] .priority-pill-last {
+    color: #dda7aa
+}
 }
