@@ -2226,4 +2226,7 @@
 :root[data-theme='dark'] .priority-pill-last {
     color: #dda7aa
 }
+:root[data-theme='dark'] html[data-layout='replie'] .sidebar {
+    border-right: 3px solid #957fe673
+}
 }
