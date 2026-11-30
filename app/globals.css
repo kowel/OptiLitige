@@ -8810,3 +8810,21 @@ html[data-layout='replie'] .sidebar:has(:focus-visible) > * {
     margin-left: 0;
   }
 }
+
+/* Barre de défilement gauche-droite fixée en bas de l'écran (app/sticky-scrollbar.tsx) */
+.sticky-scrollbar {
+  position: fixed;
+  bottom: 0;
+  z-index: 35;
+  height: 16px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  background: var(--surface, #ffffff);
+  border-top: 1px solid var(--line);
+  scrollbar-width: auto;
+}
+@media print {
+  .sticky-scrollbar {
+    display: none;
+  }
+}

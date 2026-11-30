@@ -2229,4 +2229,7 @@
 :root[data-theme='dark'] html[data-layout='replie'] .sidebar {
     border-right: 3px solid #957fe673
 }
+:root[data-theme='dark'] .sticky-scrollbar {
+    background: var(--surface, #202539)
+}
 }
