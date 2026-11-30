@@ -47,15 +47,26 @@ export function wtDate(date, hour = '') {
   return m[3] + '-' + m[2] + '-' + m[1] + 'T' + (h.length === 5 ? h + ':00' : h);
 }
 
-// Étape de la frise (0 à 5, voir STEPS de tracking-providers.mjs) d'après le dernier message
-function stepOf(label, delivered, hasEvents) {
-  if (delivered) return 5;
+// Étape d'un message (0 si aucun mot connu ; voir STEPS de tracking-providers.mjs)
+function stepOfLabel(label) {
   const l = compact(label);
-  if (/ENCOURSDELIVRAISON|MISEENDISTRIBUTION|ENLIVRAISON|POINTDERETRAIT|DISPONIBLE/.test(l))
+  if (
+    /ENCOURSDELIVRAISON|MISEENDISTRIBUTION|ENLIVRAISON|POINTDERETRAIT|DISPONIBLE|INSTANCE|ECHECDELIVRAISON|ECHECDELALIVRAISON|AVISDEPASSAGE/.test(
+      l,
+    )
+  )
     return 4;
   if (/ACHEMINEMENT|TRI|TRANSIT|AGENCE|HUB|PLATEFORME/.test(l)) return 3;
   if (/PRISENCHARGE|PRISEENCHARGE|EXPEDIE|DEPOSE/.test(l)) return 2;
-  return hasEvents ? 1 : 0;
+  return 0;
+}
+// Étape de la frise (0 à 5) : la plus avancée atteinte parmi tous les messages, pas seulement le
+// dernier (un message inconnu, ex. « Colis remis par le relais Pickup au chauffeur », ne fait pas
+// reculer la frise)
+export function stepOf(labels, delivered) {
+  if (delivered) return 5;
+  if (!labels.length) return 0;
+  return Math.max(1, ...labels.map(stepOfLabel));
 }
 
 /** Réponse de /deliveries/get (ou une expédition de /orders/get) → forme commune du suivi */
@@ -98,7 +109,10 @@ export function parseWelcometrack(json) {
     final: delivered || !!json.delivery_carrierreturn || !!json.delivery_customerreturn,
     delivered,
     deliveredAt: deliveredAt || (delivered ? events[0]?.date || '' : ''),
-    step: stepOf(events[0]?.label, delivered, events.length > 0),
+    step: stepOf(
+      events.map((e) => e.label),
+      delivered,
+    ),
     carrierName: text(json.provider_name, 80),
     shippedAt: wtDate(json.delivery_shipmentdate, json.delivery_shipmenthour),
     issue,
