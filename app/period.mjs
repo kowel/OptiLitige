@@ -1,10 +1,11 @@
 // Période d'ouverture des dossiers utilisée par les filtres (liste, analyses, statistiques).
-// Valeurs possibles : '7', '30', '90' (derniers jours), '99999' (toute la période) ou
+// Valeurs possibles : '7', '30', '60', '90' (derniers jours), '99999' (toute la période) ou
 // 'custom:AAAA-MM-JJ:AAAA-MM-JJ' (dates choisies, bornes incluses, jours à l'heure de Paris).
 
 export const PERIOD_PRESETS = [
   ['7', '7 derniers jours'],
   ['30', '30 derniers jours'],
+  ['60', '60 derniers jours'],
   ['90', '90 derniers jours'],
   ['99999', 'Toute la période'],
 ];

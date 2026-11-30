@@ -666,7 +666,7 @@ export default function App() {
     [filter, setFilter] = useState('Tous'),
     [origin, setOrigin] = useState('Toutes'),
     [scope, setScope] = useState('Tous les dossiers'),
-    [period, setPeriod] = useState('30'),
+    [period, setPeriod] = useState('60'),
     [selected, setSelected] = useState<string | null>(null),
     [modal, setModal] = useState(''),
     [notice, setNotice] = useState(''),
@@ -1837,6 +1837,9 @@ export default function App() {
   const picked = pickedState.key === pickKey ? pickedState.ids : NONE;
   const setPicked = (ids: string[]) => setPickedState({ key: pickKey, ids });
   // Dossiers retenus par tous les filtres sauf le statut (compteurs des onglets de statut)
+  // Période de la liste (date de déclaration). Un dossier réouvert reste toujours affiché, même
+  // déclaré avant la période : c'est un dossier à reprendre.
+  const inListPeriod = (x: Dossier) => x.status === 'Réouvert' || inPeriod(x.created, period);
   const beforeStatus: Dossier[] = kpiRows(records, scope, me.email).filter(
     (x: Dossier) =>
       (origin === 'Toutes' || x.origin === origin) &&
@@ -1847,7 +1850,7 @@ export default function App() {
       (scope !== TO_CHECK || toCheck(x)) &&
       (scope !== 'En attente transporteur' || waitingCarrier(x)) &&
       matchesSearch(x, searchQuery) &&
-      inPeriod(x.created, period) &&
+      inListPeriod(x) &&
       matchesAdvanced(x, adv, data.members) &&
       (!listAFilters || matchesAnalytics(x, listAFilters, data.members)),
   );
@@ -1917,8 +1920,7 @@ export default function App() {
     return records.find((x) => x.id === listNeighbors.prev);
   };
   // Dossiers que la période choisie laisse de côté (message « hors période » sous les onglets)
-  const outsidePeriod =
-    period === '99999' ? 0 : records.filter((x) => !inPeriod(x.created, period)).length;
+  const outsidePeriod = period === '99999' ? 0 : records.filter((x) => !inListPeriod(x)).length;
   // Retour à la liste depuis un dossier : défilement jusqu'à sa ligne, puis courte animation
   useEffect(() => {
     if (!returnTo || selected) return;
@@ -2453,23 +2455,25 @@ export default function App() {
                     items={categoryAlerts[currentAlertTab] || []}
                     busy={busy}
                     empty={
-                      currentAlertTab === 'assignments'
-                        ? 'Aucun dossier ouvert ne vous est attribué.'
-                        : currentAlertTab === 'rc'
-                          ? 'Aucun dossier n’attend de réponse de votre part.'
-                          : currentAlertTab === 'reminders'
-                            ? 'Aucun rappel pour aujourd’hui. Dans un dossier : « Me rappeler le… ».'
-                            : currentAlertTab === 'watch'
-                              ? watching.length
-                                ? 'Rien de nouveau sur les ' +
-                                  watching.length +
-                                  ' dossier(s) que vous suivez.'
-                                : 'Vous ne suivez aucun dossier. Dans un dossier, cliquez sur « Suivre ce dossier » pour être prévenu de ses nouveautés.'
-                              : currentAlertTab === 'credits'
-                                ? 'Aucun avoir ne vous concerne pour le moment.'
-                                : currentAlertTab === 'reports'
-                                  ? 'Aucun rapport programmé ne vous est destiné. Les admins les créent dans Paramètres.'
-                                  : 'Aucun dossier hors délai pour vous.'
+                      currentAlertTab === 'reopened'
+                        ? 'Aucun dossier réouvert à reprendre.'
+                        : currentAlertTab === 'assignments'
+                          ? 'Aucun dossier ouvert ne vous est attribué.'
+                          : currentAlertTab === 'rc'
+                            ? 'Aucun dossier n’attend de réponse de votre part.'
+                            : currentAlertTab === 'reminders'
+                              ? 'Aucun rappel pour aujourd’hui. Dans un dossier : « Me rappeler le… ».'
+                              : currentAlertTab === 'watch'
+                                ? watching.length
+                                  ? 'Rien de nouveau sur les ' +
+                                    watching.length +
+                                    ' dossier(s) que vous suivez.'
+                                  : 'Vous ne suivez aucun dossier. Dans un dossier, cliquez sur « Suivre ce dossier » pour être prévenu de ses nouveautés.'
+                                : currentAlertTab === 'credits'
+                                  ? 'Aucun avoir ne vous concerne pour le moment.'
+                                  : currentAlertTab === 'reports'
+                                    ? 'Aucun rapport programmé ne vous est destiné. Les admins les créent dans Paramètres.'
+                                    : 'Aucun dossier hors délai pour vous.'
                     }
                     onOpen={(record, item) => {
                       setNotifications(false);
@@ -4352,7 +4356,7 @@ export default function App() {
                           setFilter(f.status || 'Tous');
                           setOrigin(f.origin || 'Toutes');
                           setScope(f.scope || 'Tous les dossiers');
-                          setPeriod(f.period || '30');
+                          setPeriod(f.period || '60');
                           setAdv({ ...EMPTY_ADVANCED, ...(f.adv || {}) });
                         }}
                         onAddView={(v) => action({ action: 'view-add', view: v })}
