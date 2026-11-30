@@ -43,7 +43,7 @@ export default function NewAttachments({ files, onChange, demo }: NewAttachments
     <div className="span2 new-attachments">
       <span className="field-label">
         <Paperclip size={14} /> Pièces jointes
-        <small> · photos, PDF, e-mails… 15 Mo maximum par fichier</small>
+        <small> · photos, vidéos, PDF, e-mails… 100 Mo maximum par fichier</small>
       </span>
       {webcam && (
         <WebcamCapture
