@@ -20,7 +20,7 @@ export const PREFILL_FIELDS = {
 };
 const DATES = ['carrierSentAt', 'carrierResponseDue', 'carrierFollowupAt', 'carrierReplyAt'];
 // États « en attente » repris de SharePoint : une réponse connue peut les faire avancer
-const WAITING = ['', 'À transmettre', 'Envoyé au transporteur', 'En attente réponse'];
+const WAITING = ['', 'À transmettre', 'En attente réponse'];
 
 const empty = (v) =>
   v === undefined || v === null || String(v).trim() === '' || /^non renseign/i.test(String(v));

@@ -12,6 +12,7 @@ const D = { followupDays: 7, responseDays: 15 };
 test('dates calculées à la saisie de la transmission', () => {
   assert.deepEqual(autoCarrierDates({}, '2026-11-12', D), {
     carrierSentAt: '2026-11-12',
+    carrierStatus: 'En attente réponse',
     carrierFollowupAt: '2026-11-19',
     carrierResponseDue: '2026-11-27',
   });
@@ -36,4 +37,20 @@ test('relance faite et réglages', () => {
     followupDays: 5,
     responseDays: 21,
   });
+});
+
+test('transmission saisie : « À transmettre » passe « En attente réponse », pas les autres étapes', () => {
+  assert.equal(
+    autoCarrierDates({ carrierStatus: 'À transmettre' }, '2026-11-12', D).carrierStatus,
+    'En attente réponse',
+  );
+  assert.equal(
+    autoCarrierDates({ carrierStatus: 'Réponse reçue' }, '2026-11-12', D).carrierStatus,
+    undefined,
+  );
+  // Date effacée : l'étape ne bouge pas
+  assert.equal(
+    autoCarrierDates({ carrierStatus: 'À transmettre' }, '', D).carrierStatus,
+    undefined,
+  );
 });

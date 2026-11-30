@@ -5,13 +5,7 @@ import { applyPrefill } from '../app/prefill.mjs';
 const ctx = {
   now: '2026-11-12T10:00:00Z',
   author: 'Seedy',
-  carrierStages: [
-    'À transmettre',
-    'Envoyé au transporteur',
-    'En attente réponse',
-    'Réponse reçue',
-    'Clos',
-  ],
+  carrierStages: ['À transmettre', 'En attente réponse', 'Réponse reçue', 'Clos'],
   clientStages: ['En attente réponse transporteur', 'Solution à valider'],
 };
 
