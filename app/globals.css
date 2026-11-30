@@ -8711,3 +8711,53 @@ td.row-end {
     display: none !important;
   }
 }
+
+/* Barre du haut : notifications prioritaires non lues (litiges en « Inversion ») */
+.priority-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 340px;
+  padding: 6px 12px;
+  border: 1px solid #f1b9bd;
+  border-radius: 999px;
+  background: #fdeeee;
+  color: #b3343b;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  animation: priority-pulse 2.4s ease-in-out 3;
+}
+.priority-pill:hover {
+  border-color: #b3343b;
+}
+.priority-pill b {
+  white-space: nowrap;
+}
+.priority-pill-last {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8f3a40;
+}
+@keyframes priority-pulse {
+  50% {
+    box-shadow: 0 0 0 4px #e0505a22;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .priority-pill {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .priority-pill-last {
+    display: none;
+  }
+}
+@media print {
+  .priority-pill {
+    display: none !important;
+  }
+}
