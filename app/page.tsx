@@ -176,6 +176,7 @@ import {
   ArrowDownToLine,
   ArrowLeft,
   Sparkles,
+  TriangleAlert,
   Truck,
   UserRound,
   Monitor,
@@ -2368,6 +2369,32 @@ export default function App() {
               </strong>
             </div>
             <div className="top-actions">
+              {/* Notifications prioritaires (litiges en « Inversion ») non lues : bien visibles en
+                  haut ; un clic ouvre la cloche sur l'onglet Prioritaires */}
+              {(() => {
+                const pending = (categoryAlerts.priority || [])
+                  .filter((a) => a.unread)
+                  .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                if (!pending.length) return null;
+                const last = pending[0].title.replace(/^Prioritaire · /, '');
+                return (
+                  <button
+                    type="button"
+                    className="priority-pill"
+                    title={'Notifications prioritaires non lues : ' + pending.length}
+                    onClick={() => {
+                      setAlertTab('priority');
+                      setNotifications(true);
+                    }}
+                  >
+                    <TriangleAlert size={15} />
+                    <b>
+                      {pending.length} prioritaire{pending.length > 1 ? 's' : ''}
+                    </b>
+                    <span className="priority-pill-last">{last}</span>
+                  </button>
+                );
+              })()}
               <span className="live-dot" />
               <span className="top-date">
                 {new Date().toLocaleDateString('fr-FR', {
