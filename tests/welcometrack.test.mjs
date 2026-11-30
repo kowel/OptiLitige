@@ -216,3 +216,34 @@ test('Alerte lue page par page, en lecture seule', async () => {
   assert.deepEqual(normalizeAlertId(' 123 '), { alertId: '123' });
   assert.match(normalizeAlertId('abc').error, /nombre/);
 });
+
+test('frise : étape la plus avancée de tous les messages, pas seulement du dernier', () => {
+  // Commande 6691022 : le dernier message n'est pas reconnu, la frise ne recule pas
+  const r = parseWelcometrack({
+    traces: [
+      {
+        message: 'Tri effectué dans l’agence de distribution',
+        date: '27/11/2026',
+        hour: '06:08:00',
+      },
+      { message: 'Colis en cours de livraison', date: '27/11/2026', hour: '08:51:00' },
+      {
+        message: 'Mise en instance dans un point de retrait',
+        date: '27/11/2026',
+        hour: '14:07:00',
+      },
+      {
+        message: 'Colis remis par le relais Pickup au chauffeur - Traitement en point relais',
+        date: '27/11/2026',
+        hour: '14:08:00',
+      },
+    ],
+  });
+  assert.equal(r.step, 4);
+  assert.equal(r.events[0].label.startsWith('Colis remis'), true);
+  assert.equal(
+    parseWelcometrack({ traces: [{ message: 'Message inconnu', date: '27/11/2026' }] }).step,
+    1,
+  );
+  assert.equal(parseWelcometrack({ traces: [] }).step, 0);
+});
