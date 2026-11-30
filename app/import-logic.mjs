@@ -179,13 +179,11 @@ const TYPE_FIXES = {
 export function carrierFollowup(status, indemnity) {
   const s = normalize(status);
   const stage =
-    s === 'ouvert'
-      ? 'Envoyé au transporteur'
-      : s === 'encours'
-        ? 'En attente réponse'
-        : ['resolu', 'resolus', 'clos', 'cloture'].includes(s)
-          ? 'Clos'
-          : String(status || '').trim();
+    s === 'ouvert' || s === 'encours'
+      ? 'En attente réponse'
+      : ['resolu', 'resolus', 'clos', 'cloture'].includes(s)
+        ? 'Clos'
+        : String(status || '').trim();
   const i = normalize(indemnity);
   const carrierDecision =
     stage === 'Clos' && ['oui', 'vrai', 'true'].includes(i)

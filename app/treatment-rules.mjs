@@ -37,13 +37,7 @@ export function imputationFor(outcome) {
 }
 
 // États transporteur « en attente » : une décision ou un « ne concerne pas » les fait avancer
-const WAITING = [
-  '',
-  'À transmettre',
-  'Envoyé au transporteur',
-  'En attente réponse',
-  'Indemnisation attendue',
-];
+const WAITING = ['', 'À transmettre', 'En attente réponse', 'Indemnisation attendue'];
 const REAL_DECISIONS = ['Accepté', 'Partiel', 'Refusé'];
 
 /**

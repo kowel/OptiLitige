@@ -1,9 +1,10 @@
 import type { Dossier } from './types';
 import { noCarrierClaimFor } from './carrier-tracking.mjs';
 
+// « En attente réponse » : la réclamation est envoyée (date de transmission), on attend le
+// transporteur. Il n'y a plus d'étape « Envoyé au transporteur » distincte : c'était la même.
 export const carrierStages = [
   'À transmettre',
-  'Envoyé au transporteur',
   'En attente réponse',
   'Réponse reçue',
   'Indemnisation attendue',
@@ -37,11 +38,9 @@ export function waitingCarrier(r: Dossier) {
   return (
     r.status !== 'Résolu' &&
     !noCarrierClaimFor(r) &&
-    (
-      ['Envoyé au transporteur', 'En attente réponse', 'Indemnisation attendue'] as (
-        string | undefined
-      )[]
-    ).includes(r.carrierStatus)
+    (['En attente réponse', 'Indemnisation attendue'] as (string | undefined)[]).includes(
+      r.carrierStatus,
+    )
   );
 }
 export function overdueCarrier(r: Dossier) {
