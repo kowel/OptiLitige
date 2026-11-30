@@ -1285,8 +1285,12 @@ export async function POST(req: Request) {
       return out({ ok: true, id: item.id });
     }
     if (b.action === 'create') {
-      if (member.role === 'Service Litige' || member.role === 'Responsable')
-        return out({ error: 'Création réservée à la RC, au SAV et aux admins.' }, 403);
+      // Création : RC, SAV, Responsables et admins (pas le Service Litige, qui traite)
+      if (member.role === 'Service Litige')
+        return out(
+          { error: 'Création réservée à la RC, au SAV, aux Responsables et aux admins.' },
+          403,
+        );
       const x = b.record;
       if (
         !x ||
