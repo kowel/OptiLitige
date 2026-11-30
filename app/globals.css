@@ -8811,20 +8811,46 @@ html[data-layout='replie'] .sidebar:has(:focus-visible) > * {
   }
 }
 
-/* Barre de défilement gauche-droite fixée en bas de l'écran (app/sticky-scrollbar.tsx) */
-.sticky-scrollbar {
-  position: fixed;
-  bottom: 0;
-  z-index: 35;
-  height: 16px;
-  overflow-x: scroll;
-  overflow-y: hidden;
-  background: var(--surface, #ffffff);
-  border-top: 1px solid var(--line);
-  scrollbar-width: auto;
+/* Dossiers d'inversion (prioritaires) : même repère que les dossiers de 2 000 € ou plus, sauf
+   si un repère de montant est déjà là ; le mot « Inversion » en rouge */
+tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td {
+  background: #fffbf5;
 }
-@media print {
-  .sticky-scrollbar {
-    display: none;
-  }
+tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td:first-child {
+  box-shadow: inset 4px 0 0 #f0a04b;
+}
+.type-inversion {
+  color: #d12f38;
+  font-weight: 650;
+}
+
+/* Disposition « Écran vertical » : liste des dossiers resserrée pour tenir dans la largeur
+   (date de déclaration, agent et résumé visibles sans défiler de gauche à droite) */
+html[data-layout='replie'] th,
+html[data-layout='replie'] td {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+html[data-layout='replie'] th:first-child,
+html[data-layout='replie'] td:first-child {
+  padding-left: 14px;
+}
+html[data-layout='replie'] .row-title {
+  max-width: 230px;
+}
+html[data-layout='replie'] .row-sub {
+  flex-wrap: wrap;
+}
+html[data-layout='replie'] td.litige-type {
+  max-width: 130px;
+  white-space: normal;
+}
+html[data-layout='replie'] .origin small,
+html[data-layout='replie'] td.litige-type small {
+  white-space: normal;
+}
+/* « Hors délai » sous le statut, plus à côté : la colonne ne s'élargit plus pour rien */
+html[data-layout='replie'] .status-cell .late-badge {
+  display: flex;
+  width: max-content;
 }

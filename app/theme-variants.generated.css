@@ -2231,8 +2231,14 @@
 :root[data-theme='dark'] html[data-layout='replie'] .sidebar {
     border-right: 3px solid #8c83ed73
 }
-:root[data-theme='dark'] .sticky-scrollbar {
-    background: var(--surface, #131725)
+:root[data-theme='dark'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td {
+    background: #4b391f
+}
+:root[data-theme='dark'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td:first-child {
+    box-shadow: inset 4px 0 0 #f3b472
+}
+:root[data-theme='dark'] .type-inversion {
+    color: #eb999d
 }
 :root[data-theme='dark'] {
     --purple: #a3a0ff;
@@ -2509,6 +2515,12 @@
 }
 :root[data-theme='dark'] .layout-unlocked .visual-slot > .visual-card {
     outline-color: #45568f
+}
+:root[data-theme='dark'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) {
+    outline: 2px solid #f3b472
+}
+:root[data-theme='dark'] .type-inversion {
+    color: #ff5c66
 }
 /* ---- Sombre Graphite ---- */
 :root[data-theme='dark'][data-dark='graphite'] input,
@@ -4739,8 +4751,14 @@
 :root[data-theme='dark'][data-dark='graphite'] html[data-layout='replie'] .sidebar {
     border-right: 3px solid #957fe673
 }
-:root[data-theme='dark'][data-dark='graphite'] .sticky-scrollbar {
-    background: var(--surface, #212125)
+:root[data-theme='dark'][data-dark='graphite'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td {
+    background: #4b391f
+}
+:root[data-theme='dark'][data-dark='graphite'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td:first-child {
+    box-shadow: inset 4px 0 0 #f3b472
+}
+:root[data-theme='dark'][data-dark='graphite'] .type-inversion {
+    color: #eb999d
 }
 :root[data-theme='dark'][data-dark='graphite'] {
     --purple: #a594ff;
@@ -5017,6 +5035,12 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] .layout-unlocked .visual-slot > .visual-card {
     outline-color: #636471
+}
+:root[data-theme='dark'][data-dark='graphite'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) {
+    outline: 2px solid #f3b472
+}
+:root[data-theme='dark'][data-dark='graphite'] .type-inversion {
+    color: #ff5c66
 }
 /* ---- Clair Ardoise ---- */
 :root[data-theme='light'][data-light='ardoise'] {
@@ -7949,8 +7973,13 @@
     border-right-color: var(--line);
     box-shadow: 0 0 40px #191c2340
 }
-:root[data-theme='light'][data-light='ardoise'] .sticky-scrollbar {
-    background: var(--surface, #ffffff);
-    border-top: 1px solid var(--line)
+:root[data-theme='light'][data-light='ardoise'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td {
+    background: #fffbf5
+}
+:root[data-theme='light'][data-light='ardoise'] tbody tr.inversion-row:not(.high-amount):not(.very-high-amount) td:first-child {
+    box-shadow: inset 4px 0 0 #f0a04b
+}
+:root[data-theme='light'][data-light='ardoise'] .type-inversion {
+    color: #d12f38
 }
 }
