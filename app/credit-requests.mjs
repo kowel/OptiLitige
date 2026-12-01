@@ -11,7 +11,7 @@
 //           demandes acceptées avant le 26/11/2026 (circuit en deux étapes).
 
 import { stakeOf } from './advanced-filters.mjs';
-import { treatsDisputes } from './roles.mjs';
+import { createsDisputes, treatsDisputes } from './roles.mjs';
 export const CREDIT_FAMILIES = {
   legal: 'Obligation légale',
   commercial: 'Geste commercial',
@@ -181,8 +181,10 @@ export function creditPermissions(credit, member) {
   };
 }
 
-/** Peut demander un avoir : service litige, responsables, admins (RC et SAV : lecture seule) */
-export const canRequestCredit = (member) => treatsDisputes(member?.role);
+/** Peut demander un avoir : tous les services (RC et SAV depuis le 01/12/2026) ; seuls le
+ * service litige, les responsables et les admins le traitent (émission, refus, annulation) */
+export const canRequestCredit = (member) =>
+  treatsDisputes(member?.role) || createsDisputes(member?.role);
 
 // Reporte un avoir émis dans les champs « avoir » historiques du dossier (tableaux de bord).
 export function applyIssuedCredit(record, amount, number, date) {
@@ -218,11 +220,7 @@ export function applyCreditAction(r, b, member, settings = DEFAULT_CREDIT_SETTIN
   const fail = (error, status = 400) => ({ error, status });
 
   if (b.action === 'credit-request') {
-    if (!canRequestCredit(member))
-      return fail(
-        'Seuls le service litige, les responsables et les admins demandent un avoir.',
-        403,
-      );
+    if (!canRequestCredit(member)) return fail('Votre service ne peut pas demander d’avoir.', 403);
     const q = b.request || {};
     const problem = checkCreditRequest(q, r, settings);
     if (problem) return fail(problem);

@@ -3315,11 +3315,11 @@ export default function App() {
                         <>
                           <HelpTip id="avoirs" title="Avoirs">
                             <p>
-                              Le Service Litige demande l’avoir ici (motif, montant, imputation),
-                              fait l’avoir dans l’ERP, puis saisit son numéro et valide : l’avoir
-                              est émis. Les demandes en attente sont aussi regroupées dans « Avoirs
-                              à traiter ». La RC et le SAV consultent les avoirs sans pouvoir les
-                              modifier.
+                              La RC, le SAV ou le Service Litige demande l’avoir ici (motif,
+                              montant, imputation). Le Service Litige fait l’avoir dans l’ERP, puis
+                              saisit son numéro et valide : l’avoir est émis, et la personne qui l’a
+                              demandé est prévenue. Les demandes en attente sont aussi regroupées
+                              dans « Avoirs à traiter ».
                             </p>
                           </HelpTip>
                           <CreditPanel
