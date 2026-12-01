@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { contentTypeOf, formatSize, isInline } from './attachment-rules.mjs';
 import { dateTime, importInfo } from './datetime.mjs';
 import { CREDIT_FAMILIES, CREDIT_STATUSES } from './credit-requests.mjs';
+import { isNotFounded } from './outcomes.mjs';
 import type { ReactNode } from 'react';
 import type { Attachment, Dossier, Member } from './types';
 
@@ -108,7 +109,12 @@ export default function PrintSheet({ record: r, members, me }: PrintSheetProps) 
         </div>
         <div>
           <h2>Résultat</h2>
-          <Row label="Résultat du litige" value={r.outcome} />
+          <Row
+            label="Conclusion"
+            value={
+              r.outcome ? (isNotFounded(r.outcome) ? 'Non fondé · ' : 'Fondé · ') + r.outcome : ''
+            }
+          />
           <Row label="Qualification" value={r.resolution?.verdict} />
           <Row label="Motif" value={r.resolution?.reason} />
           <Row label="Solution" value={r.solution} />
