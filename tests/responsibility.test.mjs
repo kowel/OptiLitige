@@ -21,7 +21,7 @@ test('faute : valeur, libellé et décomposition', () => {
   );
   assert.equal(
     faultLabel({ imputation: 'Autre', faultDetail: 'Client' }),
-    'Le client (erreur, fraude, livraison conforme)',
+    'Le client (erreur, fraude, livraison conforme, pas de réserves client)',
   );
   assert.deepEqual(parseFault('Transporteur|'), { imputation: 'Transporteur', faultDetail: '' });
   assert.deepEqual(parseFault(''), { imputation: '', faultDetail: '' });
@@ -211,7 +211,7 @@ test('historique : une ligne seulement quand la faute change', () => {
     date: '2025-11-27',
     by: 'a@ex.fr',
     name: 'Agent',
-    fault: 'Le client (erreur, fraude, livraison conforme)',
+    fault: 'Le client (erreur, fraude, livraison conforme, pas de réserves client)',
     state: 'Établie',
     proof: 'Attestation',
   });
