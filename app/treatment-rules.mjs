@@ -21,6 +21,8 @@ export function verdictOf(outcome) {
 // le transporteur (28/11/2026) ; à changer en Interne si le colis est parti en retard de chez nous.
 const IMPUTATION_BY_OUTCOME = {
   'Contestation de livraison': 'Transporteur',
+  // Colis envoyé à une mauvaise adresse ou agence par le transporteur (ajouté le 01/12/2026)
+  'Colis dévoyé': 'Transporteur',
   'Retard de livraison classique': 'Transporteur',
   'Retard de livraison express': 'Transporteur',
   Inversion: 'Interne',
