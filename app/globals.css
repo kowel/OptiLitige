@@ -8281,6 +8281,27 @@ td.row-end {
 }
 
 /* Coût des transporteurs (app/carrier-cost-panel.tsx) */
+/* Dossier résolu pour le client, réclamation transporteur toujours suivie */
+.carrier-pending {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff0d9;
+  color: #9a6400;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.carrier-pending-note {
+  background: #fff6e5;
+  color: #8a5a00;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
 .carrier-cost-noreserve {
   margin: 0 0 16px;
   padding: 10px 14px;
