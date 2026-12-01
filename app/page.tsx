@@ -217,7 +217,13 @@ import ContentieuxView from './contentieux-view';
 import ContentieuxSettingsPanel from './contentieux-settings';
 import ContentieuxDashboard from './contentieux-dashboard';
 import type { ContentieuxFocus } from './contentieux-view';
-import { createsDisputes, isAdmin, seesAnalytics, treatsDisputes } from './roles.mjs';
+import {
+  closesDisputes,
+  createsDisputes,
+  isAdmin,
+  seesAnalytics,
+  treatsDisputes,
+} from './roles.mjs';
 import { ownerOf } from './dashboard-data.mjs';
 import { closedDay, closedDayError, closedFromDay } from './closing-date.mjs';
 import {
@@ -3496,7 +3502,8 @@ export default function App() {
                       // La révision du formulaire est recalée par action() (pas de faux conflit)
                       onConfirm={() => action({ action: 'prefill-ok', id: r.id } as ActionPayload)}
                     />
-                    {canEdit &&
+                    {/* Clôture : Service Litige, Responsables, admins, et aussi RC et SAV */}
+                    {(canEdit || closesDisputes(demo ? view : me.role)) &&
                       ['Pris en charge', 'En attente RC', 'Réouvert'].includes(r.status) && (
                         <div className="close-bar">
                           <button
@@ -5562,7 +5569,7 @@ export default function App() {
               />
             ) : modal === 'close' && r ? (
               <>
-                <span className="eyebrow">SERVICE LITIGE · CLÔTURE</span>
+                <span className="eyebrow">CLÔTURE</span>
                 <h2>Clôturer le dossier</h2>
                 <p>{r.ref} · le dossier passe « Résolu ».</p>
                 <form

@@ -257,3 +257,20 @@ test('indemnisation attendue : date de réponse vide signalée sans tiret', () =
   assert.match(indemnityInfo(r).text, /date de réponse attendue à renseigner/);
   assert.doesNotMatch(indemnityInfo(r).text, /—/);
 });
+
+test('clôture : RC et SAV peuvent clôturer, seulement vers « Résolu »', async () => {
+  const { closesAsOther, closesDisputes } = await import('../app/roles.mjs');
+  for (const role of ['RC', 'SAV', 'Service Litige', 'Responsable', 'Admin'])
+    assert.equal(closesDisputes(role), true, role);
+  assert.equal(closesDisputes('Désactivé'), false);
+  assert.equal(closesAsOther('RC', 'Pris en charge', 'Résolu'), true);
+  assert.equal(closesAsOther('SAV', 'Réouvert', 'Résolu'), true);
+  assert.equal(closesAsOther('SAV', 'En attente RC', 'Résolu'), true);
+  // Pas un autre changement, pas depuis « Nouveau » ni un dossier déjà résolu
+  assert.equal(closesAsOther('RC', 'Pris en charge', 'En attente RC'), false);
+  assert.equal(closesAsOther('RC', 'Nouveau', 'Résolu'), false);
+  assert.equal(closesAsOther('RC', 'Résolu', 'Résolu'), false);
+  // Le Service Litige passe par le traitement complet
+  assert.equal(closesAsOther('Service Litige', 'Pris en charge', 'Résolu'), false);
+  assert.equal(closesAsOther('Désactivé', 'Pris en charge', 'Résolu'), false);
+});

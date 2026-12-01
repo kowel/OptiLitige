@@ -14,6 +14,19 @@ export const isAdmin = (role) => role === 'Admin';
 /** Traite les litiges (traitement, transporteur, montants, avoirs) */
 export const treatsDisputes = (role) => ['Service Litige', 'Responsable', 'Admin'].includes(role);
 
+/** Peut clôturer un dossier (fenêtre « Clôturer ») : tous les services depuis le 01/12/2026 */
+export const closesDisputes = (role) => ROLES.includes(role);
+
+/** Statuts d'où l'on peut clôturer */
+export const CLOSABLE_STATUSES = ['Pris en charge', 'En attente RC', 'Réouvert'];
+
+/** Clôture par un service qui ne traite pas les litiges (RC, SAV) : seul le passage en « Résolu » */
+export const closesAsOther = (role, from, to) =>
+  !treatsDisputes(role) &&
+  closesDisputes(role) &&
+  to === 'Résolu' &&
+  CLOSABLE_STATUSES.includes(from);
+
 /** Voit le menu « Analyses litiges » */
 export const seesAnalytics = (role) => ['Service Litige', 'Responsable', 'Admin'].includes(role);
 
