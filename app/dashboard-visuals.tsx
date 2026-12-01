@@ -22,7 +22,7 @@ import {
   Lock,
   LockOpen,
 } from 'lucide-react';
-import { buildDashboardData, dashboardColors } from './dashboard-data.mjs';
+import { buildDashboardData, dashboardColors, openByType } from './dashboard-data.mjs';
 import { voucherStats } from './transport-vouchers.mjs';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
@@ -61,6 +61,10 @@ interface DashboardVisualsProps {
   /** Dossiers du « rythme des litiges » quand ils diffèrent de `records` (analyses : toutes les
    * dates d'ouverture, la courbe montrant ses propres 14 jours ou 12 semaines) */
   activityRecords?: Dossier[];
+  /** Vue d'ensemble : dossiers créés sur la période choisie (graphique « nouveaux ou en cours
+   * par type ») et libellé de cette période */
+  periodRecords?: Dossier[];
+  periodText?: string;
 }
 interface AnalyticsDashboardProps {
   records: Dossier[];
@@ -640,6 +644,8 @@ export default function DashboardVisuals({
   onStatus,
   expanded = false,
   activityRecords,
+  periodRecords,
+  periodText,
 }: DashboardVisualsProps) {
   const d = buildDashboardData(records, members);
   // Rythme : ouvertures et clôtures des 14 derniers jours ou 12 dernières semaines, quelle que
@@ -743,6 +749,29 @@ export default function DashboardVisuals({
         onSelect={onStatus}
       />,
     ),
+    ...(periodRecords
+      ? (() => {
+          const o = openByType(periodRecords);
+          return [
+            card(
+              'openTypes',
+              'Dossiers nouveaux ou en cours, par type',
+              'Type à l’ouverture · créés : ' + (periodText || 'période choisie'),
+              Tags,
+              'violet',
+              o.total ? (
+                stat('openTypes', 'Dossiers nouveaux ou en cours, par type', o.rows)
+              ) : (
+                <p className="muted">Aucun dossier nouveau ou en cours sur cette période.</p>
+              ),
+              <div className="visual-card-note">
+                {o.total} dossier(s) pas encore résolu(s), dont {o.fresh} nouveau(x) à prendre en
+                charge
+              </div>,
+            ),
+          ];
+        })()
+      : []),
     ...(isRC
       ? [
           card(

@@ -364,9 +364,12 @@ export function responsibilityChecks(r) {
   if (
     who &&
     who !== 'Transporteur' &&
-    ['Colis perdu', 'Retard de livraison classique', 'Retard de livraison express'].includes(
-      outcome,
-    )
+    [
+      'Colis perdu',
+      'Colis dévoyé',
+      'Retard de livraison classique',
+      'Retard de livraison express',
+    ].includes(outcome)
   )
     out.push('« ' + outcome + ' » vient d’habitude du transporteur : vérifiez la faute.');
   if (r?.status === 'Résolu' && carrierAtFault(r) && r?.carrierSentAt && !r?.carrierDecision)

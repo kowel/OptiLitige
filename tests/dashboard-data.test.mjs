@@ -148,3 +148,24 @@ test('par agent : créateur, ou nom SharePoint si son auteur n’a pas de compte
     'Repris de l’ancienne liste',
   ]);
 });
+
+test('vue d’ensemble : dossiers nouveaux ou en cours par type', async () => {
+  const { openByType } = await import('../app/dashboard-data.mjs');
+  const o = openByType([
+    { type: 'Inversion', status: 'Nouveau' },
+    { type: 'Inversion', status: 'Pris en charge' },
+    { type: 'Retard', status: 'En attente RC' },
+    { type: 'Retard', status: 'Résolu' },
+    { type: 'Colis perdu', status: 'Réouvert' },
+  ]);
+  assert.equal(o.total, 4);
+  assert.equal(o.fresh, 1);
+  assert.deepEqual(
+    o.rows.map((r) => [r.label, r.value]),
+    [
+      ['Inversion', 2],
+      ['Colis perdu', 1],
+      ['Retard', 1],
+    ],
+  );
+});

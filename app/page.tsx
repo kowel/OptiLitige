@@ -18,11 +18,14 @@ import { applyTreatmentRules, verdictOf } from './treatment-rules.mjs';
 import {
   CARRIER_DECISIONS,
   NOT_CARRIER,
+  carrierClaimPending,
+  carrierOpenAfterClose,
   indemnityGap,
   isAnticipatedCredit,
   trackingCsv,
 } from './carrier-tracking.mjs';
 import TrackingTable from './tracking-table';
+import { FINAL_CLIENT_STAGES } from './delays.mjs';
 import ShipmentSettings from './shipment-settings';
 import AmountAlertSettings from './amount-alert-settings';
 import ParcelTimeline from './parcel-timeline';
@@ -649,6 +652,17 @@ function Badge({ status }: { status: string }) {
       {status}
     </span>
   );
+}
+// Dossier résolu pour le client dont la réclamation au transporteur reste suivie
+function CarrierPendingTag({ record }: { record: Dossier }) {
+  return carrierOpenAfterClose(record) ? (
+    <span
+      className="carrier-pending"
+      title="Résolu pour le client : la réclamation au transporteur est toujours suivie (relances, indemnisation) jusqu’à son état « Clos »"
+    >
+      Transporteur en cours
+    </span>
+  ) : null;
 }
 export default function App() {
   const [demo, setDemo] = useState(DEMO_ENABLED),
@@ -1363,6 +1377,8 @@ export default function App() {
                 ...creditState,
                 creditIssuedAt: creditIssuedStamp(r, creditState, now),
               });
+              if (p.status === 'Résolu' && r.status !== 'Résolu')
+                x.carrierAfterClose = carrierClaimPending(x);
               x.history = [
                 ...(r.history || []),
                 {
@@ -3022,6 +3038,7 @@ export default function App() {
                       </ConfirmDialog>
                     )}
                     <Badge status={r.status} />
+                    <CarrierPendingTag record={r} />
                   </div>
                 </div>
                 <PrintSheet record={r} members={data.members} me={me} />
@@ -3053,6 +3070,7 @@ export default function App() {
                   <div>
                     <small>Dossier</small>
                     <Badge status={r.status} />
+                    <CarrierPendingTag record={r} />
                   </div>
                   <div>
                     <small>Transporteur{r.carrier ? ' · ' + r.carrier : ''}</small>
@@ -3514,7 +3532,14 @@ export default function App() {
                             disabled={busy}
                             onClick={() => {
                               // Fenêtre « Clôturer » : la faute choisie est la faute retenue
-                              setEdit((e) => ({ ...e, faultState: 'etablie' }));
+                              // Solution client : étape finale (proposée : « Solution apportée »)
+                              setEdit((e) => ({
+                                ...e,
+                                faultState: 'etablie',
+                                clientStage: FINAL_CLIENT_STAGES.includes(String(e.clientStage))
+                                  ? e.clientStage
+                                  : 'Solution apportée',
+                              }));
                               setModal('close');
                             }}
                           >
@@ -3650,6 +3675,14 @@ export default function App() {
                               {canEdit ? 'modifiable' : 'lecture seule'}
                             </span>
                           </h3>
+                          {carrierOpenAfterClose(r) && (
+                            <p className="lane-note carrier-pending-note">
+                              <b>Résolu pour le client, réclamation toujours suivie.</b> Les
+                              relances continuent dans Ma journée et « Relances transporteur ».
+                              Notez la réponse et l’indemnisation, puis passez l’état du dossier
+                              transporteur à « Clos » quand c’est terminé.
+                            </p>
+                          )}
                           {r.origin !== 'Transport' ? (
                             <p className="lane-note">
                               Litige d’origine interne : pas de dossier transporteur.
@@ -4336,6 +4369,9 @@ export default function App() {
                         records={records}
                         members={data.members}
                         view={dashView}
+                        // Graphique « nouveaux ou en cours par type » : période de la liste
+                        periodRecords={records.filter(inListPeriod)}
+                        periodText={periodLabel(period) || 'période choisie'}
                         onStatus={(status: string) => {
                           setPage('dossiers');
                           setFilter(status);
@@ -4792,6 +4828,7 @@ export default function App() {
                                   </td>
                                   <td className="status-cell">
                                     <Badge status={x.status} />
+                                    <CarrierPendingTag record={x} />
                                     {lateOf(x).length > 0 && (
                                       <span
                                         className="late-badge"
@@ -5590,6 +5627,14 @@ export default function App() {
                 <span className="eyebrow">CLÔTURE</span>
                 <h2>Clôturer le dossier</h2>
                 <p>{r.ref} · le dossier passe « Résolu ».</p>
+                {carrierClaimPending({ ...r, ...edit } as Dossier) && (
+                  <p className="carrier-pending-note">
+                    <b>La réclamation au transporteur est encore en cours.</b> Le dossier sera
+                    résolu pour le client (la RC et le SAV le voient fermé) et marqué « Transporteur
+                    en cours » : le Service Litige garde les relances et l’indemnisation jusqu’à
+                    l’état « Clos ».
+                  </p>
+                )}
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -5611,6 +5656,21 @@ export default function App() {
                     required
                     onOutcome={(outcome) => setTreat({ outcome } as EditForm)}
                   />
+                  <label>
+                    Solution pour le client *
+                    <select
+                      required
+                      value={edit.clientStage || ''}
+                      onChange={(e) => setEdit({ ...edit, clientStage: e.target.value })}
+                    >
+                      {FINAL_CLIENT_STAGES.map((s: string) => (
+                        <option key={s}>{s}</option>
+                      ))}
+                    </select>
+                    <small className="field-note">
+                      Le côté client est terminé : la RC et le SAV voient le dossier fermé.
+                    </small>
+                  </label>
                   <label>
                     Qui est en faute ? *
                     <select

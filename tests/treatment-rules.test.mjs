@@ -91,3 +91,8 @@ test('règles annulées proprement : retour au transporteur, dossier transporteu
   const noSend = change({ ...inv, carrierSentAt: '' }, { imputation: 'Transporteur' });
   assert.equal(noSend.carrierStatus, 'À transmettre');
 });
+
+test('colis dévoyé : faute du transporteur proposée', async () => {
+  const { imputationFor } = await import('../app/treatment-rules.mjs');
+  assert.equal(imputationFor('Colis dévoyé'), 'Transporteur');
+});

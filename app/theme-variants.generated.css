@@ -2104,6 +2104,14 @@
 :root[data-theme='dark'] .transport-signature-preview {
     background: #131826
 }
+:root[data-theme='dark'] .carrier-pending {
+    background: #523f21;
+    color: #ffd485
+}
+:root[data-theme='dark'] .carrier-pending-note {
+    background: #4f3f20;
+    color: #ffd485
+}
 :root[data-theme='dark'] .carrier-cost-noreserve {
     background: #4f3f20;
     color: #ffd485
@@ -4673,6 +4681,14 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] .transport-signature-preview {
     background: #222226
+}
+:root[data-theme='dark'][data-dark='graphite'] .carrier-pending {
+    background: #523f21;
+    color: #ffd485
+}
+:root[data-theme='dark'][data-dark='graphite'] .carrier-pending-note {
+    background: #4f3f20;
+    color: #ffd485
 }
 :root[data-theme='dark'][data-dark='graphite'] .carrier-cost-noreserve {
     background: #4f3f20;
@@ -7915,6 +7931,14 @@
 }
 :root[data-theme='light'][data-light='ardoise'] .signature-item {
     border: 1px solid var(--line)
+}
+:root[data-theme='light'][data-light='ardoise'] .carrier-pending {
+    background: #fff0d9;
+    color: #9a6400
+}
+:root[data-theme='light'][data-light='ardoise'] .carrier-pending-note {
+    background: #fff6e5;
+    color: #8a5a00
 }
 :root[data-theme='light'][data-light='ardoise'] .carrier-cost-noreserve {
     background: #fff6e5;

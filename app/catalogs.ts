@@ -59,6 +59,7 @@ export const outcomes = [
   'Fraude étiquette',
   'Fraude mauvais produit reçu',
   'Colis perdu',
+  'Colis dévoyé',
   'Livraison conforme',
   'Contestation de livraison',
   'Retard de livraison classique',
