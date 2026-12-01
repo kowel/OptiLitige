@@ -191,6 +191,9 @@ export interface Dossier {
   }[];
   /** Décision « Refusé » avec la preuve que le transporteur n'est pas en faute */
   carrierProof?: boolean;
+  /** Colis accepté par le client sans réserve : la réclamation au transporteur est tentée quand
+   * même, mais il refuse le plus souvent (compté à part dans Analyses litiges) */
+  noReserve?: boolean;
   /** Montant réclamé au transporteur, produit renvoyé au client, frais engagés (€) */
   claimed?: number;
   resent?: number;

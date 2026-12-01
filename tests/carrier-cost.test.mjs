@@ -134,3 +134,23 @@ test('coût transporteur : produit renvoyé et frais comptés dans le reste à c
   assert.equal(carrierCostOf(r).netLoss, 36.5);
   assert.equal(carrierCostStats([r]).total.other, 86.4);
 });
+
+test('livrés sans réserve : comptés à part, avec les refus et le reste à charge', () => {
+  const base = {
+    origin: 'Transport',
+    imputation: 'Transporteur',
+    carrier: 'TNT',
+    creditIssued: true,
+  };
+  const { total, rows } = carrierCostStats([
+    { ...base, noReserve: true, credit: 300, carrierDecision: 'Refusé' },
+    { ...base, noReserve: true, credit: 200, carrierDecision: 'Partiel', compensation: 50 },
+    { ...base, credit: 100, carrierDecision: 'Accepté', compensation: 100 },
+    // Faute interne : hors du coût transporteur, même sans réserve
+    { ...base, imputation: 'Interne', noReserve: true, credit: 999 },
+  ]);
+  assert.equal(total.noReserve, 2);
+  assert.equal(total.noReserveRefused, 1);
+  assert.equal(total.noReserveLoss, 450);
+  assert.equal(rows[0].noReserve, 2);
+});

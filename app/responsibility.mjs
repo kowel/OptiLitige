@@ -5,7 +5,7 @@
 // La faute = imputation (Interne / Transporteur / Autre, champ historique utilisé partout dans
 // l'outil : statistiques, rapports, coût transporteur) + précision (faultDetail) :
 //   Interne → préparation / logistique, atelier / montage, produit défectueux, commande / site ;
-//   Autre   → client (erreur, fraude, livraison conforme, pas de réserves client), tiers (point relais…), geste commercial.
+//   Autre   → client (erreur, fraude, livraison conforme), tiers (point relais…), geste commercial.
 
 /** Choix « Qui est en faute ? » : valeur « imputation|précision » */
 export const FAULT_OPTIONS = [
@@ -16,7 +16,7 @@ export const FAULT_OPTIONS = [
   ['Interne|Produit défectueux', 'Nous · produit défectueux'],
   ['Interne|Commande / site', 'Nous · commande, site'],
   ['Interne|', 'Nous (sans précision)'],
-  ['Autre|Client', 'Le client (erreur, fraude, livraison conforme, pas de réserves client)'],
+  ['Autre|Client', 'Le client (erreur, fraude, livraison conforme)'],
   ['Autre|Tiers', 'Un tiers (point relais, autre)'],
   ['Autre|Geste commercial', 'Personne · geste commercial'],
 ];
