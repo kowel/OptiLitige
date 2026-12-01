@@ -79,6 +79,14 @@ export interface CreditStep {
   date?: string;
 }
 
+export interface TransportVoucher {
+  id: string;
+  number: string;
+  author: string;
+  email?: string;
+  date: string;
+}
+
 export interface CreditRequest {
   id: string;
   status: 'requested' | 'manager' | 'accepted' | 'issued' | 'refused' | 'cancelled';
@@ -205,6 +213,8 @@ export interface Dossier {
   transportMessages?: TransportMessage[];
   attachments?: Attachment[];
   credits?: CreditRequest[];
+  /** Bons de transport utilisés pour solutionner le client (app/transport-vouchers.mjs) */
+  transportVouchers?: TransportVoucher[];
   // Import depuis Microsoft Lists
   importedAt?: string;
   importFile?: string;
