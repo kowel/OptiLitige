@@ -1,4 +1,4 @@
-// Responsabilité d'un litige : qui est en faute (présumée puis établie, avec justificatif), qui
+// Responsabilité d'un litige : qui est en faute (faute retenue, preuve facultative), qui
 // paie, quelle indemnisation attendre du transporteur, et ce qui ne colle pas dans le dossier.
 // Partagé par la fiche (bloc « Responsabilité », bilan), l'API (historique) et les tests.
 //

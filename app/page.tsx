@@ -3504,7 +3504,7 @@ export default function App() {
                             className="primary"
                             disabled={busy}
                             onClick={() => {
-                              // Fenêtre « Clôturer » : faute établie par défaut (case à décocher sinon)
+                              // Fenêtre « Clôturer » : la faute choisie est la faute retenue
                               setEdit((e) => ({ ...e, faultState: 'etablie' }));
                               setModal('close');
                             }}
@@ -3512,7 +3512,7 @@ export default function App() {
                             <CheckCircle2 size={16} /> Clôturer le dossier
                           </button>
                           <small>
-                            Résultat et qui est en faute, puis le dossier passe « Résolu ».
+                            Fondé ou non, et qui est en faute, puis le dossier passe « Résolu ».
                           </small>
                         </div>
                       )}
@@ -3658,7 +3658,7 @@ export default function App() {
                                   {edit.carrierReplyAt
                                     ? ' · réponse le ' + date(edit.carrierReplyAt)
                                     : ''}
-                                  {edit.faultProof ? ' · justificatif : ' + edit.faultProof : ''}
+                                  {edit.faultProof ? ' · preuve : ' + edit.faultProof : ''}
                                 </p>
                               )}
                             </>
