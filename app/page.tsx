@@ -3459,8 +3459,8 @@ export default function App() {
                         {canEdit
                           ? 'Vous pouvez modifier et enregistrer le traitement de ce dossier.'
                           : demo
-                            ? 'La vue Relation client consulte le traitement. Choisissez Service Litige, Responsable ou Admin ci-dessous pour tester les modifications.'
-                            : 'Le traitement et les montants sont réservés au Service Litige, aux Responsables et aux Admins. Vous pouvez compléter le suivi client et les commentaires.'}
+                            ? 'Cette vue consulte le traitement, peut clôturer le dossier (« Clôturer le dossier ») et demander un avoir (onglet Avoirs). Choisissez Service Litige, Responsable ou Admin ci-dessous pour tester le reste du traitement.'
+                            : 'Le traitement et les montants sont réservés au Service Litige, aux Responsables et aux Admins. Vous pouvez compléter le suivi client et les commentaires, demander un avoir (onglet Avoirs) et clôturer le dossier (« Clôturer le dossier »).'}
                       </p>
                       {demo && (
                         <div
@@ -6120,8 +6120,9 @@ export default function App() {
                     le transporteur.
                   </li>
                   <li>
-                    <b>Résolution :</b> indiquez le résultat final du litige (par exemple une
-                    fraude), les montants, puis classez-le avéré ou non avéré avec un motif.
+                    <b>Clôture (tous les services) :</b> dites si le litige est fondé, ce qui s’est
+                    vraiment passé et qui est en faute. Le Service Litige renseigne le transporteur,
+                    les montants et fait les avoirs (la RC et le SAV peuvent les demander).
                   </li>
                   <li>
                     <b>Admin :</b> suivez les analyses et réglez les paramètres (agents, types de
