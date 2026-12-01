@@ -121,6 +121,8 @@ import {
   matchesAdvanced,
 } from './advanced-filters.mjs';
 import CreditPanel from './credit-panel';
+import TransportVouchers from './transport-vouchers';
+import { applyVoucherAction } from './transport-vouchers.mjs';
 import CreditQueue from './credit-queue';
 import CreditSettings from './credit-settings';
 import {
@@ -1105,6 +1107,16 @@ export default function App() {
             return result.error ? r : { ...x, version: r.version + 1 };
           });
           if (failure) throw new Error(failure);
+        } else if (p.action === 'voucher-add' || p.action === 'voucher-delete') {
+          let failure = '';
+          n.records = data.records.map((r) => {
+            if (r.id !== p.id) return r;
+            const x = structuredClone(r);
+            const result = applyVoucherAction(x, p, { ...me, role: view }, now);
+            if (result.error) failure = result.error;
+            return result.error ? r : { ...x, version: r.version + 1 };
+          });
+          if (failure) throw new Error(failure);
         } else if (p.action === 'view-add' || p.action === 'view-delete') {
           // Démonstration : une liste de vues par rôle, comme sur le serveur
           const roleViews = { ...(data.roleViews || {}) };
@@ -1472,7 +1484,13 @@ export default function App() {
                                             : String(p.action).startsWith('credit-') &&
                                                 p.action !== 'credit-settings'
                                               ? 'Avoir mis à jour'
-                                              : 'Modifications enregistrées',
+                                              : p.action === 'voucher-add'
+                                                ? (p.numbers as string[] | undefined)?.length === 1
+                                                  ? 'Bon de transport enregistré'
+                                                  : 'Bons de transport enregistrés'
+                                                : p.action === 'voucher-delete'
+                                                  ? 'Bon de transport retiré'
+                                                  : 'Modifications enregistrées',
       );
       // Ajout d'un compte : ses dossiers importés de SharePoint lui ont été rattachés
       if (claimed)
@@ -3170,24 +3188,32 @@ export default function App() {
                     </div>
                     <div className="tabs-col">
                       <div className="detail-tabs">
-                        {['Échanges', 'Avoirs', 'Pièces jointes', 'Transporteur', 'Historique'].map(
-                          (t) => (
-                            <button
-                              className={tab === t ? 'active' : ''}
-                              key={t}
-                              onClick={() => setTab(t)}
-                            >
-                              {t}
-                              {t === 'Échanges' ? ' (' + r.comments.length + ')' : ''}
-                              {t === 'Pièces jointes'
-                                ? ' (' + (r.attachments || []).length + ')'
-                                : ''}
-                              {t === 'Avoirs' && (r.credits || []).length
-                                ? ' (' + (r.credits || []).length + ')'
-                                : ''}
-                            </button>
-                          ),
-                        )}
+                        {[
+                          'Échanges',
+                          'Avoirs',
+                          'Bons de transport',
+                          'Pièces jointes',
+                          'Transporteur',
+                          'Historique',
+                        ].map((t) => (
+                          <button
+                            className={tab === t ? 'active' : ''}
+                            key={t}
+                            onClick={() => setTab(t)}
+                          >
+                            {t}
+                            {t === 'Échanges' ? ' (' + r.comments.length + ')' : ''}
+                            {t === 'Pièces jointes'
+                              ? ' (' + (r.attachments || []).length + ')'
+                              : ''}
+                            {t === 'Avoirs' && (r.credits || []).length
+                              ? ' (' + (r.credits || []).length + ')'
+                              : ''}
+                            {t === 'Bons de transport' && (r.transportVouchers || []).length
+                              ? ' (' + (r.transportVouchers || []).length + ')'
+                              : ''}
+                          </button>
+                        ))}
                       </div>
                       {tab === 'Échanges' ? (
                         <>
@@ -3288,6 +3314,25 @@ export default function App() {
                             settings={creditSettings}
                             busy={busy}
                             onAction={(payload) => action({ ...payload, id: r.id })}
+                          />
+                        </>
+                      ) : tab === 'Bons de transport' ? (
+                        <>
+                          <HelpTip id="bons-transport" title="Bons de transport">
+                            <p>
+                              Notez ici les bons de transport utilisés pour solutionner le client
+                              (renvoi, échange…). « Ajouter une ligne » pour en saisir plusieurs,
+                              puis « Enregistrer ». Leur nombre apparaît dans Analyses litiges.
+                            </p>
+                          </HelpTip>
+                          <TransportVouchers
+                            key={r.id}
+                            record={r}
+                            canEdit={canEdit}
+                            busy={busy}
+                            onAction={(payload) =>
+                              action({ ...payload, id: r.id } as ActionPayload)
+                            }
                           />
                         </>
                       ) : tab === 'Pièces jointes' ? (

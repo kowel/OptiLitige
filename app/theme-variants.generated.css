@@ -535,6 +535,29 @@
     color: #d5adad;
     border: 1px solid #693836
 }
+:root[data-theme='dark'] .voucher-list small {
+    color: #a4abc2
+}
+:root[data-theme='dark'] .voucher-list button {
+    color: #9ba5c5
+}
+:root[data-theme='dark'] .voucher-list button:hover {
+    color: #e2aeb0
+}
+:root[data-theme='dark'] .voucher-icon {
+    background: #121931;
+    color: #cdc6eb
+}
+:root[data-theme='dark'] .voucher-form {
+    border: 1px dashed #212a48;
+    background: #131826
+}
+:root[data-theme='dark'] .voucher-line-remove {
+    color: #9ba5c5
+}
+:root[data-theme='dark'] .voucher-line-remove:hover {
+    color: #e2aeb0
+}
 :root[data-theme='dark'] .attachment-list li a {
     color: #bdbbeb
 }
@@ -3077,6 +3100,29 @@
     background: #4c221f;
     color: #d5adad;
     border: 1px solid #693836
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-list small {
+    color: #b0b1b6
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-list button {
+    color: #acadb4
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-list button:hover {
+    color: #e2aeb0
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-icon {
+    background: #27282d;
+    color: #eae5f5
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-form {
+    border: 1px dashed #3e3f47;
+    background: #222226
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-line-remove {
+    color: #acadb4
+}
+:root[data-theme='dark'][data-dark='graphite'] .voucher-line-remove:hover {
+    color: #e2aeb0
 }
 :root[data-theme='dark'][data-dark='graphite'] .attachment-list li a {
     color: #bdb4e6
@@ -5728,6 +5774,32 @@
     background: #fff1f0;
     color: #b36b6c;
     border: 1px solid #f4d7d6
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-list li {
+    border: 1px solid var(--line)
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-list small {
+    color: #9b9ea6
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-list button {
+    color: #9fa4ae
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-list button:hover {
+    color: #c0565a
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-icon {
+    background: #f5f6f8;
+    color: #9098ac
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-form {
+    border: 1px dashed #d5d8df;
+    background: #fcfcfd
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-line-remove {
+    color: #9fa4ae
+}
+:root[data-theme='light'][data-light='ardoise'] .voucher-line-remove:hover {
+    color: #c0565a
 }
 :root[data-theme='light'][data-light='ardoise'] .attachment-list li {
     border: 1px solid var(--line)

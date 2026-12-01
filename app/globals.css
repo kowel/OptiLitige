@@ -1199,9 +1199,13 @@ tbody tr:hover {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   padding: 0 23px;
-  gap: 25px;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 .detail-tabs button {
+  flex: none;
+  white-space: nowrap;
   padding: 16px 0;
   color: #a092b3;
   font-size: 13px;
@@ -1729,6 +1733,95 @@ label.checkbox input {
 }
 .attachments {
   padding: 22px;
+}
+/* Onglet « Bons de transport » (app/transport-vouchers.tsx) */
+.vouchers {
+  padding: 22px;
+}
+.voucher-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.voucher-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.voucher-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.voucher-list b {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.voucher-list small {
+  display: block;
+  font-size: 11px;
+  color: #b1a5bf;
+  margin-top: 3px;
+}
+.voucher-list button {
+  color: #b9a9c9;
+  padding: 6px;
+}
+.voucher-list button:hover {
+  color: #c0565a;
+}
+.voucher-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #f6f1fc;
+  color: #a68fd0;
+  display: grid;
+  place-items: center;
+}
+.voucher-form {
+  display: grid;
+  gap: 10px;
+  border: 1px dashed #d8cbe9;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fcfaff;
+}
+.voucher-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.voucher-line label {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+.voucher-line-remove {
+  color: #b9a9c9;
+  padding: 9px;
+  margin-bottom: 4px;
+}
+.voucher-line-remove:hover {
+  color: #c0565a;
+}
+.voucher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.voucher-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .attachment-list {
   list-style: none;
@@ -3736,7 +3829,7 @@ body {
 }
 .analytics-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 24px;
 }
@@ -3964,6 +4057,9 @@ body {
   }
   .analytics-summary {
     grid-template-columns: 1fr 1fr;
+  }
+  .analytics-summary > div:last-child:nth-child(odd) {
+    grid-column: 1/-1;
   }
   .visual-bar-row > div:first-child {
     font-size: 11px;
