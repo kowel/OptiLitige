@@ -26,6 +26,9 @@ type CostRow = {
   other: number;
   covered: number;
   netLoss: number;
+  noReserve: number;
+  noReserveRefused: number;
+  noReserveLoss: number;
   coverageRate: number | null;
   avgCompensation: number | null;
   avgNetLoss: number | null;
@@ -49,13 +52,14 @@ const COLUMNS: [keyof CostRow, string][] = [
   ['covered', 'Indemnisé par le transporteur'],
   ['recovered', 'Valeur récupérée'],
   ['netLoss', 'Reste à notre charge'],
+  ['noReserve', 'Livrés sans réserve'],
   ['coverageRate', 'Couverture'],
   ['avgCompensation', 'Indemnisation moyenne'],
   ['avgNetLoss', 'Reste à charge moyen'],
 ];
 const cell = (k: keyof CostRow, row: CostRow) =>
-  k === 'dossiers'
-    ? String(row.dossiers)
+  k === 'dossiers' || k === 'noReserve'
+    ? String(row[k])
     : k === 'coverageRate'
       ? pct(row.coverageRate)
       : euros(row[k] as number | null);
@@ -147,6 +151,14 @@ export default function CarrierCostPanel({
           <small>de ce que nous remboursons</small>
         </div>
       </div>
+      {total.noReserve > 0 && (
+        <p className="carrier-cost-noreserve">
+          <b>Livrés sans réserve :</b> {total.noReserve} dossier(s), dont {total.noReserveRefused}{' '}
+          refusé(s) par le transporteur · <b>{euros(total.noReserveLoss)}</b> restés à notre charge.
+          Le client avait accepté le colis sans réserve : rappeler aux clients d’en émettre limite
+          ces pertes.
+        </p>
+      )}
       {carriers.length ? (
         <div className="table-scroll">
           <table className="stats-table">

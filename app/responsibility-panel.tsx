@@ -112,7 +112,7 @@ export default function ResponsibilityPanel({
           <span>Qui est en faute, alors ?</span>
           <span className="resp-proof-actions">
             <button type="button" onClick={() => proven('Autre|Client')}>
-              Le client (fraude, livraison conforme, pas de réserves client)
+              Le client (fraude, livraison conforme)
             </button>
             <button type="button" onClick={() => proven('Autre|Tiers')}>
               Un tiers

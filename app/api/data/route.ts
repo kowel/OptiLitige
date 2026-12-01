@@ -1913,6 +1913,8 @@ export async function POST(req: Request) {
         // Décision « Refusé » avec la preuve que le transporteur n'est pas en faute
         if (b.carrierProof !== undefined)
           r.carrierProof = r.carrierDecision === 'Refusé' && !!b.carrierProof;
+        // Livré sans réserve (litiges transport) ; absent d'un formulaire ancien : inchangé
+        if (b.noReserve !== undefined) r.noReserve = r.origin === 'Transport' && !!b.noReserve;
         const line = faultChange(faultBefore, r, member, now);
         if (line) r.faultLog = [...(Array.isArray(r.faultLog) ? r.faultLog : []), line].slice(-50);
         // Montant réclamé au transporteur, produit renvoyé au client, frais engagés

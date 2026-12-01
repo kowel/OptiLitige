@@ -45,15 +45,17 @@ test('Motif proposé d’après le type du litige', () => {
   assert.equal(suggestCredit('Type inconnu').family, 'commercial');
 });
 
-test('RC et SAV : lecture seule, aucune demande ni traitement', () => {
+test('RC et SAV : demandent un avoir, mais ne le traitent pas', () => {
   const r = { amount: 500, history: [] };
   for (const who of [rc, sav]) {
-    assert.equal(canRequestCredit(who), false);
-    assert.equal(run(r, { action: 'credit-request', request: request() }, who).status, 403);
+    assert.equal(canRequestCredit(who), true);
+    assert.equal(run(r, { action: 'credit-request', request: request() }, who).error, undefined);
   }
+  assert.equal(r.credits.length, 2);
+  assert.equal(r.credits[0].requestedBy, rc.email);
   assert.equal(canRequestCredit(litige), true);
   assert.equal(canRequestCredit(chef), true);
-  run(r, { action: 'credit-request', request: request() }, litige);
+  assert.equal(canRequestCredit({ role: 'Désactivé' }), false);
   assert.deepEqual(creditPermissions(r.credits[0], rc), NOTHING);
   assert.equal(run(r, { action: 'credit-issue', creditId: 'c0', number: 'AV-1' }, rc).status, 403);
   assert.equal(run(r, { action: 'credit-cancel', creditId: 'c0' }, sav).status, 403);

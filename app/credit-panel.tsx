@@ -13,6 +13,7 @@ import {
   suggestCredit,
 } from './credit-requests.mjs';
 import { dateTime } from './datetime.mjs';
+import { treatsDisputes } from './roles.mjs';
 import type { CreditRequest, CreditSettingsData, Dossier, Member } from './types';
 
 type CreditAction = (payload: { action: string } & Record<string, unknown>) => Promise<boolean>;
@@ -209,8 +210,8 @@ export function CreditProcess({
   );
 }
 
-// Onglet « Avoirs » d'un dossier : visible par tous ; demandes et traitement réservés au
-// service litige, aux responsables et aux admins (la RC et le SAV consultent).
+// Onglet « Avoirs » d'un dossier : visible par tous ; tous les services demandent un avoir,
+// le traitement (émission, refus, annulation) reste au service litige, aux responsables et aux admins.
 export default function CreditPanel({
   record,
   member,
@@ -413,8 +414,9 @@ export default function CreditPanel({
               <p className="credit-hint">{managerHint(form.family, form.amount)}</p>
             )}
             <p className="muted">
-              La demande apparaît dans « Avoirs à traiter » : vous pourrez y saisir le n° d’avoir de
-              l’ERP tout de suite ou plus tard.
+              {treatsDisputes(member.role)
+                ? 'La demande apparaît dans « Avoirs à traiter » : vous pourrez y saisir le n° d’avoir de l’ERP tout de suite ou plus tard.'
+                : 'Le Service Litige la reçoit dans « Avoirs à traiter » et fait l’avoir dans l’ERP : vous êtes prévenu de sa décision (Ma journée, cloche).'}
             </p>
             <div className="credit-buttons">
               <button type="button" className="secondary" onClick={() => setForm(null)}>
