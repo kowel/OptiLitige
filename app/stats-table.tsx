@@ -160,8 +160,8 @@ export default function StatsTable({
       )}
       <ul className="stats-notes">
         <li>
-          <b>Avérés</b> : part des dossiers clôturés « Avéré » parmi ceux qualifiés (avéré ou non
-          avéré).
+          <b>Avérés</b> : part des litiges fondés parmi les dossiers clôturés et qualifiés (non
+          fondé = livraison conforme ou fraude).
         </li>
         <li>
           <b>Réponses dans le délai</b> : réponses du transporteur reçues dans le délai réglé dans

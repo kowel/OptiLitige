@@ -15,7 +15,7 @@ export const PREFILL_FIELDS = {
   carrierStatus: 'État du dossier transporteur',
   clientStage: 'Étape côté client',
   compensation: 'Indemnisation transporteur reçue',
-  outcome: 'Résultat du litige',
+  outcome: 'Conclusion du litige',
   imputation: 'Imputation',
 };
 const DATES = ['carrierSentAt', 'carrierResponseDue', 'carrierFollowupAt', 'carrierReplyAt'];
