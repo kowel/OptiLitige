@@ -4336,6 +4336,9 @@ export default function App() {
                         records={records}
                         members={data.members}
                         view={dashView}
+                        // Graphique « nouveaux ou en cours par type » : période de la liste
+                        periodRecords={records.filter(inListPeriod)}
+                        periodText={periodLabel(period) || 'période choisie'}
                         onStatus={(status: string) => {
                           setPage('dossiers');
                           setFilter(status);

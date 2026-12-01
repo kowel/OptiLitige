@@ -36,6 +36,19 @@ function group(rows, pick, weight = () => 1) {
     }))
     .sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, 'fr'));
 }
+/**
+ * Vue d'ensemble : dossiers nouveaux ou en cours (pas résolus) par type à l'ouverture.
+ * @returns {{ rows: {label: string, value: number, color: string}[], total: number, fresh: number }}
+ */
+export function openByType(records) {
+  const open = (records || []).filter((r) => r.status !== 'Résolu');
+  return {
+    rows: group(open, (r) => r.type),
+    total: open.length,
+    fresh: open.filter((r) => r.status === 'Nouveau').length,
+  };
+}
+
 export function topGroups(rows, limit = 5) {
   if (rows.length <= limit) return rows;
   return [
