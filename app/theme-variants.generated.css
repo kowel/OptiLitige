@@ -7323,6 +7323,9 @@
 :root[data-theme='light'][data-light='ardoise'] .day-main small {
     color: var(--muted)
 }
+:root[data-theme='light'][data-light='ardoise'] .day-date {
+    color: var(--muted)
+}
 :root[data-theme='light'][data-light='ardoise'] .my-day-empty {
     color: var(--muted)
 }

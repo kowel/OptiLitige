@@ -13,6 +13,7 @@ import {
   Truck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { dateTime } from './datetime.mjs';
 import type { Dossier } from './types';
 
 export interface DayItem {
@@ -23,6 +24,8 @@ export interface DayItem {
   text: string;
   unread?: boolean;
   late?: boolean;
+  /** Date du message ou de la nouveauté (affichée dans « Messages non lus ») */
+  date?: string;
   reminderId?: string;
   mention?: { record: Dossier; unreadIds: string[] };
 }
@@ -116,7 +119,14 @@ export default function MyDay({
               {s.items.map((it) => (
                 <li key={it.key} className={it.late || it.kind === 'late' ? 'is-late' : undefined}>
                   <button type="button" className="day-main" onClick={() => onOpen(it.record)}>
-                    <b>{it.title}</b>
+                    <b>
+                      {it.title}
+                      {s.id === 'messages' && it.date && (
+                        <time className="day-date" dateTime={it.date}>
+                          Le {dateTime(it.date)}
+                        </time>
+                      )}
+                    </b>
                     <small>{it.text}</small>
                   </button>
                   <span className="day-actions">
