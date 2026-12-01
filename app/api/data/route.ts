@@ -92,7 +92,7 @@ import {
 } from '../../credit-requests.mjs';
 import { applyVoucherAction } from '../../transport-vouchers.mjs';
 import type { CreditActionResult, Dossier, Member, RecordRow, SettingRow } from '../../types';
-import { ROLES, isAdmin, treatsDisputes } from '../../roles.mjs';
+import { ROLES, closesAsOther, isAdmin, treatsDisputes } from '../../roles.mjs';
 import { stampMilestones } from '../../delays.mjs';
 
 // Contentieux (espace réservé aux admins), rangés dans settings : « contentieux:<id> »
@@ -1820,8 +1820,11 @@ export async function POST(req: Request) {
       });
     } else if (b.action === 'update') {
       if (!STATUSES.includes(b.status)) return out({ error: 'Statut invalide' }, 400);
+      // Clôture (fenêtre « Clôturer ») : ouverte aussi à la RC et au SAV depuis le 01/12/2026
+      const closingByOther = closesAsOther(member.role, r.status, b.status);
       if (
         !litige &&
+        !closingByOther &&
         !(r.status === 'Résolu' && b.status === 'Réouvert') &&
         !(r.status === 'En attente RC' && b.status === 'Pris en charge')
       )
@@ -1940,6 +1943,26 @@ export async function POST(req: Request) {
         // Fin du dossier transporteur et solution client définitive : délais (app/delays.mjs)
         stampMilestones(r, now);
       }
+      // Clôture par la RC ou le SAV : seulement la conclusion et la faute (le reste du
+      // traitement reste au Service Litige)
+      if (closingByOther) {
+        r.outcome = String(b.outcome || '').slice(0, 1000);
+        const faultBefore = {
+          imputation: r.imputation,
+          faultDetail: r.faultDetail,
+          faultState: r.faultState,
+        };
+        const fault = parseFault(
+          b.imputation ? String(b.imputation) + '|' + String(b.faultDetail || '') : '',
+        );
+        if (!fault || !fault.imputation) return out({ error: 'Précisez qui est en faute.' }, 400);
+        r.imputation = fault.imputation;
+        r.faultDetail = fault.faultDetail;
+        r.faultState = 'etablie';
+        const line = faultChange(faultBefore, r, member, now);
+        if (line) r.faultLog = [...(Array.isArray(r.faultLog) ? r.faultLog : []), line].slice(-50);
+        stampMilestones(r, now);
+      }
       if (b.status === 'Résolu' && r.status !== 'Résolu') {
         if (!String(b.outcome || '').trim())
           return out({ error: 'Précisez le résultat du litige.' }, 400);
@@ -1963,7 +1986,7 @@ export async function POST(req: Request) {
       // Service Litige, Responsables, admins (app/closing-date.mjs)
       if (
         b.status === 'Résolu' &&
-        litige &&
+        (litige || closingByOther) &&
         typeof b.closedDate === 'string' &&
         b.closedDate &&
         b.closedDate !== closedDay(r)

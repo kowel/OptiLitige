@@ -1,5 +1,6 @@
 'use client';
 import { Scale } from 'lucide-react';
+import type { ReactNode } from 'react';
 import {
   FAULT_OPTIONS,
   faultKey,
@@ -12,9 +13,11 @@ import {
 import { dateTime } from './datetime.mjs';
 import type { Dossier } from './types';
 
-// Bloc « Responsabilité » de la fiche : qui est en faute (présumée puis établie, avec
-// justificatif), qui paie, quelle indemnisation attendre du transporteur, points à vérifier et
-// historique des changements. Règles : app/responsibility.mjs.
+// Bloc « Conclusion et responsabilité » de la fiche : le litige est-il fondé, ce qui s'est
+// vraiment passé (app/conclusion-fields.tsx), qui est en faute, qui paie, quelle indemnisation
+// attendre du transporteur, points à vérifier et historique des changements de faute.
+// Règles : app/responsibility.mjs. Depuis le 01/12/2026, plus de « Présumée / Établie » ni de
+// justificatif à saisir : la faute choisie est la faute retenue (les preuves vont en pièces jointes).
 
 type Patch = Partial<Dossier>;
 const TONE: Record<string, string> = { ok: 'ok', warn: 'warn', bad: 'bad', acc: 'acc', mut: '' };
@@ -24,6 +27,7 @@ export default function ResponsibilityPanel({
   preview,
   canEdit,
   onChange,
+  conclusion,
 }: {
   /** Dossier tel qu'enregistré (historique) */
   saved: Dossier;
@@ -31,14 +35,13 @@ export default function ResponsibilityPanel({
   preview: Dossier;
   canEdit: boolean;
   onChange: (patch: Patch) => void;
+  /** Questions « fondé ? » et « ce qui s'est vraiment passé », affichées avant la faute */
+  conclusion?: ReactNode;
 }) {
   const pay = payInfo(preview);
   const indem = indemnityInfo(preview);
   const checks = responsibilityChecks(preview);
-  const state = preview.faultState || (preview.imputation ? 'presumee' : '');
-  const pending =
-    faultKey(preview) !== faultKey(saved) ||
-    (preview.faultState || '') !== (saved.faultState || '');
+  const pending = faultKey(preview) !== faultKey(saved);
   const log = Array.isArray(saved.faultLog) ? saved.faultLog : [];
   const proofAsk =
     canEdit &&
@@ -48,7 +51,7 @@ export default function ResponsibilityPanel({
   const choose = (value: string) => {
     const f = parseFault(value);
     if (!f) return;
-    onChange({ ...f, faultState: f.imputation ? state || 'presumee' : '' });
+    onChange({ ...f, faultState: f.imputation ? 'etablie' : '' });
   };
   const proven = (value: string) => {
     const f = parseFault(value);
@@ -68,11 +71,12 @@ export default function ResponsibilityPanel({
   return (
     <section className="responsibility" aria-label="Responsabilité">
       <h3>
-        <Scale size={16} /> Responsabilité
+        <Scale size={16} /> Conclusion et responsabilité
         <span className="lane-tag">{canEdit ? 'modifiable' : 'lecture seule'}</span>
       </h3>
       <div className="resp-grid">
         <div>
+          {conclusion}
           <label>
             Qui est en faute ?
             <select
@@ -90,43 +94,6 @@ export default function ResponsibilityPanel({
               ))}
             </select>
           </label>
-          {preview.imputation && (
-            <div className="resp-state" role="group" aria-label="Certitude de la faute">
-              {(
-                [
-                  ['presumee', 'Présumée'],
-                  ['etablie', 'Établie'],
-                ] as const
-              ).map(([v, l]) => (
-                <button
-                  type="button"
-                  key={v}
-                  disabled={!canEdit}
-                  aria-pressed={state === v}
-                  className={state === v ? 'active' : ''}
-                  onClick={() => onChange({ faultState: v })}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-          )}
-          {preview.imputation && (
-            <label>
-              Justificatif
-              <input
-                disabled={!canEdit}
-                maxLength={300}
-                placeholder="Ex. attestation de fraude du transporteur (pièce jointe)"
-                value={preview.faultProof || ''}
-                onChange={(e) => onChange({ faultProof: e.target.value })}
-              />
-              <small className="field-note">
-                Présumée : ce qu’on pense au départ. Établie : prouvée (attestation, photo,
-                expertise).
-              </small>
-            </label>
-          )}
         </div>
         <div className={'resp-box ' + TONE[pay.tone]}>
           <small>Qui paie</small>
@@ -165,17 +132,12 @@ export default function ResponsibilityPanel({
         </p>
       ))}
       <details className="resp-log" open={log.length > 0 || pending}>
-        <summary>Historique de la responsabilité</summary>
+        <summary>Historique de la faute</summary>
         <ul>
           {log.map((l, i) => (
             <li key={i}>
               <span className="muted">{dateTime(l.date)}</span>
               <b>{l.fault}</b>
-              {l.state && (
-                <span className={'resp-pill ' + (l.state === 'Établie' ? 'ok' : 'warn')}>
-                  {l.state}
-                </span>
-              )}
               {l.proof && <span className="muted">{l.proof}</span>}
               <span className="muted resp-who">{l.name}</span>
             </li>
@@ -184,11 +146,6 @@ export default function ResponsibilityPanel({
             <li className="pending">
               <span className="muted">Non enregistré</span>
               <b>{faultLabel(preview)}</b>
-              {preview.imputation && (
-                <span className={'resp-pill ' + (state === 'etablie' ? 'ok' : 'warn')}>
-                  {state === 'etablie' ? 'Établie' : 'Présumée'}
-                </span>
-              )}
             </li>
           )}
           {!log.length && !pending && (
@@ -196,9 +153,6 @@ export default function ResponsibilityPanel({
               {saved.imputation ? (
                 <>
                   <b>{faultLabel(saved)}</b>
-                  <span className={'resp-pill ' + (saved.faultState === 'etablie' ? 'ok' : 'warn')}>
-                    {saved.faultState === 'etablie' ? 'Établie' : 'Présumée'}
-                  </span>
                   <span className="muted">aucun changement enregistré depuis</span>
                 </>
               ) : (

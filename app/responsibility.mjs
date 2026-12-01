@@ -1,4 +1,4 @@
-// Responsabilité d'un litige : qui est en faute (présumée puis établie, avec justificatif), qui
+// Responsabilité d'un litige : qui est en faute (faute retenue, preuve facultative), qui
 // paie, quelle indemnisation attendre du transporteur, et ce qui ne colle pas dans le dossier.
 // Partagé par la fiche (bloc « Responsabilité », bilan), l'API (historique) et les tests.
 //
@@ -357,12 +357,10 @@ export function responsibilityChecks(r) {
   const outcome = r?.outcome || '';
   if (who === 'Transporteur' && notProven(outcome))
     out.push(
-      'Le résultat « ' +
-        outcome +
-        ' » veut dire que le litige n’est pas avéré : il ne va pas avec une faute du transporteur.',
+      'Litige non fondé (« ' + outcome + ' ») : il ne va pas avec une faute du transporteur.',
     );
   if (who === 'Transporteur' && ['Inversion', 'Logistique', 'Montage'].includes(outcome))
-    out.push('Le résultat « ' + outcome + ' » vient d’habitude de chez nous : vérifiez la faute.');
+    out.push('« ' + outcome + ' » vient d’habitude de chez nous : vérifiez la faute.');
   if (
     who &&
     who !== 'Transporteur' &&
@@ -370,20 +368,10 @@ export function responsibilityChecks(r) {
       outcome,
     )
   )
-    out.push(
-      'Le résultat « ' + outcome + ' » vient d’habitude du transporteur : vérifiez la faute.',
-    );
+    out.push('« ' + outcome + ' » vient d’habitude du transporteur : vérifiez la faute.');
   if (r?.status === 'Résolu' && carrierAtFault(r) && r?.carrierSentAt && !r?.carrierDecision)
     out.push(
       'Dossier clôturé alors que la réponse du transporteur est attendue : notez-la quand elle arrive (le dossier transporteur reste suivi).',
-    );
-  if (r?.status === 'Résolu' && who && r?.faultState !== 'etablie')
-    out.push(
-      'Dossier résolu avec une responsabilité encore présumée : passez-la en « Établie » si elle est confirmée.',
-    );
-  if (r?.faultState === 'etablie' && who && !String(r?.faultProof || '').trim())
-    out.push(
-      'Responsabilité établie sans justificatif : indiquez la preuve (attestation, photo, expertise).',
     );
   return out;
 }

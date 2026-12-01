@@ -160,13 +160,15 @@ test('points à vérifier', () => {
     1,
   );
   assert.equal(responsibilityChecks({ imputation: 'Interne', outcome: 'Colis perdu' }).length, 1);
-  assert.match(
-    responsibilityChecks({ imputation: 'Autre', status: 'Résolu', faultState: 'presumee' })[0],
-    /présumée/,
+  // Plus de repère « présumée » ni « sans justificatif » (retirés de l'écran le 01/12/2026)
+  assert.deepEqual(
+    responsibilityChecks({ imputation: 'Autre', status: 'Résolu', faultState: 'presumee' }),
+    [],
   );
+  assert.deepEqual(responsibilityChecks({ imputation: 'Autre', faultState: 'etablie' }), []);
   assert.match(
-    responsibilityChecks({ imputation: 'Autre', faultState: 'etablie' })[0],
-    /justificatif/,
+    responsibilityChecks({ imputation: 'Transporteur', outcome: 'Fraude étiquette' })[0],
+    /non fondé/i,
   );
   assert.match(
     responsibilityChecks({
@@ -254,4 +256,21 @@ test('indemnisation attendue : date de réponse vide signalée sans tiret', () =
   const r = { origin: 'Transport', imputation: 'Transporteur', carrierSentAt: '2025-11-26' };
   assert.match(indemnityInfo(r).text, /date de réponse attendue à renseigner/);
   assert.doesNotMatch(indemnityInfo(r).text, /—/);
+});
+
+test('clôture : RC et SAV peuvent clôturer, seulement vers « Résolu »', async () => {
+  const { closesAsOther, closesDisputes } = await import('../app/roles.mjs');
+  for (const role of ['RC', 'SAV', 'Service Litige', 'Responsable', 'Admin'])
+    assert.equal(closesDisputes(role), true, role);
+  assert.equal(closesDisputes('Désactivé'), false);
+  assert.equal(closesAsOther('RC', 'Pris en charge', 'Résolu'), true);
+  assert.equal(closesAsOther('SAV', 'Réouvert', 'Résolu'), true);
+  assert.equal(closesAsOther('SAV', 'En attente RC', 'Résolu'), true);
+  // Pas un autre changement, pas depuis « Nouveau » ni un dossier déjà résolu
+  assert.equal(closesAsOther('RC', 'Pris en charge', 'En attente RC'), false);
+  assert.equal(closesAsOther('RC', 'Nouveau', 'Résolu'), false);
+  assert.equal(closesAsOther('RC', 'Résolu', 'Résolu'), false);
+  // Le Service Litige passe par le traitement complet
+  assert.equal(closesAsOther('Service Litige', 'Pris en charge', 'Résolu'), false);
+  assert.equal(closesAsOther('Désactivé', 'Pris en charge', 'Résolu'), false);
 });

@@ -68,9 +68,10 @@ export function treatmentSteps(r) {
     {
       id: 'close',
       title: 'Clôture',
-      who: ['Service Litige'],
+      // Ouverte à la RC et au SAV depuis le 01/12/2026
+      who: ['Service Litige', 'RC', 'SAV'],
       when: 'Quand le client a sa solution',
-      what: '« Clôturer le dossier » : résultat du litige et qui est en faute (proposé selon le résultat), faute établie et justificatif. La conclusion avéré / non avéré en est déduite.',
+      what: '« Clôturer le dossier » : le litige est-il fondé (et ce qui s’est vraiment passé), puis qui est en faute (proposé selon la conclusion).',
       done: resolved,
     },
   ];
