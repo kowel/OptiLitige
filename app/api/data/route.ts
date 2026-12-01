@@ -90,6 +90,7 @@ import {
   applyCreditAction,
   normalizeCreditSettings,
 } from '../../credit-requests.mjs';
+import { applyVoucherAction } from '../../transport-vouchers.mjs';
 import type { CreditActionResult, Dossier, Member, RecordRow, SettingRow } from '../../types';
 import { ROLES, isAdmin, treatsDisputes } from '../../roles.mjs';
 import { stampMilestones } from '../../delays.mjs';
@@ -1680,6 +1681,21 @@ export async function POST(req: Request) {
         if (result.error) return out({ error: result.error }, result.status);
         r.rev = (r.rev || 0) + 1;
         message = result.message;
+      });
+      if (refused) return refused;
+      return out({ ok: true, message });
+    }
+
+    // Bons de transport (app/transport-vouchers.mjs) : relus à la dernière version, comme les avoirs
+    if (b.action === 'voucher-add' || b.action === 'voucher-delete') {
+      const id = String(b.id || '');
+      if (!id || id.length > 200) return out({ error: 'Dossier invalide.' }, 400);
+      let message = '';
+      const refused = await updateRecord(db, id, (r) => {
+        const result = applyVoucherAction(r, b, member, now);
+        if (result.error) return out({ error: result.error }, result.status);
+        r.rev = (r.rev || 0) + 1;
+        message = result.message || '';
       });
       if (refused) return refused;
       return out({ ok: true, message });

@@ -23,6 +23,7 @@ import {
   LockOpen,
 } from 'lucide-react';
 import { buildDashboardData, dashboardColors } from './dashboard-data.mjs';
+import { voucherStats } from './transport-vouchers.mjs';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { Dossier, Member } from './types';
@@ -1004,6 +1005,7 @@ export function AnalyticsDashboard({
 }: AnalyticsDashboardProps) {
   const rows = records.filter((r) => inPeriod(r.created, period));
   const d = buildDashboardData(rows, members);
+  const vouchers = voucherStats(rows);
   return (
     <>
       {toolbar}
@@ -1056,6 +1058,19 @@ export function AnalyticsDashboard({
           </span>
           <small>Montant des avoirs</small>
           <strong>{formatMoney(d.creditTotal)}</strong>
+        </div>
+        <div title="Bons de transport notés dans l’onglet « Bons de transport » des dossiers de la période">
+          <span className="summary-icon violet">
+            <Truck size={19} />
+          </span>
+          <small>Bons de transport utilisés pour solutionner les clients</small>
+          <strong>
+            {vouchers.count}
+            <em>
+              {' '}
+              · {vouchers.dossiers} dossier{vouchers.dossiers > 1 ? 's' : ''}
+            </em>
+          </strong>
         </div>
       </div>
       <DashboardVisuals

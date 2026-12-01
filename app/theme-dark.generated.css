@@ -533,6 +533,29 @@
     color: #d5adad;
     border: 1px solid #693836
 }
+:root[data-theme='dark'] .voucher-list small {
+    color: #b2a6c0
+}
+:root[data-theme='dark'] .voucher-list button {
+    color: #b09ec2
+}
+:root[data-theme='dark'] .voucher-list button:hover {
+    color: #e2aeb0
+}
+:root[data-theme='dark'] .voucher-icon {
+    background: #341f4d;
+    color: #eae5f5
+}
+:root[data-theme='dark'] .voucher-form {
+    border: 1px dashed #513a70;
+    background: #21263b
+}
+:root[data-theme='dark'] .voucher-line-remove {
+    color: #b09ec2
+}
+:root[data-theme='dark'] .voucher-line-remove:hover {
+    color: #e2aeb0
+}
 :root[data-theme='dark'] .attachment-list li a {
     color: #bdb4e6
 }
