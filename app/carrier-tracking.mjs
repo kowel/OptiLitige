@@ -21,6 +21,23 @@ export function noCarrierClaimFor(r) {
   );
 }
 
+// Réclamation au transporteur encore en cours : envoyée, ni refusée ni close. Notée à la
+// clôture (carrierAfterClose) : le dossier est résolu pour le client, mais la réclamation reste
+// suivie (relances, indemnisation) jusqu'à ce que son état passe à « Clos » (01/12/2026).
+export function carrierClaimPending(r) {
+  return (
+    !noCarrierClaimFor(r) &&
+    !!r?.carrierSentAt &&
+    r?.carrierStatus !== 'Clos' &&
+    r?.carrierDecision !== 'Refusé'
+  );
+}
+
+/** Dossier résolu pour le client dont la réclamation transporteur reste suivie */
+export function carrierOpenAfterClose(r) {
+  return r?.status === 'Résolu' && !!r?.carrierAfterClose && carrierClaimPending(r);
+}
+
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const day = (v) => (v ? String(v).slice(0, 10) : '');
 const fr = (d) => (d ? d.split('-').reverse().join('/') : '');

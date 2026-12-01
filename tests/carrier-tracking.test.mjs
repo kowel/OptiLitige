@@ -169,3 +169,31 @@ test('rien à réclamer au transporteur : une seule règle partout', async () =>
   assert.ok(!late.includes('carrier'));
   assert.equal(noCarrierClaimFor({ origin: 'Transport', imputation: 'Transporteur' }), false);
 });
+
+test('réclamation transporteur suivie après la clôture', async () => {
+  const { carrierClaimPending, carrierOpenAfterClose } =
+    await import('../app/carrier-tracking.mjs');
+  const { carrierFollowupDue } = await import('../app/my-day.mjs');
+  const base = {
+    origin: 'Transport',
+    imputation: 'Transporteur',
+    carrierSentAt: '2026-11-20',
+    carrierStatus: 'En attente réponse',
+    carrierFollowupAt: '2026-11-27',
+  };
+  assert.equal(carrierClaimPending(base), true);
+  assert.equal(carrierClaimPending({ ...base, carrierDecision: 'Refusé' }), false);
+  assert.equal(carrierClaimPending({ ...base, carrierStatus: 'Clos' }), false);
+  assert.equal(carrierClaimPending({ ...base, imputation: 'Interne' }), false);
+  assert.equal(carrierClaimPending({ ...base, carrierSentAt: '' }), false);
+  // Clôturé pendant la réclamation : toujours suivi, relance due
+  const closed = { ...base, status: 'Résolu', carrierAfterClose: true };
+  assert.equal(carrierOpenAfterClose(closed), true);
+  assert.equal(carrierFollowupDue(closed, '2026-12-01'), true);
+  // Réclamation close ensuite : plus rien
+  assert.equal(carrierOpenAfterClose({ ...closed, carrierStatus: 'Clos' }), false);
+  assert.equal(carrierFollowupDue({ ...closed, carrierStatus: 'Clos' }, '2026-12-01'), false);
+  // Ancien dossier résolu (repris de SharePoint, sans la marque) : inchangé
+  assert.equal(carrierOpenAfterClose({ ...base, status: 'Résolu' }), false);
+  assert.equal(carrierFollowupDue({ ...base, status: 'Résolu' }, '2026-12-01'), false);
+});

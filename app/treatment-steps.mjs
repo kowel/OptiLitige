@@ -71,7 +71,7 @@ export function treatmentSteps(r) {
       // Ouverte à la RC et au SAV depuis le 01/12/2026
       who: ['Service Litige', 'RC', 'SAV'],
       when: 'Quand le client a sa solution',
-      what: '« Clôturer le dossier » : le litige est-il fondé (et ce qui s’est vraiment passé), puis qui est en faute (proposé selon la conclusion).',
+      what: '« Clôturer le dossier » : le litige est-il fondé (et ce qui s’est vraiment passé), la solution pour le client, puis qui est en faute (proposé selon la conclusion). Réclamation au transporteur encore en cours : le dossier est résolu pour le client et marqué « Transporteur en cours » ; le Service Litige garde les relances jusqu’à l’état « Clos ».',
       done: resolved,
     },
   ];

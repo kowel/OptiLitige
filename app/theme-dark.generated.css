@@ -2102,6 +2102,14 @@
 :root[data-theme='dark'] .transport-signature-preview {
     background: #21263b
 }
+:root[data-theme='dark'] .carrier-pending {
+    background: #523f21;
+    color: #ffd485
+}
+:root[data-theme='dark'] .carrier-pending-note {
+    background: #4f3f20;
+    color: #ffd485
+}
 :root[data-theme='dark'] .carrier-cost-noreserve {
     background: #4f3f20;
     color: #ffd485

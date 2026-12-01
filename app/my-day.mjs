@@ -3,7 +3,7 @@
 // (rappels, avoirs, retours RC, mentions, abonnements).
 import { lateRules, soonRules, formatHours } from './sla.mjs';
 import { parisToday } from './reminders.mjs';
-import { noCarrierClaimFor } from './carrier-tracking.mjs';
+import { carrierOpenAfterClose, noCarrierClaimFor } from './carrier-tracking.mjs';
 import { treatsDisputes } from './roles.mjs';
 
 const open = (r) => r && r.status !== 'Résolu';
@@ -12,7 +12,8 @@ const mineOrFree = (r, email) => !r.assignee || String(r.assignee).toLowerCase()
 // Relance transporteur à faire aujourd'hui ou en retard (même règle que la liste)
 export function carrierFollowupDue(r, today) {
   return (
-    open(r) &&
+    // Dossier résolu pour le client dont la réclamation transporteur reste suivie : relancé aussi
+    (open(r) || carrierOpenAfterClose(r)) &&
     r.carrierStatus !== 'Clos' &&
     r.carrierStatus !== 'Réponse reçue' &&
     !noCarrierClaimFor(r) &&

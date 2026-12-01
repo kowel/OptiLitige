@@ -21,7 +21,7 @@ import {
   stores,
   STORE_BRAND,
 } from '../../catalogs';
-import { CARRIER_DECISIONS } from '../../carrier-tracking.mjs';
+import { CARRIER_DECISIONS, carrierClaimPending } from '../../carrier-tracking.mjs';
 import { claimImported } from '../../claim-imported.mjs';
 import { canFlagImpatience, setImpatience } from '../../impatience.mjs';
 import { closedDay, closedDayError, closedFromDay } from '../../closing-date.mjs';
@@ -93,7 +93,7 @@ import {
 import { applyVoucherAction } from '../../transport-vouchers.mjs';
 import type { CreditActionResult, Dossier, Member, RecordRow, SettingRow } from '../../types';
 import { ROLES, closesAsOther, isAdmin, treatsDisputes } from '../../roles.mjs';
-import { stampMilestones } from '../../delays.mjs';
+import { FINAL_CLIENT_STAGES, stampMilestones } from '../../delays.mjs';
 
 // Contentieux (espace réservé aux admins), rangés dans settings : « contentieux:<id> »
 const CONTENTIEUX_PREFIX = 'contentieux:';
@@ -1949,6 +1949,8 @@ export async function POST(req: Request) {
       // traitement reste au Service Litige)
       if (closingByOther) {
         r.outcome = String(b.outcome || '').slice(0, 1000);
+        // Solution client finale choisie dans la fenêtre « Clôturer »
+        if (FINAL_CLIENT_STAGES.includes(b.clientStage)) r.clientStage = b.clientStage;
         const faultBefore = {
           imputation: r.imputation,
           faultDetail: r.faultDetail,
@@ -1974,6 +1976,14 @@ export async function POST(req: Request) {
         const outcome = String(b.outcome).trim().slice(0, 1000);
         r.resolution = { verdict: verdictOf(outcome), reason: outcome };
         r.closed = now;
+        // Réclamation transporteur encore en cours : elle reste suivie après la clôture
+        r.carrierAfterClose = carrierClaimPending(r);
+        if (r.carrierAfterClose)
+          r.history!.push({
+            date: now,
+            text: 'Résolu pour le client · réclamation au transporteur toujours suivie (jusqu’à l’état « Clos »)',
+            author: member.name,
+          });
       } else if (
         b.status === 'Résolu' &&
         r.status === 'Résolu' &&

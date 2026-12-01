@@ -194,6 +194,9 @@ export interface Dossier {
   /** Colis accepté par le client sans réserve : la réclamation au transporteur est tentée quand
    * même, mais il refuse le plus souvent (compté à part dans Analyses litiges) */
   noReserve?: boolean;
+  /** Clôturé alors que la réclamation au transporteur était en cours : elle reste suivie
+   * (app/carrier-tracking.mjs, carrierOpenAfterClose) */
+  carrierAfterClose?: boolean;
   /** Montant réclamé au transporteur, produit renvoyé au client, frais engagés (€) */
   claimed?: number;
   resent?: number;

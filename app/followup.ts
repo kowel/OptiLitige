@@ -1,5 +1,5 @@
 import type { Dossier } from './types';
-import { noCarrierClaimFor } from './carrier-tracking.mjs';
+import { carrierOpenAfterClose, noCarrierClaimFor } from './carrier-tracking.mjs';
 
 // « En attente réponse » : la réclamation est envoyée (date de transmission), on attend le
 // transporteur. Il n'y a plus d'étape « Envoyé au transporteur » distincte : c'était la même.
@@ -36,7 +36,7 @@ export const imputations = ['Interne', 'Transporteur', 'Autre'];
 export const noCarrierClaim = ['Interne', 'Autre'];
 export function waitingCarrier(r: Dossier) {
   return (
-    r.status !== 'Résolu' &&
+    (r.status !== 'Résolu' || carrierOpenAfterClose(r)) &&
     !noCarrierClaimFor(r) &&
     (['En attente réponse', 'Indemnisation attendue'] as (string | undefined)[]).includes(
       r.carrierStatus,
@@ -53,7 +53,7 @@ export function overdueCarrier(r: Dossier) {
   const val = (t: string) => parts.find((p) => p.type === t)?.value;
   const today = [val('year'), val('month'), val('day')].join('-');
   return (
-    r.status !== 'Résolu' &&
+    (r.status !== 'Résolu' || carrierOpenAfterClose(r)) &&
     r.carrierStatus !== 'Clos' &&
     r.carrierStatus !== 'Réponse reçue' &&
     !noCarrierClaimFor(r) &&
