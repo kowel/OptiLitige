@@ -337,3 +337,42 @@ test('client récidiviste : reconnu par son numéro de compte, même sans nom', 
   );
   assert.equal(info.matches.length, 2);
 });
+
+test('Ma journée : les messages non lus gardent la date du message', () => {
+  const r = rec({});
+  const day = buildMyDay(
+    [r],
+    { email: 'a@c.fr', name: 'A', role: 'Service Litige' },
+    {
+      now: NOW,
+      mentions: [
+        {
+          key: 'd1',
+          record: r,
+          unread: true,
+          author: 'Lydia',
+          text: 'Bonjour',
+          date: '2026-11-12T08:30:00Z',
+          unreadIds: ['c1'],
+        },
+      ],
+      alerts: {
+        watch: [
+          {
+            key: 'watch:d1:x',
+            record: r,
+            unread: true,
+            title: 'Suivi',
+            text: 'Modifié',
+            date: '2026-11-11T16:00:00Z',
+          },
+        ],
+      },
+    },
+  );
+  const messages = day.sections.find((s) => s.id === 'messages').items;
+  assert.deepEqual(
+    messages.map((m) => m.date),
+    ['2026-11-12T08:30:00Z', '2026-11-11T16:00:00Z'],
+  );
+});

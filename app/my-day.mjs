@@ -161,6 +161,7 @@ export function buildMyDay(
         kind: 'mention',
         title: 'Mention : ' + m.record.ref,
         text: (m.author ? m.author + ' · ' : '') + String(m.text || '').slice(0, 160),
+        date: m.date,
         mention: m,
       })),
     ...(alerts.watch || []).filter((a) => a.unread).map((a) => ({ ...a, kind: 'alert' })),
