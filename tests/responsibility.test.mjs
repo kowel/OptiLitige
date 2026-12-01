@@ -160,13 +160,15 @@ test('points à vérifier', () => {
     1,
   );
   assert.equal(responsibilityChecks({ imputation: 'Interne', outcome: 'Colis perdu' }).length, 1);
-  assert.match(
-    responsibilityChecks({ imputation: 'Autre', status: 'Résolu', faultState: 'presumee' })[0],
-    /présumée/,
+  // Plus de repère « présumée » ni « sans justificatif » (retirés de l'écran le 01/12/2026)
+  assert.deepEqual(
+    responsibilityChecks({ imputation: 'Autre', status: 'Résolu', faultState: 'presumee' }),
+    [],
   );
+  assert.deepEqual(responsibilityChecks({ imputation: 'Autre', faultState: 'etablie' }), []);
   assert.match(
-    responsibilityChecks({ imputation: 'Autre', faultState: 'etablie' })[0],
-    /justificatif/,
+    responsibilityChecks({ imputation: 'Transporteur', outcome: 'Fraude étiquette' })[0],
+    /non fondé/i,
   );
   assert.match(
     responsibilityChecks({

@@ -121,6 +121,8 @@ import {
   matchesAdvanced,
 } from './advanced-filters.mjs';
 import CreditPanel from './credit-panel';
+import ConclusionFields from './conclusion-fields';
+import { isNotFounded } from './outcomes.mjs';
 import TransportVouchers from './transport-vouchers';
 import { applyVoucherAction } from './transport-vouchers.mjs';
 import CreditQueue from './credit-queue';
@@ -3095,7 +3097,14 @@ export default function App() {
                             ['Type de produit', r.productType || 'Non renseigné'],
                             ['Référence produit', r.productRef || '—'],
                             ['Ticket / BT', [r.ticket, r.bt].filter(Boolean).join(' / ') || '—'],
-                            ['Résultat du litige', r.outcome || '—'],
+                            [
+                              'Conclusion',
+                              !r.outcome
+                                ? 'À qualifier'
+                                : isNotFounded(r.outcome)
+                                  ? 'Non fondé · ' + r.outcome
+                                  : 'Fondé · ' + r.outcome,
+                            ],
                             ['Imputation', r.imputation || '—'],
                             ['Prise en charge', date(r.takenAt)],
                             ['Demandeur', r.requester || r.creator],
@@ -3610,6 +3619,19 @@ export default function App() {
                         preview={{ ...r, ...edit } as Dossier}
                         canEdit={canEdit}
                         onChange={(patch) => setTreat(patch as EditForm)}
+                        conclusion={
+                          <ConclusionFields
+                            key={r.id}
+                            outcome={edit.outcome}
+                            type={r.type}
+                            outcomes={data.catalogs?.outcomes || outcomes}
+                            canEdit={canEdit}
+                            // Obligatoire au passage en « Résolu » ; un ancien dossier résolu reste
+                            // modifiable sans qualifier le résultat
+                            required={edit.status === 'Résolu' && r.status !== 'Résolu'}
+                            onOutcome={(outcome) => setTreat({ outcome } as EditForm)}
+                          />
+                        }
                       />
                       <div className="lanes">
                         <section className="lane" aria-label="Côté transporteur">
@@ -4038,22 +4060,12 @@ export default function App() {
                         <div className="bilan-grid">
                           <CostSummary record={{ ...r, ...edit } as Dossier} />
                           <div>
-                            <label>
-                              Résultat du litige
-                              <select
-                                disabled={!canEdit}
-                                // Obligatoire au passage en « Résolu » ; un ancien dossier résolu reste
-                                // modifiable sans qualifier le résultat
-                                required={edit.status === 'Résolu' && r.status !== 'Résolu'}
-                                value={edit.outcome}
-                                onChange={(e) => setTreat({ outcome: e.target.value })}
-                              >
-                                <option value="">À qualifier</option>
-                                {(data.catalogs?.outcomes || outcomes).map((s: string) => (
-                                  <option key={s}>{s}</option>
-                                ))}
-                              </select>
-                            </label>
+                            {edit.status !== 'Résolu' && edit.status !== 'Réouvert' && (
+                              <p className="field-note">
+                                Fondé ou non, et qui est en faute : bloc « Conclusion et
+                                responsabilité » plus haut.
+                              </p>
+                            )}
                             {edit.status === 'Résolu' && (
                               <label>
                                 Date de clôture
@@ -5552,10 +5564,7 @@ export default function App() {
               <>
                 <span className="eyebrow">SERVICE LITIGE · CLÔTURE</span>
                 <h2>Clôturer le dossier</h2>
-                <p>
-                  {r.ref} · le dossier passe « Résolu ». La conclusion (avéré ou non) est déduite du
-                  résultat.
-                </p>
+                <p>{r.ref} · le dossier passe « Résolu ».</p>
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
@@ -5563,25 +5572,20 @@ export default function App() {
                       await saveTreatment(r, {
                         ...edit,
                         status: 'Résolu',
-                        faultState: edit.faultState === 'presumee' ? 'presumee' : 'etablie',
+                        faultState: edit.imputation ? 'etablie' : '',
                       })
                     )
                       setModal('');
                   }}
                 >
-                  <label>
-                    Résultat du litige *
-                    <select
-                      required
-                      value={edit.outcome}
-                      onChange={(e) => setTreat({ outcome: e.target.value })}
-                    >
-                      <option value="">Choisir…</option>
-                      {(data.catalogs?.outcomes || outcomes).map((s: string) => (
-                        <option key={s}>{s}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <ConclusionFields
+                    outcome={edit.outcome}
+                    type={r.type}
+                    outcomes={data.catalogs?.outcomes || outcomes}
+                    canEdit
+                    required
+                    onOutcome={(outcome) => setTreat({ outcome } as EditForm)}
+                  />
                   <label>
                     Qui est en faute ? *
                     <select
@@ -5589,7 +5593,8 @@ export default function App() {
                       value={faultKey({ ...r, ...edit } as Dossier)}
                       onChange={(e) => {
                         const f = parseFault(e.target.value);
-                        if (f) setTreat(f as EditForm);
+                        if (f)
+                          setTreat({ ...f, faultState: f.imputation ? 'etablie' : '' } as EditForm);
                       }}
                     >
                       {FAULT_OPTIONS.map(([v, l]) => (
@@ -5599,27 +5604,8 @@ export default function App() {
                       ))}
                     </select>
                     <small className="field-note">
-                      Proposée selon le résultat quand elle est certaine ; modifiable.
+                      Proposée selon la conclusion quand elle est certaine ; modifiable.
                     </small>
-                  </label>
-                  <label className="check-line">
-                    <input
-                      type="checkbox"
-                      checked={edit.faultState !== 'presumee'}
-                      onChange={(e) =>
-                        setEdit({ ...edit, faultState: e.target.checked ? 'etablie' : 'presumee' })
-                      }
-                    />
-                    La faute est établie (prouvée)
-                  </label>
-                  <label>
-                    Justificatif
-                    <input
-                      maxLength={300}
-                      placeholder="Ex. réponse du transporteur, photo, attestation"
-                      value={edit.faultProof || ''}
-                      onChange={(e) => setEdit({ ...edit, faultProof: e.target.value })}
-                    />
                   </label>
                   <label>
                     Date de clôture

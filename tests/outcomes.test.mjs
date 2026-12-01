@@ -72,3 +72,28 @@ test('statistiques regroupées par résultat du litige', () => {
   assert.equal(rows[0].total, 2);
   assert.equal(rows.find((r) => r.key === 'Fraude étiquette').total, 2);
 });
+
+test('conclusion en deux questions : fondé ? puis nature', async () => {
+  const { splitOutcomes, foundedChoice, natureFor, isNotFounded } =
+    await import('../app/outcomes.mjs');
+  const { notFounded, natures } = splitOutcomes([
+    'Fraude étiquette',
+    'Colis perdu',
+    'Livraison conforme',
+    'Inversion',
+    'Fraude mauvais produit reçu',
+    'Colis perdu',
+  ]);
+  assert.deepEqual(notFounded, [
+    'Fraude étiquette',
+    'Livraison conforme',
+    'Fraude mauvais produit reçu',
+  ]);
+  assert.deepEqual(natures, ['Colis perdu', 'Inversion']);
+  assert.equal(foundedChoice(''), '');
+  assert.equal(foundedChoice('Colis perdu'), 'oui');
+  assert.equal(foundedChoice('Livraison conforme'), 'Livraison conforme');
+  assert.equal(natureFor('colis perdu', natures), 'Colis perdu');
+  assert.equal(natureFor('Transport', natures), '');
+  assert.equal(isNotFounded('Fraude retour vide'), true);
+});

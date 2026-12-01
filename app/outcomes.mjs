@@ -15,6 +15,31 @@ const clean = (v) =>
 // Fraude mauvais produit reçu…), y compris pour les libellés ajoutés par les responsables.
 export const isFraud = (outcome) => clean(outcome).includes('fraude');
 
+// Le résultat est saisi en deux questions (bloc « Conclusion » de la fiche) :
+//  1. Le litige est-il fondé ? Non → livraison conforme ou une fraude (le résultat lui-même) ;
+//  2. s'il est fondé : ce qui s'est vraiment passé (colis perdu, retard, inversion…).
+// Le résultat reste un seul champ (outcome) : statistiques, rapports et imports ne changent pas.
+
+/** Résultat « non fondé » : livraison conforme ou fraude */
+export const isNotFounded = (outcome) =>
+  clean(outcome) === 'livraison conforme' || isFraud(outcome);
+
+/** Sépare la liste des résultats : non fondés (réponses « Non ») et natures d'un litige fondé */
+export function splitOutcomes(list) {
+  const all = [...new Set((list || []).map((o) => String(o || '').trim()).filter(Boolean))];
+  return { notFounded: all.filter(isNotFounded), natures: all.filter((o) => !isNotFounded(o)) };
+}
+
+/** Réponse à « Le litige est-il fondé ? » pour un résultat : '' (à qualifier), 'oui' ou le résultat non fondé */
+export const foundedChoice = (outcome) =>
+  !String(outcome || '').trim() ? '' : isNotFounded(outcome) ? outcome : 'oui';
+
+/** Nature proposée quand on répond « fondé » : le type déclaré s'il fait partie des natures */
+export function natureFor(type, natures) {
+  const t = clean(type);
+  return (natures || []).find((n) => clean(n) === t) || '';
+}
+
 const pct = (n, total) => (total ? Math.round((n / total) * 100) : null);
 
 /**
