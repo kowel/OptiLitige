@@ -1334,6 +1334,7 @@ export default function App() {
                 faultState: p.imputation ? p.faultState || 'presumee' : '',
                 faultProof: p.faultProof || '',
                 carrierProof: p.carrierDecision === 'Refusé' && !!p.carrierProof,
+                noReserve: r.origin === 'Transport' && !!p.noReserve,
                 claimed: Number(p.claimed || 0),
                 resent: Number(p.resent || 0),
                 fees: Number(p.fees || 0),
@@ -1713,6 +1714,7 @@ export default function App() {
       faultState: x.faultState || '',
       faultProof: x.faultProof || '',
       carrierProof: !!x.carrierProof,
+      noReserve: !!x.noReserve,
       claimed: x.claimed || '',
       resent: x.resent || 0,
       fees: x.fees || 0,
@@ -3778,6 +3780,22 @@ export default function App() {
                                   Ce que nous lui demandons (souvent un forfait).
                                 </small>
                               </label>
+                              <label className="check-line">
+                                <input
+                                  type="checkbox"
+                                  disabled={!canEdit}
+                                  checked={!!edit.noReserve}
+                                  onChange={(e) =>
+                                    setEdit({ ...edit, noReserve: e.target.checked })
+                                  }
+                                />
+                                Livré sans réserve (le client a accepté le colis sans émettre de
+                                réserve)
+                              </label>
+                              <small className="field-note">
+                                On réclame quand même : la faute reste au transporteur. Ces dossiers
+                                sont comptés à part dans Analyses litiges.
+                              </small>
                               <h4>Réponse du transporteur</h4>
                               <label hidden={edit.carrierDecision === NOT_CARRIER}>
                                 Réponse reçue le

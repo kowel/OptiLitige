@@ -54,6 +54,9 @@ function empty(key) {
     other: 0, // produits renvoyés au client et frais engagés
     covered: 0, // indemnisations des seuls dossiers remboursés (même périmètre que refunded)
     netLoss: 0,
+    noReserve: 0, // livrés sans réserve (le client a accepté le colis sans réserve)
+    noReserveRefused: 0, // dont refusés par le transporteur
+    noReserveLoss: 0, // reste à notre charge sur ces dossiers
   };
 }
 function add(g, r) {
@@ -68,6 +71,11 @@ function add(g, r) {
   g.other += c.other;
   g.netLoss += c.netLoss;
   if (c.refunded > 0) g.covered += c.compensated;
+  if (r?.noReserve) {
+    g.noReserve++;
+    if (r.carrierDecision === 'Refusé') g.noReserveRefused++;
+    g.noReserveLoss += c.netLoss;
+  }
 }
 function finish(g) {
   return {
@@ -78,6 +86,7 @@ function finish(g) {
     recovered: round2(g.recovered),
     other: round2(g.other),
     netLoss: round2(g.netLoss),
+    noReserveLoss: round2(g.noReserveLoss),
     // Part de nos remboursements couverte par le transporteur
     // (indemnisations et avoirs pris sur les mêmes dossiers)
     coverageRate: g.refunded ? Math.round((g.covered / g.refunded) * 100) : null,
