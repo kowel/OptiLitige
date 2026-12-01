@@ -7,7 +7,7 @@ export const STAT_DIMENSIONS = {
   store: 'Magasin',
   assignee: 'Agent (créateur)',
   type: 'Type à l’ouverture',
-  outcome: 'Résultat du litige',
+  outcome: 'Conclusion (ce qui s’est passé)',
 };
 
 import {

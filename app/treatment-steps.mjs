@@ -37,7 +37,7 @@ export function treatmentSteps(r) {
       title: 'Réclamation au transporteur',
       who: ['Service Litige'],
       when: 'Juste après la prise en charge (litiges transport), puis à chaque relance',
-      what: 'Envoyer la réclamation (modèles dans l’onglet Transporteur), puis noter l’état, la référence, la valeur du litige et la date de transmission : la prochaine relance et la réponse attendue se remplissent seules. À la date de relance : relancer, puis « Relance faite ».',
+      what: 'Envoyer la réclamation (modèles dans l’onglet Transporteur), puis noter l’état, la référence, la valeur du litige et la date de transmission : la prochaine relance et la réponse attendue se remplissent seules. À la date de relance : relancer, puis « Relance faite ». Client qui a accepté le colis sans réserve : on réclame quand même, en cochant « Livré sans réserve ».',
       done: !!r?.carrierSentAt,
       skip: !transport,
     },

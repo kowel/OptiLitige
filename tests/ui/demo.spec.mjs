@@ -719,7 +719,9 @@ test('Aides : masquer et rouvrir (fiche et petites aides), choix retenu', async 
   await expect(page.locator('.help-dock')).toHaveCount(0);
 });
 
-test('Clôturer en deux clics : imputation proposée, conclusion déduite', async ({ page }) => {
+test('Clôturer : non fondé, faute du client proposée, transporteur hors de cause', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.locator('html[data-ready]').waitFor({ state: 'attached' });
   // Liste des résultats d'origine pour ce test (démonstration neuve)
@@ -740,13 +742,13 @@ test('Clôturer en deux clics : imputation proposée, conclusion déduite', asyn
     .click();
   await page.getByRole('button', { name: 'Clôturer le dossier' }).click();
   const dialog = page.locator('.modal');
-  await dialog.getByLabel('Résultat du litige *').selectOption('Livraison conforme');
-  await expect(dialog.getByLabel('Imputation *')).toHaveValue('Autre');
+  // Conclusion en deux questions (01/12/2026) : non fondé → faute du client proposée
+  await dialog.getByLabel('Le litige est-il fondé ? *').selectOption('Livraison conforme');
+  await expect(dialog.getByLabel('Qui est en faute ? *')).toHaveValue('Autre|Client');
   await dialog.getByRole('button', { name: 'Clôturer', exact: true }).click();
   await expect(page.locator('.treatment').getByLabel('Statut du dossier')).toHaveValue('Résolu');
-  await expect(page.locator('.treatment').getByLabel('Décision du transporteur')).toHaveValue(
-    'Ne concerne pas le transporteur',
-  );
+  // Transporteur hors de cause : le volet le dit au lieu d'afficher la réclamation
+  await expect(page.locator('.treatment').getByText(/rien à lui réclamer/)).toBeVisible();
   await expect(page.getByText('Dernière résolution : Non avéré')).toBeVisible();
 });
 
