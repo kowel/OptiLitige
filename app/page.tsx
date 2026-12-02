@@ -2730,9 +2730,10 @@ export default function App() {
                         setForm({
                           origin: 'Transport',
                           priority: 'Normale',
-                          type: data.types[0],
+                          // Type à l'ouverture et type de produit : à choisir (pas de valeur par défaut)
+                          type: '',
                           brand: data.catalogs?.brands[0] || brands[0],
-                          productType: 'PC',
+                          productType: '',
                           disputeValue: '',
                           carrier: 'COLISSIMO',
                           // Demandeur : l'agent connecté par défaut (modifiable)
@@ -5862,9 +5863,10 @@ export default function App() {
                       Type de produit *
                       <select
                         required
-                        value={form.productType}
+                        value={form.productType || ''}
                         onChange={(e) => setForm({ ...form, productType: e.target.value })}
                       >
+                        <option value="">Choisir le type de produit…</option>
                         {(data.catalogs?.products || products).map((s: string) => (
                           <option key={s}>{s}</option>
                         ))}
@@ -5981,9 +5983,10 @@ export default function App() {
                       Type à l’ouverture *
                       <select
                         required
-                        value={form.type}
+                        value={form.type || ''}
                         onChange={(e) => setForm({ ...form, type: e.target.value })}
                       >
+                        <option value="">Choisir le type…</option>
                         {data.types.map((t: string) => (
                           <option key={t}>{t}</option>
                         ))}
