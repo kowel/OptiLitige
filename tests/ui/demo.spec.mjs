@@ -37,6 +37,16 @@ test('La RC crée un litige ; l’alerte doublon apparaît pour une commande exi
   // Demandeur obligatoire, l'agent connecté par défaut
   await expect(form.getByLabel('Demandeur *')).toHaveAttribute('required', '');
   await expect(form.getByLabel('Demandeur *').locator('option:checked')).toContainText('(vous)');
+  // Type de produit et type à l'ouverture : vides au départ, choix obligatoire
+  for (const label of ['Type de produit *', 'Type à l’ouverture *']) {
+    await expect(form.getByLabel(label)).toHaveValue('');
+    await expect(form.getByLabel(label)).toHaveAttribute('required', '');
+  }
+  await form.getByRole('button', { name: 'Créer et transmettre' }).click();
+  await expect(page.getByText('Dossier créé et transmis')).toHaveCount(0);
+  await form.getByLabel('Type de produit *').selectOption('PC');
+  await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  await form.getByLabel('BT (bon de transport) *').fill('BT-UI-0001');
   // Pièces jointes dès la création
   await form.locator('input[type=file][multiple]').setInputFiles({
     name: 'bon-de-livraison.pdf',
