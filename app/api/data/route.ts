@@ -23,6 +23,7 @@ import {
 } from '../../catalogs';
 import { CARRIER_DECISIONS, carrierClaimPending } from '../../carrier-tracking.mjs';
 import { pushInfoLine } from '../../autosave.mjs';
+import { applyClientFollowup } from '../../client-followup.mjs';
 import { claimImported } from '../../claim-imported.mjs';
 import { canFlagImpatience, setImpatience } from '../../impatience.mjs';
 import { closedDay, closedDayError, closedFromDay } from '../../closing-date.mjs';
@@ -1743,14 +1744,9 @@ export async function POST(req: Request) {
         .first<SettingRow>();
       const stages: string[] =
         (catalogRow && JSON.parse(catalogRow.payload).clientStages) || clientStages;
-      // Étape de la liste, ou ancienne étape inchangée (reprise de SharePoint, hors liste)
-      if (!stages.includes(b.clientStage) && b.clientStage !== r.clientStage)
-        return out({ error: 'Étape client invalide.' }, 400);
-      r.clientStage = b.clientStage;
-      r.rcCheck = String(b.rcCheck || '').slice(0, 500);
-      r.followUp = String(b.followUp || '').slice(0, 500);
-      r.history!.push({ date: now, text: 'Suivi client : ' + r.clientStage, author: member.name });
-      stampMilestones(r, now);
+      // Volet « Côté client » : étape, prochaine action, montants, facture (app/client-followup.mjs)
+      const error = applyClientFollowup(r, b, stages, member.name, now);
+      if (error) return out({ error }, 400);
     } else if (b.action === 'transport') {
       if (!litige) return out({ error: 'Réservé au service litige.' }, 403);
       const m = b.message;

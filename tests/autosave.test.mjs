@@ -13,6 +13,12 @@ test('Enregistrement automatique : jamais pour la clôture ni la réouverture', 
   assert.match(autosaveBlock({ ...ok, valid: false }), /obligatoires/);
   assert.match(autosaveBlock({ ...ok, stale: true }), /collègue/);
   assert.match(autosaveBlock({ ...ok, canEdit: false }), /manuel/);
+  // RC et SAV : le volet Côté client s'enregistre seul, quel que soit le statut choisi
+  assert.equal(autosaveBlock({ ...ok, canEdit: false, clientOnly: true, to: 'Réouvert' }), '');
+  assert.match(
+    autosaveBlock({ ...ok, canEdit: false, clientOnly: true, valid: false }),
+    /obligatoires/,
+  );
 });
 
 test('Historique : enregistrements rapprochés d’un même agent sur une seule ligne', () => {

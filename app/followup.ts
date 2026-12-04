@@ -12,6 +12,12 @@ export const carrierStages = [
 ];
 export const clientStages = [
   'En attente réponse transporteur',
+  // Consignes de livraison et retour (04/12/2026)
+  'PAD',
+  'Consigne saisie via Chronotrace',
+  'Consigne saisie via plateforme transporteur',
+  'Demande de retour expéditeur',
+  'Solco RC',
   'À contacter',
   'Retour à organiser',
   'Retour demandé',
