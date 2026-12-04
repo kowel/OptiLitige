@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-react';
+import { Check, Contrast, Eye, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-react';
 
 // Bouton Apparence (en haut à droite) : mode Clair / Sombre / Auto, et pour chaque mode la
 // variante préférée de l'agent (clair Violet ou Ardoise, sombre Minuit ou Graphite).
@@ -9,14 +9,27 @@ import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-rea
 // Couleurs des variantes : app/theme-variants.generated.css (pnpm run theme:dark).
 // Disposition « Écran vertical » : le menu de gauche est replié et s'ouvre quand la souris
 // approche du bord gauche (html[data-layout='replie'], app/globals.css).
+// Lisibilité « Contraste renforcé » (html[data-contrast='fort']) : textes gris plus foncés, traits
+// et cadres plus nets, avec n'importe quel thème (app/theme-contrast.css et .generated.css).
 export type ThemeChoice = 'auto' | 'light' | 'dark';
 export type LightVariant = 'violet' | 'ardoise';
 export type DarkVariant = 'minuit' | 'graphite';
 export type Layout = 'standard' | 'replie';
+export type Readability = 'standard' | 'fort';
 const KEY = 'optilitige-theme';
 const LIGHT_KEY = 'optilitige-light';
 const DARK_KEY = 'optilitige-dark';
 const LAYOUT_KEY = 'optilitige-layout';
+const CONTRAST_KEY = 'optilitige-contrast';
+const READABILITY: { id: Readability; label: string; hint: string; Icon: typeof Sun }[] = [
+  { id: 'standard', label: 'Standard', hint: 'Couleurs douces du thème', Icon: Eye },
+  {
+    id: 'fort',
+    label: 'Contraste renforcé',
+    hint: 'Textes plus foncés, traits et cadres plus nets',
+    Icon: Contrast,
+  },
+];
 const LAYOUTS: { id: Layout; label: string; hint: string; Icon: typeof Sun }[] = [
   { id: 'standard', label: 'Standard', hint: 'Menu de gauche toujours affiché', Icon: PanelLeft },
   {
@@ -122,7 +135,13 @@ function save(key: string, value: string) {
   }
 }
 
-type Prefs = { mode: ThemeChoice; light: LightVariant; dark: DarkVariant; layout: Layout };
+type Prefs = {
+  mode: ThemeChoice;
+  light: LightVariant;
+  dark: DarkVariant;
+  layout: Layout;
+  contrast: Readability;
+};
 function stored(): Prefs {
   const m = read(KEY);
   return {
@@ -130,6 +149,7 @@ function stored(): Prefs {
     light: read(LIGHT_KEY) === 'ardoise' ? 'ardoise' : 'violet',
     dark: read(DARK_KEY) === 'graphite' ? 'graphite' : 'minuit',
     layout: read(LAYOUT_KEY) === 'replie' ? 'replie' : 'standard',
+    contrast: read(CONTRAST_KEY) === 'fort' ? 'fort' : 'standard',
   };
 }
 
@@ -154,6 +174,7 @@ export default function ThemeToggle() {
     light: 'violet',
     dark: 'minuit',
     layout: 'standard',
+    contrast: 'standard',
   };
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture des choix après le rendu serveur
@@ -175,6 +196,17 @@ export default function ThemeToggle() {
     const root = document.documentElement;
     if (prefs.layout === 'replie') root.dataset.layout = 'replie';
     else delete root.dataset.layout;
+  }, [prefs]);
+  // Lisibilité : avec un fondu, comme un changement de thème
+  useEffect(() => {
+    if (!prefs) return;
+    const root = document.documentElement;
+    const want = prefs.contrast === 'fort' ? 'fort' : undefined;
+    if (root.dataset.contrast === want) return;
+    withFade(() => {
+      if (want) root.dataset.contrast = want;
+      else delete root.dataset.contrast;
+    });
   }, [prefs]);
   // Fermeture : clic à côté ou Échap
   useEffect(() => {
@@ -198,6 +230,7 @@ export default function ThemeToggle() {
     save(LIGHT_KEY, next.light);
     save(DARK_KEY, next.dark);
     save(LAYOUT_KEY, next.layout);
+    save(CONTRAST_KEY, next.contrast);
   };
   const ModeIcon = MODES.find((m) => m.id === current.mode)!.Icon;
   return (
@@ -269,6 +302,26 @@ export default function ThemeToggle() {
                 <small>{v.hint}</small>
               </span>
               {current.dark === v.id && <Check size={15} />}
+            </button>
+          ))}
+          <span className="appearance-title">Lisibilité</span>
+          {READABILITY.map(({ id, label, hint, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={current.contrast === id}
+              className={'appearance-option' + (current.contrast === id ? ' active' : '')}
+              onClick={() => change({ contrast: id })}
+            >
+              <span className="appearance-layout-icon" aria-hidden="true">
+                <Icon size={17} />
+              </span>
+              <span>
+                <b>{label}</b>
+                <small>{hint}</small>
+              </span>
+              {current.contrast === id && <Check size={15} />}
             </button>
           ))}
           <span className="appearance-title">Disposition</span>

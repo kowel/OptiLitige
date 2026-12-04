@@ -1,0 +1,80 @@
+/* Mode « Contraste renforcé » (bouton Apparence → Lisibilité), par-dessus n'importe quel thème.
+   Les couleurs (textes gris, traits, fonds teintés) sont renforcées par
+   theme-contrast.generated.css ; ici, la structure : cadres plus nets, titres et libellés plus
+   appuyés, lignes de tableau alternées, contour de focus bien visible. Écran seulement. */
+@media screen {
+  /* Cadres : trait plus épais et légère ombre, pour détacher chaque partie du fond */
+  :root[data-contrast='fort'] .panel,
+  :root[data-contrast='fort'] .visual-card,
+  :root[data-contrast='fort'] .kpi,
+  :root[data-contrast='fort'] .lane,
+  :root[data-contrast='fort'] .top-description,
+  :root[data-contrast='fort'] .modal {
+    border-width: 1.5px;
+    box-shadow: 0 1px 3px rgba(20, 22, 40, 0.12);
+  }
+  :root[data-contrast='fort'][data-theme='dark'] .panel,
+  :root[data-contrast='fort'][data-theme='dark'] .visual-card,
+  :root[data-contrast='fort'][data-theme='dark'] .kpi,
+  :root[data-contrast='fort'][data-theme='dark'] .lane,
+  :root[data-contrast='fort'][data-theme='dark'] .top-description,
+  :root[data-contrast='fort'][data-theme='dark'] .modal {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+  :root[data-contrast='fort'] .top-description {
+    border-left-width: 5px;
+  }
+  /* Titres de cadre et de section : plus gras */
+  :root[data-contrast='fort'] .panel-heading h2,
+  :root[data-contrast='fort'] .lane h3,
+  :root[data-contrast='fort'] .visual-card h3 {
+    font-weight: 750;
+  }
+  :root[data-contrast='fort'] .lane h4 {
+    font-weight: 750;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  /* Libellés et valeurs des informations du dossier */
+  :root[data-contrast='fort'] .info-grid small,
+  :root[data-contrast='fort'] .description small,
+  :root[data-contrast='fort'] .top-description small,
+  :root[data-contrast='fort'] label {
+    font-weight: 600;
+  }
+  :root[data-contrast='fort'] .info-grid strong {
+    font-weight: 650;
+  }
+  /* Champs de saisie : trait plus épais, focus très visible */
+  :root[data-contrast='fort'] input:not([type='checkbox']):not([type='radio']),
+  :root[data-contrast='fort'] select,
+  :root[data-contrast='fort'] textarea {
+    border-width: 1.5px;
+  }
+  :root[data-contrast='fort'] :focus-visible {
+    outline: 3px solid #4b3fd1 !important;
+    outline-offset: 2px;
+  }
+  :root[data-contrast='fort'][data-theme='dark'] :focus-visible {
+    outline-color: #b6a8ff !important;
+  }
+  /* Onglets de la fiche : onglet actif souligné plus épais */
+  :root[data-contrast='fort'] .detail-tabs button {
+    font-weight: 600;
+    border-bottom-width: 3px;
+  }
+  /* Listes : une ligne sur deux légèrement teintée */
+  :root[data-contrast='fort'] tbody tr:nth-child(even) > td {
+    background: rgba(40, 42, 70, 0.045);
+  }
+  :root[data-contrast='fort'][data-theme='dark'] tbody tr:nth-child(even) > td {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  /* Petits textes d'aide : un peu plus grands */
+  :root[data-contrast='fort'] .field-note,
+  :root[data-contrast='fort'] .autosave-state {
+    font-size: 12.5px;
+  }
+}
