@@ -1173,12 +1173,13 @@ export async function POST(req: Request) {
             : [],
           history,
         };
+        // Dossier supprimé par un admin (copie « dossier-supprime:<id> ») : pas réimporté
         statements.push(
           db
             .prepare(
-              'INSERT INTO records(id,payload,version) VALUES (?,?,1) ON CONFLICT (id) DO NOTHING',
+              "INSERT INTO records(id,payload,version) SELECT ?::text, ?::text, 1 WHERE NOT EXISTS (SELECT 1 FROM settings WHERE id = 'dossier-supprime:' || ?::text) ON CONFLICT (id) DO NOTHING",
             )
-            .bind(id, JSON.stringify(r)),
+            .bind(id, JSON.stringify(r), id),
         );
       }
       // Tout le lot déjà présent : rien à écrire (un lot vide est refusé par D1)
