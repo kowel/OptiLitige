@@ -16,6 +16,7 @@ import OutcomeStats from './outcome-stats';
 import { GUIDE_URL } from './guide-link';
 import { applyTreatmentRules, verdictOf } from './treatment-rules.mjs';
 import { AUTOSAVE_DELAY, autosaveBlock, pushInfoLine } from './autosave.mjs';
+import { applyClientFollowup } from './client-followup.mjs';
 import {
   CARRIER_DECISIONS,
   NOT_CARRIER,
@@ -687,6 +688,8 @@ interface AutoSnap {
   edit: EditForm;
   record?: Dossier;
   canEdit: boolean;
+  /** RC et SAV : seul le volet « Côté client » s'enregistre */
+  clientOnly?: boolean;
   stale: boolean;
   busy: boolean;
   valid?: boolean;
@@ -781,6 +784,9 @@ export default function App() {
     // Dossier affiché (un enregistrement discret d'un dossier quitté ne touche pas au nouveau)
     openId = useRef<string | null>(null),
     saveRef = useRef<(base: Dossier, values: EditForm, quiet?: boolean) => Promise<boolean>>(
+      async () => false,
+    ),
+    saveClientRef = useRef<(base: Dossier, e: EditForm, quiet?: boolean) => Promise<boolean>>(
       async () => false,
     ),
     autoRefs = useRef<AutoSnap>({ edit: {}, canEdit: false, stale: false, busy: false }),
@@ -1355,13 +1361,9 @@ export default function App() {
             if (r.id !== p.id) return r;
             const x = { ...r, version: r.version + 1 };
             if (p.action === 'client-followup') {
-              x.clientStage = p.clientStage;
-              x.rcCheck = p.rcCheck;
-              x.followUp = p.followUp;
-              x.history = [
-                ...(r.history || []),
-                { date: now, text: 'Suivi client : ' + p.clientStage, author: data.me.name },
-              ];
+              x.history = (r.history || []).map((h) => ({ ...h }));
+              const error = applyClientFollowup(x, p, clientStages, data.me.name, now);
+              if (error) throw new Error(error);
             } else if (p.action === 'transport') {
               x.transportMessages = [
                 ...(r.transportMessages || []),
@@ -2039,6 +2041,23 @@ export default function App() {
       } as ActionPayload,
       { quiet },
     );
+  // Volet « Côté client » enregistré par la RC et le SAV (app/client-followup.mjs)
+  const saveClientFollowup = (base: Dossier, e: EditForm, quiet = false) =>
+    action(
+      {
+        action: 'client-followup',
+        id: base.id,
+        version: base.version,
+        clientStage: e.clientStage,
+        rcCheck: e.rcCheck,
+        followUp: e.followUp,
+        resent: e.resent,
+        fees: e.fees,
+        invoice: e.invoice,
+        recovered: e.recovered,
+      } as ActionPayload,
+      { quiet },
+    );
   // Valeurs du formulaire de traitement telles qu'enregistrées (dates vides : null)
   const treatmentValues = (e: EditForm): EditForm => ({
     ...e,
@@ -2059,19 +2078,25 @@ export default function App() {
   const runAutosave = async (snap = autoRefs.current, leaving = false) => {
     window.clearTimeout(autoTimer.current);
     autoTimer.current = undefined;
-    const { edit: e, record, canEdit: can, stale, busy: blocked } = snap;
+    const { edit: e, record, canEdit: can, stale, busy: blocked, clientOnly } = snap;
+    // RC et SAV : seul le volet « Côté client » s'enregistre
+    const save = (quiet: boolean) =>
+      can
+        ? saveRef.current(record!, treatmentValues(e), quiet)
+        : saveClientRef.current(record!, e, quiet);
     if (!record || e.id !== record.id) return;
     if (leaving) {
       if (
         !autosaveBlock({
           canEdit: can,
+          clientOnly,
           from: record.status,
           to: String(e.status || record.status),
           valid: snap.valid !== false,
           stale,
         })
       )
-        await saveRef.current(record, treatmentValues(e), true);
+        await save(true);
       return;
     }
     if (autoSaving.current || blocked) {
@@ -2080,6 +2105,7 @@ export default function App() {
     }
     const why = autosaveBlock({
       canEdit: can,
+      clientOnly,
       from: record.status,
       to: String(e.status || record.status),
       valid: treatForm.current ? treatForm.current.checkValidity() : snap.valid !== false,
@@ -2092,7 +2118,7 @@ export default function App() {
     const gen = autoGen.current;
     autoSaving.current = true;
     setAutoState({ saving: true });
-    const ok = await saveRef.current(record, treatmentValues(e), true);
+    const ok = await save(true);
     autoSaving.current = false;
     if (!ok) {
       setAutoState({ wait: 'Enregistrement automatique impossible : voir le message en haut' });
@@ -2109,10 +2135,12 @@ export default function App() {
     openId.current = r?.id || null;
     // Toujours la version du moment (données à jour, dossier ouvert)
     saveRef.current = saveTreatment;
+    saveClientRef.current = saveClientFollowup;
     autoRefs.current = {
       edit,
       record: r,
       canEdit,
+      clientOnly: !canEdit && creatorView,
       stale: staleDetail,
       busy,
       valid: treatForm.current ? treatForm.current.checkValidity() : true,
@@ -4089,9 +4117,7 @@ export default function App() {
                           <h3>
                             <UserRound size={16} /> Côté client
                             <span className="lane-tag">
-                              {canEdit
-                                ? 'modifiable'
-                                : 'suivi modifiable · montants en lecture seule'}
+                              {canEdit || creatorView ? 'modifiable' : 'lecture seule'}
                             </span>
                           </h3>
                           <h4>Suivi</h4>
@@ -4122,16 +4148,12 @@ export default function App() {
                               type="button"
                               className="secondary"
                               disabled={busy}
-                              onClick={() =>
-                                action({
-                                  action: 'client-followup',
-                                  id: r.id,
-                                  version: r.version,
-                                  clientStage: edit.clientStage,
-                                  rcCheck: edit.rcCheck,
-                                  followUp: edit.followUp,
-                                })
-                              }
+                              onClick={async () => {
+                                window.clearTimeout(autoTimer.current);
+                                autoTimer.current = undefined;
+                                if (await saveClientFollowup(r, edit))
+                                  setAutoState({ at: new Date().toISOString() });
+                              }}
                             >
                               <Check size={15} /> Enregistrer le suivi client
                             </button>
@@ -4230,7 +4252,7 @@ export default function App() {
                               type="number"
                               step="0.01"
                               min="0"
-                              disabled={!canEdit}
+                              disabled={!canEdit && !creatorView}
                               value={edit.resent ?? ''}
                               onChange={(e) => setEdit({ ...edit, resent: e.target.value })}
                             />
@@ -4244,7 +4266,7 @@ export default function App() {
                               type="number"
                               step="0.01"
                               min="0"
-                              disabled={!canEdit}
+                              disabled={!canEdit && !creatorView}
                               value={edit.fees ?? ''}
                               onChange={(e) => setEdit({ ...edit, fees: e.target.value })}
                             />
@@ -4255,7 +4277,7 @@ export default function App() {
                           <label>
                             Numéro de facture
                             <input
-                              disabled={!canEdit}
+                              disabled={!canEdit && !creatorView}
                               value={edit.invoice}
                               onChange={(e) => setEdit({ ...edit, invoice: e.target.value })}
                             />
@@ -4267,7 +4289,7 @@ export default function App() {
                               type="number"
                               step="0.01"
                               min="0"
-                              disabled={!canEdit}
+                              disabled={!canEdit && !creatorView}
                               value={edit.recovered ?? 0}
                               onChange={(e) => setEdit({ ...edit, recovered: e.target.value })}
                             />
@@ -4335,7 +4357,7 @@ export default function App() {
                             <Check size={16} />
                             Enregistrer le traitement
                           </button>
-                          {canEdit && (
+                          {(canEdit || creatorView) && (
                             <small
                               className={'autosave-state' + (autoState.wait ? ' wait' : '')}
                               role="status"

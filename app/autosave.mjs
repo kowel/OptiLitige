@@ -10,11 +10,13 @@ export const MANUAL_STATUSES = ['Résolu', 'Réouvert'];
 
 /**
  * Pourquoi l'enregistrement automatique attend : '' s'il peut avoir lieu.
- * @param {{ canEdit: boolean, from: string, to: string, valid: boolean, stale?: boolean }} s
+ * clientOnly : RC et SAV, qui n'enregistrent que le volet « Côté client » (le statut, lui,
+ * s'enregistre avec le bouton).
+ * @param {{ canEdit: boolean, clientOnly?: boolean, from: string, to: string, valid: boolean, stale?: boolean }} s
  */
-export function autosaveBlock({ canEdit, from, to, valid, stale }) {
-  if (!canEdit) return 'Enregistrement manuel pour ce service';
-  if (to !== from && MANUAL_STATUSES.includes(to))
+export function autosaveBlock({ canEdit, clientOnly, from, to, valid, stale }) {
+  if (!canEdit && !clientOnly) return 'Enregistrement manuel pour ce service';
+  if (canEdit && to !== from && MANUAL_STATUSES.includes(to))
     return to === 'Résolu'
       ? 'Clôture : cliquez sur « Enregistrer le traitement » pour la valider'
       : 'Réouverture : indiquez le motif puis cliquez sur « Enregistrer le traitement »';
