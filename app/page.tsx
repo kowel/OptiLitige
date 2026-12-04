@@ -4143,14 +4143,19 @@ export default function App() {
                               onChange={(e) => setEdit({ ...edit, followUp: e.target.value })}
                             />
                           </label>
-                          {!canEdit && creatorView && (
+                          {/* Tous les services qui modifient ce volet (04/12/2026) */}
+                          {(canEdit || creatorView) && (
                             <button
                               type="button"
                               className="secondary"
                               disabled={busy}
                               onClick={async () => {
-                                window.clearTimeout(autoTimer.current);
-                                autoTimer.current = undefined;
+                                // RC, SAV : rien d'autre à enregistrer. Service Litige : le reste du
+                                // traitement suit avec l'enregistrement automatique.
+                                if (!canEdit) {
+                                  window.clearTimeout(autoTimer.current);
+                                  autoTimer.current = undefined;
+                                }
                                 if (await saveClientFollowup(r, edit))
                                   setAutoState({ at: new Date().toISOString() });
                               }}
