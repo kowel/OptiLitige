@@ -15,6 +15,7 @@ import CarrierPlatform from './carrier-platform';
 import OutcomeStats from './outcome-stats';
 import { GUIDE_URL } from './guide-link';
 import { applyTreatmentRules, verdictOf } from './treatment-rules.mjs';
+import { AUTOSAVE_DELAY, autosaveBlock, pushInfoLine } from './autosave.mjs';
 import {
   CARRIER_DECISIONS,
   NOT_CARRIER,
@@ -653,6 +654,23 @@ function Badge({ status }: { status: string }) {
     </span>
   );
 }
+// Description du signalement, en haut de la fiche : les premières lignes, « Tout afficher »
+// si elle est longue (elle reste aussi, en entier, dans les informations du dossier)
+function TopDescription({ text }: { text: string }) {
+  const [all, setAll] = useState(false);
+  const long = text.length > 280 || text.split('\n').length > 3;
+  return (
+    <section className={'top-description' + (all || !long ? ' open' : '')}>
+      <small>Description du signalement</small>
+      <p>{text}</p>
+      {long && (
+        <button type="button" className="text-btn" onClick={() => setAll(!all)}>
+          {all ? 'Réduire' : 'Tout afficher'}
+        </button>
+      )}
+    </section>
+  );
+}
 // Dossier résolu pour le client dont la réclamation au transporteur reste suivie
 function CarrierPendingTag({ record }: { record: Dossier }) {
   return carrierOpenAfterClose(record) ? (
@@ -664,6 +682,16 @@ function CarrierPendingTag({ record }: { record: Dossier }) {
     </span>
   ) : null;
 }
+// Enregistrement automatique : valeurs du formulaire de traitement à un instant donné
+interface AutoSnap {
+  edit: EditForm;
+  record?: Dossier;
+  canEdit: boolean;
+  stale: boolean;
+  busy: boolean;
+  valid?: boolean;
+}
+
 export default function App() {
   const [demo, setDemo] = useState(DEMO_ENABLED),
     // Espace réel chargé : tant qu'il ne l'est pas, un écran de connexion remplace l'outil
@@ -739,6 +767,23 @@ export default function App() {
       prev?: string;
     } | null>(null),
     [edit, setEdit] = useState<EditForm>({}),
+    // Enregistrement automatique du traitement : état affiché sous le bouton
+    [autoState, setAutoState] = useState<{
+      at?: string;
+      saving?: boolean;
+      pending?: boolean;
+      wait?: string;
+    }>({}),
+    treatForm = useRef<HTMLFormElement>(null),
+    autoTimer = useRef<number | undefined>(undefined),
+    autoSaving = useRef(false),
+    autoGen = useRef(0),
+    // Dossier affiché (un enregistrement discret d'un dossier quitté ne touche pas au nouveau)
+    openId = useRef<string | null>(null),
+    saveRef = useRef<(base: Dossier, values: EditForm, quiet?: boolean) => Promise<boolean>>(
+      async () => false,
+    ),
+    autoRefs = useRef<AutoSnap>({ edit: {}, canEdit: false, stale: false, busy: false }),
     [memberForm, setMemberForm] = useState<Partial<Member>>({}),
     // Profils d'une adresse partagée (Équipe & accès)
     [profileForm, setProfileForm] = useState({ email: '', value: '' }),
@@ -1031,8 +1076,10 @@ export default function App() {
       setBusy(false);
     }
   }
-  async function action(p: ActionPayload) {
-    setBusy(true);
+  // quiet : enregistrement automatique, sans bloquer l'écran ni afficher de message
+  async function action(p: ActionPayload, opts?: { quiet?: boolean }) {
+    const quiet = !!opts?.quiet;
+    if (!quiet) setBusy(true);
     setError('');
     let claimed = 0;
     try {
@@ -1379,17 +1426,17 @@ export default function App() {
               });
               if (p.status === 'Résolu' && r.status !== 'Résolu')
                 x.carrierAfterClose = carrierClaimPending(x);
-              x.history = [
-                ...(r.history || []),
-                {
-                  date: now,
-                  text:
-                    r.status === x.status
-                      ? 'Informations mises à jour'
-                      : r.status + ' → ' + x.status,
-                  author: data.me.name,
-                },
-              ];
+              x.history =
+                r.status === x.status
+                  ? pushInfoLine(
+                      (r.history || []).map((h) => ({ ...h })),
+                      data.me.name,
+                      now,
+                    )
+                  : [
+                      ...(r.history || []),
+                      { date: now, text: r.status + ' → ' + x.status, author: data.me.name },
+                    ];
               if (x.status === 'Résolu' && r.status !== 'Résolu') {
                 x.closed = now;
                 x.resolution = { verdict: p.verdict!, reason: p.reason! };
@@ -1428,7 +1475,7 @@ export default function App() {
           // Dossier supprimé : retour à la liste, sans tenter de le relire
           setSelected(null);
           await load();
-        } else if (p.id && detail?.id === p.id) {
+        } else if (p.id && detail?.id === p.id && (!quiet || openId.current === p.id)) {
           const fresh = await fetchDetail(p.id);
           if (p.action === 'comment') shareComments(p.id, fresh.comments || []);
           // Le formulaire de traitement reste ouvert : il prend la nouvelle révision du dossier,
@@ -1436,7 +1483,8 @@ export default function App() {
           // Après « Modifier les informations », il reprend aussi le montant corrigé.
           setEdit((prev) => ({
             ...prev,
-            rev: fresh.rev,
+
+            rev: prev.id && prev.id !== p.id ? prev.rev : fresh.rev,
             version: fresh.version,
             ...(p.action === 'edit-info' ? { disputeValue: stakeOf(fresh) } : {}),
           }));
@@ -1455,68 +1503,72 @@ export default function App() {
           }));
         else await load();
       }
-      setNotice(
-        String(p.action).startsWith('contentieux-')
-          ? (
-              {
-                'contentieux-save': 'Contentieux enregistré',
-                'contentieux-link': 'Contentieux relié au dossier litige',
-                'contentieux-decline': 'Liaison refusée : ce dossier ne sera plus proposé',
-                'contentieux-unlink': 'Liaison retirée',
-                'contentieux-delete': 'Contentieux supprimé',
-                'contentieux-settings': 'Listes des contentieux enregistrées',
-              } as Record<string, string>
-            )[p.action]
-          : p.action === 'read-notification' || p.action === 'read-alert'
-            ? 'Notification marquée comme lue'
-            : p.action === 'prefill-ok'
-              ? 'Pré-remplissage vérifié'
-              : p.action === 'carrier-followup-done'
-                ? 'Relance notée : prochaine relance dans ' + carrierDelays.followupDays + ' jours'
-                : p.action === 'carrier-delays'
-                  ? 'Délais des relances enregistrés'
-                  : p.action === 'reports'
-                    ? 'Rapports programmés enregistrés'
-                    : p.action === 'claim-templates'
-                      ? 'Modèles de réclamation enregistrés'
-                      : p.action === 'mail-signatures'
-                        ? 'Signatures d’e-mail enregistrées'
-                        : p.action === 'reminder-add'
-                          ? 'Rappel programmé : il arrivera dans la cloche (Rappels) le jour venu'
-                          : p.action === 'reminder-delete'
-                            ? 'Rappel supprimé'
-                            : p.action === 'client-impatient'
-                              ? p.on
-                                ? IMPATIENT_LABEL +
-                                  ' : repère posé, visible du Service Litige (sans notification)'
-                                : IMPATIENT_LABEL + ' : repère retiré'
-                              : p.action === 'watch'
+      if (!quiet)
+        setNotice(
+          String(p.action).startsWith('contentieux-')
+            ? (
+                {
+                  'contentieux-save': 'Contentieux enregistré',
+                  'contentieux-link': 'Contentieux relié au dossier litige',
+                  'contentieux-decline': 'Liaison refusée : ce dossier ne sera plus proposé',
+                  'contentieux-unlink': 'Liaison retirée',
+                  'contentieux-delete': 'Contentieux supprimé',
+                  'contentieux-settings': 'Listes des contentieux enregistrées',
+                } as Record<string, string>
+              )[p.action]
+            : p.action === 'read-notification' || p.action === 'read-alert'
+              ? 'Notification marquée comme lue'
+              : p.action === 'prefill-ok'
+                ? 'Pré-remplissage vérifié'
+                : p.action === 'carrier-followup-done'
+                  ? 'Relance notée : prochaine relance dans ' +
+                    carrierDelays.followupDays +
+                    ' jours'
+                  : p.action === 'carrier-delays'
+                    ? 'Délais des relances enregistrés'
+                    : p.action === 'reports'
+                      ? 'Rapports programmés enregistrés'
+                      : p.action === 'claim-templates'
+                        ? 'Modèles de réclamation enregistrés'
+                        : p.action === 'mail-signatures'
+                          ? 'Signatures d’e-mail enregistrées'
+                          : p.action === 'reminder-add'
+                            ? 'Rappel programmé : il arrivera dans la cloche (Rappels) le jour venu'
+                            : p.action === 'reminder-delete'
+                              ? 'Rappel supprimé'
+                              : p.action === 'client-impatient'
                                 ? p.on
-                                  ? 'Vous suivez ce dossier : ses nouveautés arriveront dans la cloche (Abonnements)'
-                                  : 'Vous ne suivez plus ce dossier'
-                                : p.action === 'comment'
-                                  ? 'Commentaire ajouté'
-                                  : p.action === 'create'
-                                    ? 'Dossier créé et transmis'
-                                    : p.action === 'list-update'
-                                      ? 'Liste enregistrée'
-                                      : p.action === 'edit-info'
-                                        ? 'Informations du dossier modifiées'
-                                        : p.action === 'view-add'
-                                          ? 'Vue enregistrée pour votre service'
-                                          : p.action === 'view-delete'
-                                            ? 'Vue supprimée'
-                                            : String(p.action).startsWith('credit-') &&
-                                                p.action !== 'credit-settings'
-                                              ? 'Avoir mis à jour'
-                                              : p.action === 'voucher-add'
-                                                ? (p.numbers as string[] | undefined)?.length === 1
-                                                  ? 'Bon de transport enregistré'
-                                                  : 'Bons de transport enregistrés'
-                                                : p.action === 'voucher-delete'
-                                                  ? 'Bon de transport retiré'
-                                                  : 'Modifications enregistrées',
-      );
+                                  ? IMPATIENT_LABEL +
+                                    ' : repère posé, visible du Service Litige (sans notification)'
+                                  : IMPATIENT_LABEL + ' : repère retiré'
+                                : p.action === 'watch'
+                                  ? p.on
+                                    ? 'Vous suivez ce dossier : ses nouveautés arriveront dans la cloche (Abonnements)'
+                                    : 'Vous ne suivez plus ce dossier'
+                                  : p.action === 'comment'
+                                    ? 'Commentaire ajouté'
+                                    : p.action === 'create'
+                                      ? 'Dossier créé et transmis'
+                                      : p.action === 'list-update'
+                                        ? 'Liste enregistrée'
+                                        : p.action === 'edit-info'
+                                          ? 'Informations du dossier modifiées'
+                                          : p.action === 'view-add'
+                                            ? 'Vue enregistrée pour votre service'
+                                            : p.action === 'view-delete'
+                                              ? 'Vue supprimée'
+                                              : String(p.action).startsWith('credit-') &&
+                                                  p.action !== 'credit-settings'
+                                                ? 'Avoir mis à jour'
+                                                : p.action === 'voucher-add'
+                                                  ? (p.numbers as string[] | undefined)?.length ===
+                                                    1
+                                                    ? 'Bon de transport enregistré'
+                                                    : 'Bons de transport enregistrés'
+                                                  : p.action === 'voucher-delete'
+                                                    ? 'Bon de transport retiré'
+                                                    : 'Modifications enregistrées',
+        );
       // Ajout d'un compte : ses dossiers importés de SharePoint lui ont été rattachés
       if (claimed)
         setNotice(
@@ -1973,17 +2025,114 @@ export default function App() {
     setEdit((previous) => applyTreatmentRules(previous, { ...previous, ...patch }, creditToday()));
   // Enregistrement du traitement (formulaire ou fenêtre « Clôturer ») ; la conclusion de la
   // clôture est déduite du résultat
-  const saveTreatment = (base: Dossier, values: EditForm) =>
-    action({
-      ...values,
-      verdict: verdictOf(String(values.outcome || '')),
-      reason: String(values.outcome || ''),
-      action: 'update',
-      id: base.id,
-      version: base.version,
-      // Révision au moment où le formulaire a été rempli (pas celle d'un rechargement)
-      rev: (values as { rev?: number }).rev || 0,
-    } as ActionPayload);
+  const saveTreatment = (base: Dossier, values: EditForm, quiet = false) =>
+    action(
+      {
+        ...values,
+        verdict: verdictOf(String(values.outcome || '')),
+        reason: String(values.outcome || ''),
+        action: 'update',
+        id: base.id,
+        version: base.version,
+        // Révision au moment où le formulaire a été rempli (pas celle d'un rechargement)
+        rev: (values as { rev?: number }).rev || 0,
+      } as ActionPayload,
+      { quiet },
+    );
+  // Valeurs du formulaire de traitement telles qu'enregistrées (dates vides : null)
+  const treatmentValues = (e: EditForm): EditForm => ({
+    ...e,
+    ...Object.fromEntries(
+      [
+        'carrierSentAt',
+        'carrierResponseDue',
+        'carrierFollowupAt',
+        'carrierReplyAt',
+        'creditCreated',
+      ].map((k) => [k, (e as Record<string, unknown>)[k] || null]),
+    ),
+  });
+  // Enregistrement automatique du traitement (app/autosave.mjs) : peu après chaque
+  // modification, sauf clôture et réouverture. Les valeurs du moment sont lues dans des refs
+  // (le minuteur se déclenche après plusieurs affichages).
+  // leaving : le dossier vient d'être quitté (enregistrement immédiat de ce qui attendait)
+  const runAutosave = async (snap = autoRefs.current, leaving = false) => {
+    window.clearTimeout(autoTimer.current);
+    autoTimer.current = undefined;
+    const { edit: e, record, canEdit: can, stale, busy: blocked } = snap;
+    if (!record || e.id !== record.id) return;
+    if (leaving) {
+      if (
+        !autosaveBlock({
+          canEdit: can,
+          from: record.status,
+          to: String(e.status || record.status),
+          valid: snap.valid !== false,
+          stale,
+        })
+      )
+        await saveRef.current(record, treatmentValues(e), true);
+      return;
+    }
+    if (autoSaving.current || blocked) {
+      autoTimer.current = window.setTimeout(() => runAutosave(), 800);
+      return;
+    }
+    const why = autosaveBlock({
+      canEdit: can,
+      from: record.status,
+      to: String(e.status || record.status),
+      valid: treatForm.current ? treatForm.current.checkValidity() : snap.valid !== false,
+      stale,
+    });
+    if (why) {
+      setAutoState({ wait: why });
+      return;
+    }
+    const gen = autoGen.current;
+    autoSaving.current = true;
+    setAutoState({ saving: true });
+    const ok = await saveRef.current(record, treatmentValues(e), true);
+    autoSaving.current = false;
+    if (!ok) {
+      setAutoState({ wait: 'Enregistrement automatique impossible : voir le message en haut' });
+      return;
+    }
+    setAutoState({ at: new Date().toISOString() });
+    // Modifié pendant l'enregistrement : on repart pour la suite
+    if (autoGen.current !== gen)
+      autoTimer.current = window.setTimeout(() => runAutosave(), AUTOSAVE_DELAY);
+  };
+  // Instantané de l'affichage précédent (lu quand on quitte le dossier) ; validité du formulaire
+  // telle qu'affichée
+  useEffect(() => {
+    openId.current = r?.id || null;
+    // Toujours la version du moment (données à jour, dossier ouvert)
+    saveRef.current = saveTreatment;
+    autoRefs.current = {
+      edit,
+      record: r,
+      canEdit,
+      stale: staleDetail,
+      busy,
+      valid: treatForm.current ? treatForm.current.checkValidity() : true,
+    };
+  });
+  // Dossier quitté (retour, autre dossier) alors qu'un enregistrement attendait : tout de suite
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAutoState({});
+    return () => {
+      if (autoTimer.current !== undefined) void runAutosave(autoRefs.current, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [r?.id]);
+  const scheduleAutosave = () => {
+    autoGen.current += 1;
+    window.clearTimeout(autoTimer.current);
+    autoTimer.current = window.setTimeout(() => runAutosave(), AUTOSAVE_DELAY);
+    setAutoState((a) => (a.saving ? a : { ...a, wait: '', pending: true }));
+  };
   // Dossier suivant de la liste d'où le dossier a été ouvert (bouton « … et dossier suivant »)
   const nextInList = (id: string) => {
     if (listNeighbors?.id !== id || !listNeighbors.next) return undefined;
@@ -3042,6 +3191,9 @@ export default function App() {
                     <CarrierPendingTag record={r} />
                   </div>
                 </div>
+                {r.description?.trim() && (
+                  <TopDescription key={'description-' + r.id} text={r.description} />
+                )}
                 <PrintSheet record={r} members={data.members} me={me} />
                 <RepeatCustomerBanner
                   customer={r.customerAccount || r.customer}
@@ -3120,10 +3272,14 @@ export default function App() {
                       <div className="info-grid">
                         {(
                           [
+                            // Toujours en tête, aux mêmes places : enseigne et commande, puis
+                            // n° de transport (sous l'enseigne) et ticket
                             ['Enseigne', <BrandName key="brand" brand={r.brand} store={r.store} />],
+                            ['Commande', r.order || '—'],
+                            ['N° de transport (BT)', r.bt || '—'],
+                            ['Ticket', r.ticket || '—'],
                             ['Type de produit', r.productType || 'Non renseigné'],
                             ['Référence produit', r.productRef || '—'],
-                            ['Ticket / BT', [r.ticket, r.bt].filter(Boolean).join(' / ') || '—'],
                             [
                               'Conclusion',
                               !r.outcome
@@ -3140,7 +3296,6 @@ export default function App() {
                               participants(r, data.members).owner?.name || '—',
                             ],
                             ['Compte client', r.customerAccount || '—'],
-                            ['Commande', r.order],
                             // Seul le montant concerné par le litige s'affiche (toute la commande
                             // ou une partie) ; le montant de commande repris reste dans l'export
                             ['Montant concerné par le litige', money(stakeOf(r))],
@@ -3552,8 +3707,18 @@ export default function App() {
                         </div>
                       )}
                     <form
+                      ref={treatForm}
+                      // Toute saisie (champ, liste, case, bouton du formulaire) relance le minuteur
+                      onChangeCapture={scheduleAutosave}
+                      onClickCapture={(e) => {
+                        const b = (e.target as HTMLElement).closest('button');
+                        if (b && b.type === 'button') scheduleAutosave();
+                      }}
                       onSubmit={async (e) => {
                         e.preventDefault();
+                        // Enregistrement à la main : l'automatique en attente devient inutile
+                        window.clearTimeout(autoTimer.current);
+                        autoTimer.current = undefined;
                         const fd = new FormData(e.currentTarget);
                         const dates = Object.fromEntries(
                           [
@@ -3581,6 +3746,7 @@ export default function App() {
                             (fd.get('creditNumber') as string | null) ?? edit.creditNumber,
                           credit: (fd.get('credit') as string | null) ?? edit.credit,
                         });
+                        if (ok) setAutoState({ at: new Date().toISOString() });
                         // « Enregistrer et dossier suivant » : on ouvre directement le suivant
                         if (ok && goNext && next) openFromList(next);
                       }}
@@ -4162,11 +4328,33 @@ export default function App() {
                         <div className="save-bar">
                           <button
                             className="primary"
-                            disabled={busy || (!canEdit && edit.status === r.status)}
+                            disabled={
+                              busy || !!autoState.saving || (!canEdit && edit.status === r.status)
+                            }
                           >
                             <Check size={16} />
                             Enregistrer le traitement
                           </button>
+                          {canEdit && (
+                            <small
+                              className={'autosave-state' + (autoState.wait ? ' wait' : '')}
+                              role="status"
+                            >
+                              {autoState.saving
+                                ? 'Enregistrement automatique…'
+                                : autoState.wait
+                                  ? autoState.wait
+                                  : autoState.pending
+                                    ? 'Modification en cours : enregistrement automatique dans un instant'
+                                    : autoState.at
+                                      ? 'Enregistré automatiquement à ' +
+                                        new Date(autoState.at).toLocaleTimeString('fr-FR', {
+                                          hour: '2-digit',
+                                          minute: '2-digit',
+                                        })
+                                      : 'Enregistrement automatique : chaque modification est enregistrée seule (sauf la clôture)'}
+                            </small>
+                          )}
                           {canEdit && admin && prevInList(r.id) && (
                             <button
                               name="prev"

@@ -1480,6 +1480,46 @@ label.checkbox input {
 .save-bar .primary {
   flex: 1 1 200px;
 }
+/* Enregistrement automatique du traitement : état sous le bouton */
+.autosave-state {
+  flex: 1 0 100%;
+  order: 10;
+  color: var(--muted);
+  font-size: 12px;
+}
+.autosave-state.wait {
+  color: #9a6400;
+}
+/* Description du signalement en haut de la fiche */
+.top-description {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--purple);
+  border-radius: 10px;
+  background: white;
+}
+.top-description small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.top-description p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.top-description.open p {
+  display: block;
+}
+.top-description .text-btn {
+  margin-top: 4px;
+}
 .credit-summary {
   display: grid;
   gap: 6px;
