@@ -836,6 +836,36 @@ test('API locale : suppression d’un dossier par un admin', async () => {
   // Déjà supprimé, ou identifiant absent : introuvable
   assert.equal((await post({ action: 'record-delete', id })).status, 404);
   assert.equal((await post({ action: 'record-delete' })).status, 404);
+  // Dossier importé de SharePoint puis supprimé : un nouvel import ne le fait pas revenir
+  const source = {
+    title: 'Import à supprimer',
+    status: 'Nouveau',
+    origin: 'Transport',
+    type: 'Inversion',
+    created: '2025-08-21T00:00:00.000Z',
+    reopened: [],
+    amount: 10,
+    credit: 0,
+    compensation: 0,
+    sourceList: 'TEST-SUPPR-' + id,
+    externalId: '9001',
+    sourceData: {},
+    brand: 'GROSBILL',
+    productType: 'PC',
+  };
+  const first = await (
+    await post({ action: 'import', fileName: 't.xlsx', records: [source] })
+  ).json();
+  assert.equal(first.imported, 1);
+  const imp = (await get()).records.find((r) => r.sourceList === source.sourceList);
+  assert.ok(imp);
+  assert.equal((await post({ action: 'record-delete', id: imp.id })).status, 200);
+  const again = await (
+    await post({ action: 'import', fileName: 't.xlsx', records: [source] })
+  ).json();
+  assert.equal(again.imported, 0);
+  assert.equal(again.skipped, 1);
+  assert.ok(!(await get()).records.some((r) => r.id === imp.id));
 });
 
 test('API locale : analyse des relances au Service Litige (admin)', async () => {
