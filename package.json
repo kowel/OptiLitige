@@ -17,7 +17,7 @@
     "test:ui": "playwright test",
     "captures-guide": "node scripts/captures-guide.mjs",
     "reprise-sharepoint": "node scripts/reprise-sharepoint.mjs",
-    "theme:dark": "node scripts/generate-dark-theme.mjs && node scripts/generate-theme-variants.mjs",
+    "theme:dark": "node scripts/generate-dark-theme.mjs && node scripts/generate-theme-variants.mjs && node scripts/generate-theme-contrast.mjs",
     "serveur-tests": "node scripts/serveur-tests.mjs",
     "transfert-supabase": "node scripts/transfert-vers-supabase.mjs"
   },
