@@ -22,6 +22,7 @@ import {
   STORE_BRAND,
 } from '../../catalogs';
 import { CARRIER_DECISIONS, carrierClaimPending } from '../../carrier-tracking.mjs';
+import { pushInfoLine } from '../../autosave.mjs';
 import { claimImported } from '../../claim-imported.mjs';
 import { canFlagImpatience, setImpatience } from '../../impatience.mjs';
 import { closedDay, closedDayError, closedFromDay } from '../../closing-date.mjs';
@@ -2024,11 +2025,9 @@ export async function POST(req: Request) {
         });
         r.closed = null;
       }
-      r.history!.push({
-        date: now,
-        text: r.status === b.status ? 'Informations mises à jour' : r.status + ' → ' + b.status,
-        author: member.name,
-      });
+      // Enregistrements rapprochés (enregistrement automatique) : une seule ligne d'historique
+      if (r.status === b.status) pushInfoLine(r.history!, member.name, now);
+      else r.history!.push({ date: now, text: r.status + ' → ' + b.status, author: member.name });
       // Début du compte des délais « temps passé dans un statut » (app/sla.mjs)
       if (r.status !== b.status) r.statusSince = now;
       r.status = b.status;

@@ -460,6 +460,12 @@
 :root[data-theme='dark'] .not-concerned-note {
     background: var(--bg, #22273c)
 }
+:root[data-theme='dark'] .autosave-state.wait {
+    color: #ffd485
+}
+:root[data-theme='dark'] .top-description {
+    background: #202539
+}
 :root[data-theme='dark'] .afb-grid label.on select {
     box-shadow: 0 0 0 2px #9082e329
 }

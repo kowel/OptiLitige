@@ -462,6 +462,12 @@
 :root[data-theme='dark'] .not-concerned-note {
     background: var(--bg, #141826)
 }
+:root[data-theme='dark'] .autosave-state.wait {
+    color: #ffd485
+}
+:root[data-theme='dark'] .top-description {
+    background: #131725
+}
 :root[data-theme='dark'] .afb-grid label.on select {
     box-shadow: 0 0 0 2px #8786e929
 }
@@ -3039,6 +3045,12 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] .not-concerned-note {
     background: var(--bg, #222327)
+}
+:root[data-theme='dark'][data-dark='graphite'] .autosave-state.wait {
+    color: #ffd485
+}
+:root[data-theme='dark'][data-dark='graphite'] .top-description {
+    background: #212125
 }
 :root[data-theme='dark'][data-dark='graphite'] .afb-grid label.on select {
     box-shadow: 0 0 0 2px #9082e329
@@ -5714,6 +5726,20 @@
     color: var(--muted)
 }
 :root[data-theme='light'][data-light='ardoise'] .close-bar small {
+    color: var(--muted)
+}
+:root[data-theme='light'][data-light='ardoise'] .autosave-state {
+    color: var(--muted)
+}
+:root[data-theme='light'][data-light='ardoise'] .autosave-state.wait {
+    color: #9a6400
+}
+:root[data-theme='light'][data-light='ardoise'] .top-description {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--purple);
+    background: white
+}
+:root[data-theme='light'][data-light='ardoise'] .top-description small {
     color: var(--muted)
 }
 :root[data-theme='light'][data-light='ardoise'] .credit-summary li {
