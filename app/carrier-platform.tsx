@@ -4,6 +4,7 @@ import { Check, ClipboardCopy, ExternalLink, Paperclip, Send, Truck } from 'luci
 import { stakeOf } from './advanced-filters.mjs';
 import { claimFormFor, claimSummary } from './claim-forms.mjs';
 import type { ClaimForm, Dossier } from './types';
+import { closeOnOverlay } from './overlay-close';
 
 interface CarrierPlatformProps {
   record: Dossier;
@@ -54,7 +55,7 @@ export default function CarrierPlatform({ record: r, canEdit, forms }: CarrierPl
   return (
     <section className="carrier-platform" aria-label={'Formulaire de réclamation ' + carrier}>
       {manual && (
-        <div className="modal-overlay" onClick={() => setManual('')}>
+        <div className="modal-overlay" {...closeOnOverlay(() => setManual(''))}>
           <section
             className="modal confirm-modal"
             role="dialog"

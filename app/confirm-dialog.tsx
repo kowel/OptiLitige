@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RotateCcw, TriangleAlert } from 'lucide-react';
+import { closeOnOverlay } from './overlay-close';
 
 // Fenêtre de confirmation de l'outil (à la place de la fenêtre du navigateur) : Échap ou un clic
 // à côté annule ; « Annuler » a le focus, pour ne pas confirmer par erreur avec Entrée.
@@ -36,7 +37,7 @@ export default function ConfirmDialog({
     return () => window.removeEventListener('keydown', key);
   }, [busy, onCancel]);
   return (
-    <div className="modal-overlay" onClick={() => !busy && onCancel()}>
+    <div className="modal-overlay" {...closeOnOverlay(() => !busy && onCancel())}>
       <section
         className={'modal confirm-modal' + (danger ? ' danger' : '')}
         role="alertdialog"
