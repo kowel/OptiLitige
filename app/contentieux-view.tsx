@@ -31,6 +31,7 @@ import { csvCell } from './csv.mjs';
 import { stakeOf } from './advanced-filters.mjs';
 import Attachments from './attachments';
 import type { Contentieux, ContentieuxSettings, Dossier, Member } from './types';
+import { closeOnOverlay } from './overlay-close';
 
 // Espace Contentieux (responsables) : liste des recours formels des clients (PayPal, opposition
 // bancaire, médiation, recommandé, Signal Conso), avec date limite de réponse, décision et coûts.
@@ -517,7 +518,7 @@ export default function ContentieuxView({
       </section>
 
       {open && (
-        <div className="modal-overlay" onClick={() => !busy && setOpen('')}>
+        <div className="modal-overlay" {...closeOnOverlay(() => !busy && setOpen(''))}>
           <section
             className="modal large"
             role="dialog"
