@@ -9,7 +9,7 @@ import { Check, Contrast, Eye, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } f
 // Couleurs des variantes : app/theme-variants.generated.css (pnpm run theme:dark).
 // Disposition « Écran vertical » : le menu de gauche est replié et s'ouvre quand la souris
 // approche du bord gauche (html[data-layout='replie'], app/globals.css).
-// Lisibilité « Contraste renforcé » (html[data-contrast='fort']) : textes gris plus foncés, traits
+// Lisibilité « Contraste renforcé » (html[data-contrast='fort']) : essentiel foncé, détails en gris clair, traits
 // et cadres plus nets, avec n'importe quel thème (app/theme-contrast.css et .generated.css).
 export type ThemeChoice = 'auto' | 'light' | 'dark';
 export type LightVariant = 'violet' | 'ardoise';
@@ -26,7 +26,7 @@ const READABILITY: { id: Readability; label: string; hint: string; Icon: typeof 
   {
     id: 'fort',
     label: 'Contraste renforcé',
-    hint: 'Textes plus foncés, traits et cadres plus nets',
+    hint: 'Essentiel en foncé, détails plus discrets, cadres nets',
     Icon: Contrast,
   },
 ];
