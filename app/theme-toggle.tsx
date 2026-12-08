@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Contrast, Eye, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-react';
 
 // Bouton Apparence (en haut à droite) : mode Clair / Sombre / Auto, et pour chaque mode la
 // variante préférée de l'agent (clair Violet ou Ardoise, sombre Minuit ou Graphite).
@@ -21,15 +21,6 @@ const LIGHT_KEY = 'optilitige-light';
 const DARK_KEY = 'optilitige-dark';
 const LAYOUT_KEY = 'optilitige-layout';
 const CONTRAST_KEY = 'optilitige-contrast';
-const READABILITY: { id: Readability; label: string; hint: string; Icon: typeof Sun }[] = [
-  { id: 'standard', label: 'Standard', hint: 'Couleurs douces du thème', Icon: Eye },
-  {
-    id: 'fort',
-    label: 'Contraste renforcé',
-    hint: 'Essentiel en foncé, détails plus discrets, cadres nets',
-    Icon: Contrast,
-  },
-];
 const LAYOUTS: { id: Layout; label: string; hint: string; Icon: typeof Sun }[] = [
   { id: 'standard', label: 'Standard', hint: 'Menu de gauche toujours affiché', Icon: PanelLeft },
   {
@@ -302,26 +293,6 @@ export default function ThemeToggle() {
                 <small>{v.hint}</small>
               </span>
               {current.dark === v.id && <Check size={15} />}
-            </button>
-          ))}
-          <span className="appearance-title">Lisibilité</span>
-          {READABILITY.map(({ id, label, hint, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={current.contrast === id}
-              className={'appearance-option' + (current.contrast === id ? ' active' : '')}
-              onClick={() => change({ contrast: id })}
-            >
-              <span className="appearance-layout-icon" aria-hidden="true">
-                <Icon size={17} />
-              </span>
-              <span>
-                <b>{label}</b>
-                <small>{hint}</small>
-              </span>
-              {current.contrast === id && <Check size={15} />}
             </button>
           ))}
           <span className="appearance-title">Disposition</span>
