@@ -1,80 +1,148 @@
-/* Mode « Contraste renforcé » (bouton Apparence → Lisibilité), par-dessus n'importe quel thème.
-   Les couleurs (textes gris, traits, fonds teintés) sont renforcées par
-   theme-contrast.generated.css ; ici, la structure : cadres plus nets, titres et libellés plus
-   appuyés, lignes de tableau alternées, contour de focus bien visible. Écran seulement. */
+/* Mode « Contraste renforcé » (bouton Apparence → Lisibilité), par-dessus n'importe quel thème,
+   dont il garde la couleur d'accent (08/12/2026). Les couleurs (deux niveaux de texte, gris
+   neutres) viennent de theme-contrast.generated.css ; ici, la structure :
+   - ESSENTIEL bien foncé : titres, libellés des champs, saisies, valeurs du dossier, boutons,
+     ligne principale de chaque colonne des listes ;
+   - SECONDAIRE en gris clair : aides sous les champs, notes, sous-lignes des listes ;
+   - cadres blancs bordés de gris franc, titres de volet soulignés de la couleur d'accent.
+   Écran seulement. */
 @media screen {
-  /* Cadres : trait plus épais et légère ombre, pour détacher chaque partie du fond */
+  :root[data-contrast='fort'] {
+    --c-cadre: #c9cdd8;
+    --c-fort: color-mix(in srgb, var(--purple) 78%, black);
+    --c-titre: #141722;
+    --c-essentiel: #1b1e26;
+    --c-libelle: #262932;
+    --c-saisie: #111318;
+    --c-second: #868993;
+    --c-champ: #a3a9b6;
+    --c-zebre: #f7f8fa;
+    --c-note: #f5f6f8;
+    --c-ombre: 0 1px 2px rgba(16, 24, 40, 0.06);
+  }
+  :root[data-contrast='fort'][data-theme='dark'] {
+    --c-cadre: #464b5a;
+    --c-fort: var(--purple);
+    --c-titre: #f3f4f7;
+    --c-essentiel: #eceef3;
+    --c-libelle: #dfe2e8;
+    --c-saisie: #f5f6f9;
+    --c-second: #9a9eab;
+    --c-champ: #6b7080;
+    --c-zebre: rgba(255, 255, 255, 0.035);
+    --c-note: rgba(255, 255, 255, 0.05);
+    --c-ombre: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Cadres : trait gris franc, légère ombre */
   :root[data-contrast='fort'] .panel,
   :root[data-contrast='fort'] .visual-card,
-  :root[data-contrast='fort'] .kpi,
   :root[data-contrast='fort'] .lane,
+  :root[data-contrast='fort'] .kpi,
   :root[data-contrast='fort'] .top-description,
   :root[data-contrast='fort'] .modal {
-    border-width: 1.5px;
-    box-shadow: 0 1px 3px rgba(20, 22, 40, 0.12);
-  }
-  :root[data-contrast='fort'][data-theme='dark'] .panel,
-  :root[data-contrast='fort'][data-theme='dark'] .visual-card,
-  :root[data-contrast='fort'][data-theme='dark'] .kpi,
-  :root[data-contrast='fort'][data-theme='dark'] .lane,
-  :root[data-contrast='fort'][data-theme='dark'] .top-description,
-  :root[data-contrast='fort'][data-theme='dark'] .modal {
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.08),
-      0 2px 6px rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--c-cadre) !important;
+    box-shadow: var(--c-ombre);
   }
   :root[data-contrast='fort'] .top-description {
-    border-left-width: 5px;
+    border-left: 5px solid var(--c-fort) !important;
   }
-  /* Titres de cadre et de section : plus gras */
+  :root[data-contrast='fort'] .panel-heading {
+    border-bottom: 1px solid var(--c-cadre);
+  }
+
+  /* Titres : foncés ; titres de volet soulignés, rubriques à la couleur d'accent */
   :root[data-contrast='fort'] .panel-heading h2,
   :root[data-contrast='fort'] .lane h3,
   :root[data-contrast='fort'] .visual-card h3 {
-    font-weight: 750;
+    color: var(--c-titre) !important;
+    font-weight: 700;
+  }
+  :root[data-contrast='fort'] .lane h3 {
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--c-fort);
   }
   :root[data-contrast='fort'] .lane h4 {
-    font-weight: 750;
-    padding-bottom: 4px;
-    border-bottom: 1.5px solid var(--line);
+    color: var(--c-fort) !important;
+    font-weight: 700;
   }
-  /* Libellés et valeurs des informations du dossier */
-  :root[data-contrast='fort'] .info-grid small,
-  :root[data-contrast='fort'] .description small,
-  :root[data-contrast='fort'] .top-description small,
+
+  /* ESSENTIEL */
   :root[data-contrast='fort'] label {
+    color: var(--c-libelle) !important;
     font-weight: 600;
   }
-  :root[data-contrast='fort'] .info-grid strong {
-    font-weight: 650;
-  }
-  /* Champs de saisie : trait plus épais, focus très visible */
   :root[data-contrast='fort'] input:not([type='checkbox']):not([type='radio']),
   :root[data-contrast='fort'] select,
   :root[data-contrast='fort'] textarea {
-    border-width: 1.5px;
+    color: var(--c-saisie) !important;
+    border: 1px solid var(--c-champ) !important;
   }
-  :root[data-contrast='fort'] :focus-visible {
-    outline: 3px solid #4b3fd1 !important;
-    outline-offset: 2px;
+  :root[data-contrast='fort'][data-theme='light'] input:not([type='checkbox']):not([type='radio']),
+  :root[data-contrast='fort'][data-theme='light'] select,
+  :root[data-contrast='fort'][data-theme='light'] textarea {
+    background: white !important;
   }
-  :root[data-contrast='fort'][data-theme='dark'] :focus-visible {
-    outline-color: #b6a8ff !important;
+  :root[data-contrast='fort'] .info-grid strong {
+    color: var(--c-saisie) !important;
+    font-weight: 650;
+    font-size: 14px;
   }
-  /* Onglets de la fiche : onglet actif souligné plus épais */
-  :root[data-contrast='fort'] .detail-tabs button {
-    font-weight: 600;
-    border-bottom-width: 3px;
+  :root[data-contrast='fort'] button.secondary,
+  :root[data-contrast='fort'] .lane button:not(.primary) {
+    color: var(--c-libelle) !important;
+    border-color: var(--c-champ) !important;
   }
-  /* Listes : une ligne sur deux légèrement teintée */
+  :root[data-contrast='fort'] th {
+    color: var(--c-libelle) !important;
+    font-weight: 700;
+  }
+  :root[data-contrast='fort'] tbody td {
+    color: var(--c-essentiel);
+  }
+  :root[data-contrast='fort'] tbody td > div:not([class*='badge']):not([class*='pill']),
+  :root[data-contrast='fort'] tbody td > span:not([class]),
+  :root[data-contrast='fort'] tbody td > div > span:not([class]),
+  :root[data-contrast='fort'] tbody td > div > strong,
+  :root[data-contrast='fort'] tbody td > strong,
+  :root[data-contrast='fort'] tbody td > b,
+  :root[data-contrast='fort'] tbody td.litige-type,
+  :root[data-contrast='fort'] tbody td .origin > span,
+  :root[data-contrast='fort'] tbody td.table-date,
+  :root[data-contrast='fort'] tbody td.amount {
+    color: var(--c-essentiel) !important;
+  }
   :root[data-contrast='fort'] tbody tr:nth-child(even) > td {
-    background: rgba(40, 42, 70, 0.045);
+    background: var(--c-zebre);
   }
-  :root[data-contrast='fort'][data-theme='dark'] tbody tr:nth-child(even) > td {
-    background: rgba(255, 255, 255, 0.04);
-  }
-  /* Petits textes d'aide : un peu plus grands */
+
+  /* SECONDAIRE : gris clair, sans polluer le visuel */
   :root[data-contrast='fort'] .field-note,
-  :root[data-contrast='fort'] .autosave-state {
-    font-size: 12.5px;
+  :root[data-contrast='fort'] .lane-note,
+  :root[data-contrast='fort'] .autosave-state,
+  :root[data-contrast='fort'] .panel-heading p,
+  :root[data-contrast='fort'] label > small,
+  :root[data-contrast='fort'] .kpi small,
+  :root[data-contrast='fort'] .kpi p,
+  :root[data-contrast='fort'] .info-grid small,
+  :root[data-contrast='fort'] .top-description small,
+  :root[data-contrast='fort'] tbody td small {
+    color: var(--c-second) !important;
+    font-weight: 400 !important;
+  }
+  :root[data-contrast='fort'] .field-note,
+  :root[data-contrast='fort'] .lane-note,
+  :root[data-contrast='fort'] label > small {
+    font-size: 12px !important;
+    line-height: 1.45;
+  }
+  :root[data-contrast='fort'] .lane-note {
+    background: var(--c-note) !important;
+  }
+
+  /* Focus clavier bien visible */
+  :root[data-contrast='fort'] :focus-visible {
+    outline: 3px solid var(--c-fort) !important;
+    outline-offset: 2px;
   }
 }
