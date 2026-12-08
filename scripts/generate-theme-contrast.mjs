@@ -1,16 +1,16 @@
 // Génère app/theme-contrast.generated.css : le mode « Contraste renforcé » (bouton Apparence →
 // Lisibilité), au choix de chaque agent et par-dessus n'importe quel thème (Violet, Ardoise,
-// Minuit, Graphite). Pour les personnes qui distinguent mal les gris sur gris (04/12/2026) :
-//  - textes gris (secondaires, aides, libellés) nettement plus foncés en clair, plus clairs en
-//    sombre ; textes de couleur un peu plus soutenus ;
-//  - traits (bordures, séparateurs) bien visibles ;
-//  - fonds teintés (bandeaux, zones de saisie) un peu plus marqués, pour détacher les cadres
-//    blancs du fond de page.
-// Le reste (cadres plus épais, titres plus appuyés) est écrit à la main dans
+// Minuit, Graphite), dont il garde la couleur d'accent. Pour les personnes qui distinguent mal
+// les gris sur gris (04/12/2026, revu le 08/12/2026) :
+//  - deux niveaux de texte seulement : l'essentiel (gris foncés d'origine) presque noir, le
+//    secondaire (gris clairs d'origine : aides, sous-lignes) en gris clair neutre, lisible ;
+//  - gris neutres partout : plus de voile lavande sur les fonds, bandeaux et traits ;
+//  - traits (bordures, séparateurs) gris franc.
+// Le reste (libellés en gras, titres, cadres, champs, listes) est écrit à la main dans
 // app/theme-contrast.css. À relancer après une modification des couleurs (pnpm run theme:dark).
 //
-// Chaque bloc ne reprend que les déclarations dont la couleur change, avec un sélecteur plus
-// précis que celui du thème qu'il renforce (fichier chargé après les thèmes).
+// Chaque bloc reprend les déclarations de couleur du thème, avec un sélecteur plus précis
+// (fichier chargé après les thèmes).
 import fs from 'node:fs';
 import postcss from 'postcss';
 import { mapColors, roleOf } from './theme-colors.mjs';
@@ -23,26 +23,44 @@ const LIGHT_FILES = ['app/globals.css'];
 const DARK_FILES = ['app/theme-dark.generated.css', 'app/theme-dark.css'];
 
 // ---- Renforcement des couleurs, selon le rôle (texte, trait, fond) ----
+const GRIS = 228; // teinte des gris neutres (très légèrement froide)
 const light = {
   text: ({ h, s, l }) => {
     if (l > 0.93) return null; // texte blanc des boutons
-    if (s < 0.4 && l > 0.25) return { h, s: s * 0.75, l: 0.14 + (l - 0.14) * 0.36 };
-    if (l > 0.4) return { h, s, l: l * 0.74 };
+    if (s < 0.45 && l > 0.2)
+      return l < 0.45
+        ? { h: GRIS, s: 0.03, l: 0.13 + (l - 0.13) * 0.3 } // essentiel : presque noir
+        : { h: GRIS, s: 0.03, l: 0.5 }; // secondaire : gris clair neutre
+    if (l > 0.3) return { h, s: Math.min(1, s * 1.05), l: Math.min(l, 0.5) * 0.8 };
     return null;
   },
-  line: ({ h, s, l }) => (l > 0.68 ? { h, s, l: Math.max(0.55, l - 0.22) } : null),
-  // Fonds teintés (fond de page, bandeaux, zones grisées) plus marqués ; le blanc reste blanc
-  bg: ({ h, s, l }) => (l > 0.88 && l < 0.995 ? { h, s: Math.min(1, s * 1.4), l: l - 0.05 } : null),
+  line: ({ h, s, l }) => {
+    if (s < 0.5 && l > 0.7) return { h: GRIS, s: 0.13, l: 0.82 };
+    return l > 0.75 ? { h, s, l: l - 0.1 } : null;
+  },
+  // Fonds : blanc cassé et gris clair neutres à la place des teintes lavande
+  bg: ({ s, l }) => {
+    if (l >= 0.999) return null;
+    if (l > 0.965) return { h: GRIS, s: 0.25, l: 0.972 };
+    if (l > 0.86 && s < 0.6) return { h: GRIS, s: 0.16, l: 0.945 };
+    return null;
+  },
 };
 const dark = {
   text: ({ h, s, l }) => {
     if (l < 0.12) return null; // texte sombre sur bouton clair
-    if (s < 0.45 && l < 0.82) return { h, s: s * 0.8, l: 0.84 - (0.82 - l) * 0.25 };
-    if (l < 0.75) return { h, s, l: Math.min(0.85, l * 1.18) };
+    if (s < 0.45)
+      return l > 0.6
+        ? { h, s: s * 0.3, l: 0.93 } // essentiel : presque blanc
+        : l > 0.25
+          ? { h, s: s * 0.3, l: 0.68 } // secondaire : gris clair
+          : null;
+    if (l < 0.75) return { h, s, l: Math.min(0.85, l * 1.15) };
     return null;
   },
-  line: ({ h, s, l }) => (l < 0.4 ? { h, s, l: Math.min(0.5, l + 0.13) } : null),
-  bg: ({ h, s, l }) => (l > 0.1 && l < 0.3 ? { h, s, l: l + 0.025 } : null),
+  line: ({ h, s, l }) =>
+    s < 0.5 && l < 0.4 ? { h, s: s * 0.5, l: Math.min(0.45, Math.max(0.34, l + 0.12)) } : null,
+  bg: () => null,
 };
 
 // Mode clair : zones à fond sombre (menu de gauche, bandeau Responsables, info-bulles des
