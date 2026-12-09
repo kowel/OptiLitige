@@ -977,3 +977,20 @@ test('Fenêtre : un clic commencé dedans et relâché dehors ne la ferme pas', 
   await page.mouse.click(10, 300);
   await expect(modal).toHaveCount(0);
 });
+
+test('Fiche du dossier : téléchargement en PDF, comme à l’impression', async ({ page }) => {
+  await start(page);
+  await view(page, 'Service Litige').click();
+  await page.getByRole('button', { name: /Dossiers litiges/ }).click();
+  await page.locator('tbody tr').nth(1).click();
+  await expect(page.getByRole('button', { name: 'Imprimer' })).toBeVisible();
+  const ref = (await page.locator('.eyebrow').first().textContent()).split('·')[0].trim();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Télécharger en PDF' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(new RegExp('^' + ref + ' - .+\.pdf$'));
+  const raw = (await import('node:fs')).readFileSync(await file.path()).toString('latin1');
+  expect(raw.startsWith('%PDF-1.4')).toBe(true);
+  expect(raw).toContain('(' + ref + ') Tj');
+  expect(raw).toMatch(/\/Logo \d+ 0 R/);
+});
