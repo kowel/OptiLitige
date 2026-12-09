@@ -62,7 +62,7 @@ test('La RC crée un litige ; l’alerte doublon apparaît pour une commande exi
   await expect(page.locator('tbody tr').first()).toContainText('Test UI : écran fissuré');
 });
 
-test('Circuit d’un avoir : demande RC, acceptation et émission par le service litige', async ({
+test('Circuit d’un avoir : demande RC puis validation par le service litige avec le n° ERP', async ({
   page,
 }) => {
   await start(page);
@@ -84,17 +84,15 @@ test('Circuit d’un avoir : demande RC, acceptation et émission par le service
   await form.getByLabel('Montant demandé (€)').fill('200');
   // Aucune validation par un responsable, quel que soit le montant
   await expect(form.getByText('un responsable doit valider')).toHaveCount(0);
-  await form.getByRole('button', { name: 'Envoyer la demande' }).click();
+  await form.getByRole('button', { name: 'Enregistrer la demande' }).click();
   const card = page.locator('.credit-card').first();
   await expect(card).toContainText('Demandé');
 
-  // Le service litige accepte puis enregistre l'avoir fait dans l'ERP
+  // Le service litige fait l'avoir dans l'ERP puis le valide avec son numéro (une seule étape)
   await role('Service Litige');
   await avoirs();
-  await card.getByRole('button', { name: 'Accepter' }).click();
-  await expect(card).toContainText('Accepté');
   await card.getByLabel('N° d’avoir (ERP)').fill('AV-UI-0001');
-  await card.getByRole('button', { name: 'Enregistrer l’avoir émis' }).click();
+  await card.getByRole('button', { name: 'Valider l’avoir' }).click();
   await expect(card).toContainText('Émis');
   await expect(card).toContainText('AV-UI-0001');
   // Résumé dans le traitement (partie 4), avec le numéro de l'ERP
@@ -143,9 +141,9 @@ test('Période personnalisée dans Analyses litiges', async ({ page }) => {
   await filter.getByLabel('Date de début').fill('2020-01-01');
   await filter.getByLabel('Date de fin').fill('2020-01-02');
   await expect(page.locator('.analytics-summary strong').first()).toHaveText('0');
-  await expect(page.locator('.stats-panel:not(.outcome-panel)')).toContainText(
-    'du 01/01/2020 au 02/01/2020',
-  );
+  await expect(
+    page.locator('.stats-panel').filter({ hasText: 'Statistiques par transporteur' }),
+  ).toContainText('du 01/01/2020 au 02/01/2020');
 });
 
 test('Analyses : les filtres enseigne et transporteur adaptent tout l’écran', async ({ page }) => {
@@ -269,17 +267,16 @@ test('Suivi de bout en bout, décision transporteur et expéditions', async ({ p
 
   // Statistiques : ratio litiges / expéditions (expéditions de démonstration)
   await page.getByRole('button', { name: 'Analyses litiges' }).click();
-  const stats = page.locator('.stats-panel:not(.outcome-panel)');
+  const stats = page.locator('.stats-panel').filter({ hasText: 'Statistiques par transporteur' });
   await expect(stats).toContainText('Litiges / expéditions (%)');
   await expect(stats).toContainText('Refusés par le transporteur (%)');
 
-  // Paramètres → Expéditions : saisie manuelle
+  // Paramètres → Expéditions : importées de Welcometrack (à régler en démonstration)
   await page.getByRole('button', { name: 'Paramètres' }).click();
   const shipments = page.locator('.shipment-settings');
-  await expect(shipments).toContainText('Connexion à l’outil d’expédition à finaliser');
-  await shipments.locator('input').first().fill('4321');
-  await shipments.getByRole('button', { name: 'Enregistrer les expéditions' }).click();
-  await expect(page.locator('.shipment-settings')).toContainText('Saisie manuelle');
+  await expect(shipments).toContainText('Import Welcometrack à régler');
+  await expect(shipments).toContainText('COLISSIMO');
+  await expect(shipments.getByRole('button', { name: 'Importer maintenant' })).toBeDisabled();
 });
 
 test('Tri des dossiers par date de déclaration', async ({ page }) => {
@@ -690,14 +687,13 @@ test('Relances transporteur : dates remplies seules, modifiables, « Relance fai
     return d.toISOString().slice(0, 10);
   });
   await expect(form.getByLabel('Prochaine relance')).toHaveValue(expected);
-  // Guide : mêmes étapes que le formulaire
+  // Guide en 5 étapes ; le traitement est rangé en volets
   await expect(page.locator('.treatment-guide li')).toHaveCount(5);
   await expect(page.locator('.panel.treatment h3')).toContainText([
-    '1. Statut et prise en charge',
-    '2. Réclamation au transporteur',
-    '3. Réponse du transporteur',
-    '4. Solution pour le client',
-    '5. Clôture',
+    'Conclusion et responsabilité',
+    'Côté transporteur',
+    'Côté client',
+    'Bilan et clôture',
   ]);
 });
 
