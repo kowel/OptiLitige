@@ -1,6 +1,14 @@
 // Parcours dans l'espace réel LOCAL (base de test de pnpm dev, connexion simulée « Seedy »).
 import { test, expect } from '@playwright/test';
 
+// Champs devenus obligatoires à la création : type de produit, type à l'ouverture, BT (Transport)
+async function fillRequired(form) {
+  await form.getByLabel('Type de produit *').selectOption('PC');
+  await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  const bt = form.getByLabel('BT (bon de transport) *');
+  if (await bt.count()) await bt.fill('BT-UI-' + Date.now());
+}
+
 async function signIn(page) {
   await page.goto('/signin-with-chatgpt?return_to=/');
   await page.locator('html[data-ready]').waitFor({ state: 'attached' });
@@ -20,6 +28,7 @@ test('Créer un dossier, ajouter une pièce jointe, la retrouver dans l’histor
   await form.getByLabel('Référence commande *').fill(order);
   await form.getByLabel('Montant concerné par le litige (€) *').fill('120');
   await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+  await fillRequired(form);
   // Photo jointe dès la création : envoyée juste après la création du dossier
   await form.locator('input[type=file][multiple]').setInputFiles({
     name: 'Photo colis.png',
@@ -45,10 +54,12 @@ test('Créer un dossier, ajouter une pièce jointe, la retrouver dans l’histor
   });
   await expect(page.locator('.attachment-list')).toContainText('Bon de livraison.pdf');
   await expect(page.locator('.attachment-list')).toContainText('Photo colis.png');
-  // Un format refusé affiche un message clair
-  await page
-    .locator('.attachments input[type=file]:not([capture])')
-    .setInputFiles({ name: 'piege.html', mimeType: 'text/html', buffer: Buffer.from('<b>x</b>') });
+  // Un format refusé (programme ou script) affiche un message clair
+  await page.locator('.attachments input[type=file]:not([capture])').setInputFiles({
+    name: 'piege.exe',
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from('MZ'),
+  });
   await expect(page.locator('.attachments .error')).toContainText('Format non accepté');
 
   await page.locator('.detail-tabs').getByRole('button', { name: 'Historique' }).click();
@@ -138,6 +149,7 @@ test('Échanges en direct : un commentaire écrit dans un onglet apparaît dans 
   await form.getByLabel('Référence commande *').fill(order);
   await form.getByLabel('Montant concerné par le litige (€) *').fill('50');
   await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+  await fillRequired(form);
   await form.getByRole('button', { name: /Créer/ }).click();
   await expect(page.getByText('Dossier créé').first()).toBeVisible();
   const openIt = async (p) => {
@@ -178,6 +190,7 @@ test('Échanges en direct entre deux postes (deux sessions séparées)', async (
   await form.getByLabel('Référence commande *').fill(order);
   await form.getByLabel('Montant concerné par le litige (€) *').fill('50');
   await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+  await fillRequired(form);
   await form.getByRole('button', { name: /Créer/ }).click();
   await expect(page.getByText('Dossier créé').first()).toBeVisible();
   const openIt = async (p) => {
@@ -212,6 +225,7 @@ test('Traitement : plusieurs enregistrements de suite sans quitter le dossier', 
   await form.getByLabel('Référence commande *').fill(order);
   await form.getByLabel('Montant concerné par le litige (€) *').fill('80');
   await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+  await fillRequired(form);
   await form.getByRole('button', { name: /Créer/ }).click();
   await page.getByLabel('Rechercher un dossier').fill(order);
   await page.locator('tbody tr').first().click();
@@ -232,9 +246,10 @@ test('Traitement : plusieurs enregistrements de suite sans quitter le dossier', 
   }
   await page.locator('.detail-tabs').getByRole('button', { name: 'Historique' }).click();
   await expect(page.locator('.timeline')).toContainText('Nouveau → Pris en charge');
+  // Enregistrements rapprochés du même agent : une seule ligne « Informations mises à jour »
   await expect(
     page.locator('.timeline li, .timeline > *').filter({ hasText: 'Informations mises à jour' }),
-  ).toHaveCount(2);
+  ).toHaveCount(1);
 });
 
 test('Contentieux : ajouter une pièce jointe à la fiche, la retrouver puis la supprimer', async ({
@@ -270,7 +285,8 @@ test('Contentieux : ajouter une pièce jointe à la fiche, la retrouver puis la 
   await sheet.getByRole('button', { name: 'Enregistrer' }).click();
   await page.locator('.ct-table tbody tr').filter({ hasText: order }).first().click();
   await expect(box.getByRole('link', { name: 'Courrier recommandé.pdf' })).toBeVisible();
-  page.once('dialog', (d) => d.accept());
   await box.getByRole('button', { name: 'Supprimer Courrier recommandé.pdf' }).click();
+  // Confirmation dans la fenêtre d'OptiLitige
+  await page.locator('.confirm-modal').getByRole('button', { name: 'Supprimer' }).click();
   await expect(box).toContainText('Aucune pièce jointe pour ce contentieux.');
 });

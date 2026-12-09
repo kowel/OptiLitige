@@ -104,6 +104,9 @@ import { DEFAULT_TRASH_SETTINGS } from './trash-settings.mjs';
 import { DEFAULT_REPEAT_ALERTS, normalizeRepeatAlerts, repeatInfo } from './repeat-customer.mjs';
 import AlertList from './alert-list';
 import PrintSheet from './print-sheet';
+import { downloadPdf } from './report-pdf.mjs';
+import { jpegFromUrl, recordPdf } from './record-pdf.mjs';
+import { recordPdfName, recordSheet } from './record-sheet.mjs';
 import ThemeToggle from './theme-toggle';
 import ThemeFavicon from './theme-favicon';
 import StatsTable from './stats-table';
@@ -202,6 +205,7 @@ import {
   Wrench,
   Timer,
   Printer,
+  FileDown,
   Trash2,
   Mail,
   Scale,
@@ -730,6 +734,8 @@ export default function App() {
     [busy, setBusy] = useState(false),
     // Fenêtre « Supprimer ce dossier ? » ouverte (admins)
     [askDelete, setAskDelete] = useState(false),
+    // Fiche PDF en préparation (logo et photos à convertir)
+    [pdfBusy, setPdfBusy] = useState(false),
     [notifications, setNotifications] = useState(false),
     [alertTab, setAlertTab] = useState(''),
     [adv, setAdv] = useState<AdvancedFilters>({ ...EMPTY_ADVANCED }),
@@ -3179,10 +3185,40 @@ export default function App() {
                     <button
                       type="button"
                       className="secondary print-btn"
-                      title="Ouvre l’impression : choisissez « Enregistrer au format PDF »"
+                      title="Imprimer la fiche complète du dossier"
                       onClick={() => window.print()}
                     >
-                      <Printer size={15} /> Fiche PDF
+                      <Printer size={15} /> Imprimer
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary print-btn pdf-btn"
+                      disabled={pdfBusy}
+                      title="Télécharger la fiche complète du dossier en PDF (même contenu qu’à l’impression)"
+                      onClick={async () => {
+                        // Fiche complète en PDF, comme à l'impression : logo et photos compris
+                        setPdfBusy(true);
+                        try {
+                          const sheet = recordSheet(r, { members: data.members, editor: me?.name });
+                          const [logo, ...photos] = await Promise.all([
+                            jpegFromUrl('/groupe-cybertek.png', { invert: true, max: 600 }),
+                            ...sheet.photos.map((p) => jpegFromUrl(p.url)),
+                          ]);
+                          downloadPdf(
+                            recordPdf(sheet, {
+                              logo,
+                              photos: photos.map((p, i) =>
+                                p ? { ...p, name: sheet.photos[i].name } : null,
+                              ),
+                            }),
+                            recordPdfName(r),
+                          );
+                        } finally {
+                          setPdfBusy(false);
+                        }
+                      }}
+                    >
+                      <FileDown size={15} /> {pdfBusy ? 'Préparation…' : 'Télécharger en PDF'}
                     </button>
                     {admin && (
                       <button

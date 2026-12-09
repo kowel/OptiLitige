@@ -12,6 +12,8 @@ export const FINAL_CLIENT_STAGES = [
   'Solution apportée',
   'Remboursement',
   'Avoir - nouvelle commande client',
+  // Demande du client refusée : le client a sa réponse
+  'Refus',
 ];
 
 /** Pose ou retire les dates de fin client et transporteur d'un dossier (modifié en place) */

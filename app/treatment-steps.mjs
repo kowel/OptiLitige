@@ -63,6 +63,7 @@ export function treatmentSteps(r) {
           'Avoir - nouvelle commande client',
           'Remboursement',
           'Produit reçu',
+          'Refus',
         ].includes(r?.clientStage),
     },
     {

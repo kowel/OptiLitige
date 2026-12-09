@@ -27,6 +27,9 @@ export default defineConfig({
   outputDir: 'outputs/playwright',
   webServer: {
     command: 'node scripts/serveur-tests.mjs',
+    // Démonstration activée : les tests de la démo l'utilisent, ceux de l'espace réel passent par
+    // son bouton « Accéder à mon espace réel »
+    env: { NEXT_PUBLIC_DEMO: '1' },
     url: 'http://127.0.0.1:5174',
     reuseExistingServer: false,
     timeout: 180_000,

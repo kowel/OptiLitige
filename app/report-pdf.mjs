@@ -50,7 +50,7 @@ function winAnsi(text) {
   return out;
 }
 // Chaîne PDF entre parenthèses, échappée
-const pdfString = (text) =>
+export const pdfString = (text) =>
   '(' +
   winAnsi(text)
     .map((b) =>
@@ -63,53 +63,50 @@ const pdfString = (text) =>
     .join('') +
   ')';
 
-// Largeurs Helvetica (pour 1000 unités) : chiffres et signes courants exacts, le reste estimé
-const WIDTHS = {
-  ' ': 278,
-  0: 556,
-  1: 556,
-  2: 556,
-  3: 556,
-  4: 556,
-  5: 556,
-  6: 556,
-  7: 556,
-  8: 556,
-  9: 556,
-  ',': 278,
-  '.': 278,
-  '%': 889,
+// Largeurs exactes des polices Helvetica et Helvetica-Bold (pour 1000 unités), caractères 32 à
+// 126 ; lettres accentuées : celles de la lettre de base ; quelques signes français en plus
+const AFM = (list) =>
+  Object.fromEntries(list.split(' ').map((w, i) => [String.fromCharCode(32 + i), +w]));
+const REGULAR = AFM(
+  '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584',
+);
+const BOLD = AFM(
+  '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584',
+);
+const EXTRA = {
   '€': 556,
-  '(': 333,
-  ')': 333,
   '·': 278,
-  '-': 333,
-  '/': 278,
-  ':': 278,
-  i: 222,
-  l: 222,
-  j: 222,
-  f: 278,
-  t: 278,
-  r: 333,
-  m: 833,
-  w: 722,
-  I: 278,
-  M: 833,
-  W: 944,
+  '…': 1000,
+  '’': 222,
+  '‘': 222,
+  '«': 556,
+  '»': 556,
+  '°': 400,
+  '—': 1000,
+  '–': 556,
+  œ: 944,
+  Œ: 1000,
+  æ: 889,
+  ' ': 278,
+  ' ': 278,
+};
+const charWidth = (ch, bold) => {
+  const table = bold ? BOLD : REGULAR;
+  if (table[ch] !== undefined) return table[ch];
+  if (EXTRA[ch] !== undefined) return EXTRA[ch] * (bold && ch === '’' ? 1.25 : 1);
+  const base = ch.normalize('NFD')[0];
+  return table[base] ?? 556;
 };
 export const textWidth = (text, size, bold = false) =>
-  [...String(text)].reduce((n, ch) => n + (WIDTHS[ch] ?? (/[A-Z]/.test(ch) ? 667 : 556)), 0) *
-  (size / 1000) *
-  (bold ? 1.05 : 1);
+  [...String(text)].reduce((n, ch) => n + charWidth(ch, bold), 0) * (size / 1000);
 
 // Coupe un texte en lignes qui tiennent dans la largeur donnée
-function wrap(text, size, width) {
+export function wrap(text, size, width, bold = false) {
   const lines = [];
   let line = '';
   for (const word of String(text).split(/\s+/)) {
     const next = line ? line + ' ' + word : word;
-    if (textWidth(next, size) > width && line) {
+    if (textWidth(next, size, bold) > width && line) {
       lines.push(line);
       line = word;
     } else line = next;
@@ -118,14 +115,14 @@ function wrap(text, size, width) {
   return lines;
 }
 // Raccourcit un texte trop long avec « … »
-function fit(text, size, width, bold) {
+export function fit(text, size, width, bold) {
   let t = String(text);
   if (textWidth(t, size, bold) <= width) return t;
   while (t.length > 1 && textWidth(t + '…', size, bold) > width) t = t.slice(0, -1);
   return t + '…';
 }
 
-const rgb = (hex) =>
+export const rgb = (hex) =>
   [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 const PURPLE = '#7160db',
   INK = '#1f1d2b',
