@@ -4,9 +4,8 @@ import './theme-dark.generated.css';
 import './theme-dark.css';
 // Variantes au choix (bouton Apparence) : sombre Minuit / Graphite, clair Violet / Ardoise
 import './theme-variants.generated.css';
-// Mode « Contraste renforcé » (bouton Apparence → Lisibilité), par-dessus chaque thème
-import './theme-contrast.generated.css';
-import './theme-contrast.css';
+// Mode « Contraste renforcé » retiré le 08/12/2026 le temps de trouver le bon rendu : ses fichiers
+// (theme-contrast.css et .generated.css) restent, ils ne sont simplement plus chargés.
 export const metadata = {
   title: 'OptiLitige • Litiges SAV',
   description: 'Votre espace de résolution des litiges SAV et transport.',

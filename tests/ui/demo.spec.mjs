@@ -957,3 +957,27 @@ test('Analyses litiges et Analyses contentieux (responsables)', async ({ page })
   expect(head).toBe('%PDF-1.4');
   await report.getByRole('button', { name: 'Fermer' }).click();
 });
+
+test('Fenêtre : un clic commencé dedans et relâché dehors ne la ferme pas', async ({ page }) => {
+  await start(page);
+  await view(page, 'Relation client').click();
+  await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
+  const modal = page.locator('.modal');
+  await expect(modal).toBeVisible();
+  // Appui dans le champ Objet, glisser jusqu'au voile, relâcher : la fenêtre reste
+  const field = modal.getByLabel('Objet du litige *');
+  await field.fill('Texte à sélectionner');
+  const box = await field.boundingBox();
+  await page.mouse.move(box.x + 20, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(10, 300, { steps: 5 });
+  await page.mouse.up();
+  await expect(modal).toBeVisible();
+  // Clic juste à côté de la zone blanche (marge de sécurité) : la fenêtre reste
+  const edge = await modal.boundingBox();
+  await page.mouse.click(edge.x - 12, edge.y + 200);
+  await expect(modal).toBeVisible();
+  // Clic franc sur le voile : la fenêtre se ferme
+  await page.mouse.click(10, 300);
+  await expect(modal).toHaveCount(0);
+});

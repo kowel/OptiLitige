@@ -239,6 +239,7 @@ import {
 } from './impatience.mjs';
 import MyData from './my-data';
 import DossierRecap from './dossier-recap';
+import { closeOnOverlay } from './overlay-close';
 
 // Pages permises à chaque rôle (menu de gauche et changement de rôle en démonstration)
 function pageAllowed(page: string, role: string) {
@@ -5781,9 +5782,9 @@ export default function App() {
       {modal && (
         <div
           className="modal-overlay"
-          onClick={() => {
+          {...closeOnOverlay(() => {
             if (!busy) setModal('');
-          }}
+          })}
         >
           <section
             className={
