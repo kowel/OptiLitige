@@ -27,6 +27,8 @@ export const clientStages = [
   // distingue le client qui repasse commande de celui qui veut être remboursé
   'Avoir - nouvelle commande client',
   'Remboursement',
+  // Demande du client refusée : c'est aussi une réponse finale (09/12/2026)
+  'Refus',
   'Solution apportée',
 ];
 // « Prochaine action client » : la colonne SharePoint « Assurer un suivi » était une case à
