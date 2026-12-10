@@ -6177,6 +6177,15 @@ export default function App() {
                         placeholder="CMD-…"
                       />
                     </label>
+                    <label>
+                      Numéro de facture
+                      <input
+                        maxLength={200}
+                        value={form.invoice || ''}
+                        onChange={(e) => setForm({ ...form, invoice: e.target.value })}
+                        placeholder="Facture de la commande"
+                      />
+                    </label>
                     {modal === 'new' && (
                       <div className="span2">
                         <RepeatCustomerBanner

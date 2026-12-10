@@ -91,6 +91,7 @@ export default function EditInfoForm({ record, lists, busy, onSave }: EditInfoFo
             step: '0.01',
           })}
           {input('customerAccount', 'Numéro de compte client', { maxLength: 60 })}
+          {input('invoice', 'Numéro de facture', { maxLength: 200 })}
           {input('customer', 'Nom du client', { maxLength: 150 })}
           {select('brand', 'Enseigne', lists.brands)}
           {f.brand === STORE_BRAND && select('store', 'Magasin', lists.stores)}

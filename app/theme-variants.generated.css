@@ -7936,6 +7936,12 @@
     color: #5d687f;
     background: #f4f5f8
 }
+:root[data-theme='light'][data-light='ardoise'] .credit-refs {
+    color: var(--muted)
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-refs b {
+    color: var(--ink)
+}
 :root[data-theme='light'][data-light='ardoise'] .dossier-recap-desc {
     background: #f8f8f9
 }
