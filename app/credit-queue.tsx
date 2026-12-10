@@ -105,8 +105,18 @@ export default function CreditQueue({
             </header>
             <p>
               <b>{r.title}</b>
-              {r.customerAccount ? ' · ' + r.customerAccount : ''}
-              {r.order && !String(r.title).includes(r.order) ? ' · commande ' + r.order : ''}
+            </p>
+            {/* Références à reprendre dans l'ERP pour faire l'avoir */}
+            <p className="credit-refs">
+              <span>
+                Compte client : <b>{r.customerAccount || '—'}</b>
+              </span>
+              <span>
+                Commande : <b>{r.order || '—'}</b>
+              </span>
+              <span>
+                Facture : <b>{r.invoice || '—'}</b>
+              </span>
             </p>
             <p className="muted">
               {(CREDIT_FAMILIES as Record<string, string>)[c.family]} · {c.reason} ·{' '}
