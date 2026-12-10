@@ -1,11 +1,30 @@
 'use client';
 import { useState } from 'react';
-import { ArrowUpRight, Receipt } from 'lucide-react';
+import { ArrowUpRight, Package, PackageOpen, Receipt, Truck } from 'lucide-react';
 import { CreditProcess, euros } from './credit-panel';
 import DossierRecap from './dossier-recap';
 import { CREDIT_FAMILIES, CREDIT_KINDS, CREDIT_STATUSES, openCredits } from './credit-requests.mjs';
 import { dateTime } from './datetime.mjs';
 import type { CreditRequest, CreditSettingsData, Dossier, Member } from './types';
+
+// Type d'avoir bien visible (10/12/2026) : une pastille de couleur par type
+const KIND_PILLS: Record<string, { label: string; Icon: typeof Package }> = {
+  total: { label: 'Avoir total', Icon: Package },
+  partial: { label: 'Avoir partiel', Icon: PackageOpen },
+  shipping: { label: 'Frais de port', Icon: Truck },
+};
+function KindPill({ kind }: { kind: string }) {
+  const k = KIND_PILLS[kind];
+  if (!k) return null;
+  return (
+    <span
+      className={'credit-kind-pill k-' + kind}
+      title={(CREDIT_KINDS as Record<string, string>)[kind]}
+    >
+      <k.Icon size={15} aria-hidden="true" /> {k.label}
+    </span>
+  );
+}
 
 interface CreditQueueProps {
   records: Dossier[];
@@ -90,6 +109,7 @@ export default function CreditQueue({
                 {(CREDIT_STATUSES as Record<string, string>)[c.status]}
               </span>
               <b>{euros(c.approvedAmount ?? c.amount)}</b>
+              <KindPill kind={c.kind} />
               <span className="credit-queue-links">
                 {/* Récapitulatif du dossier au survol, comme dans « Dossiers litiges » */}
                 <DossierRecap r={r} agent={agentName(r.assignee)} />
@@ -119,8 +139,8 @@ export default function CreditQueue({
               </span>
             </p>
             <p className="muted">
-              {(CREDIT_FAMILIES as Record<string, string>)[c.family]} · {c.reason} ·{' '}
-              {(CREDIT_KINDS as Record<string, string>)[c.kind]} · Imputation : {c.imputation}
+              {(CREDIT_FAMILIES as Record<string, string>)[c.family]} · {c.reason} · Imputation :{' '}
+              {c.imputation}
             </p>
             <p className="muted">
               Demandé par {c.requestedByName} le {dateTime(c.requestedAt)}

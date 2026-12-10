@@ -1296,6 +1296,12 @@
     background: #21523a;
     color: #9fe4c5
 }
+:root[data-theme='dark'] .credit-kind-pill.k-total {
+    background: #8a3844
+}
+:root[data-theme='dark'] .credit-kind-pill.k-partial {
+    background: #375086
+}
 :root[data-theme='dark'] .credit-comment {
     color: #c2b9cc
 }

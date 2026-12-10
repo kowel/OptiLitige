@@ -1298,6 +1298,12 @@
     background: #21523a;
     color: #9fe4c5
 }
+:root[data-theme='dark'] .credit-kind-pill.k-total {
+    background: #8a3844
+}
+:root[data-theme='dark'] .credit-kind-pill.k-partial {
+    background: #355d8e
+}
 :root[data-theme='dark'] .credit-comment {
     color: #b8bdcd
 }
@@ -3881,6 +3887,12 @@
 :root[data-theme='dark'][data-dark='graphite'] .credit-status.s-issued {
     background: #21523a;
     color: #9fe4c5
+}
+:root[data-theme='dark'][data-dark='graphite'] .credit-kind-pill.k-total {
+    background: #8a3844
+}
+:root[data-theme='dark'][data-dark='graphite'] .credit-kind-pill.k-partial {
+    background: #375086
 }
 :root[data-theme='dark'][data-dark='graphite'] .credit-comment {
     color: #c0c1c5
@@ -6732,6 +6744,19 @@
 :root[data-theme='light'][data-light='ardoise'] .credit-status.s-issued {
     background: #e3f5ec;
     color: #23744f
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-kind-pill {
+    color: #ffffff;
+    box-shadow: 0 1px 2px #1b1d222e
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-kind-pill.k-total {
+    background: #c2364a
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-kind-pill.k-partial {
+    background: #3849b8
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-kind-pill.k-shipping {
+    background: #0e8a73
 }
 :root[data-theme='light'][data-light='ardoise'] .credit-comment {
     color: #767a84
