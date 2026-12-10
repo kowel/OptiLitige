@@ -994,3 +994,44 @@ test('Fiche du dossier : téléchargement en PDF, comme à l’impression', asyn
   expect(raw).toContain('(' + ref + ') Tj');
   expect(raw).toMatch(/\/Logo \d+ 0 R/);
 });
+
+test('N° de facture à la création, repris dans « Avoirs à traiter » avec compte et commande', async ({
+  page,
+}) => {
+  await start(page);
+  await view(page, 'Relation client').click();
+  await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
+  const form = page.locator('form').filter({ hasText: 'Référence commande' });
+  await form.getByLabel('Objet du litige *').fill('Test UI facture');
+  await form.getByLabel('Numéro de compte client *').fill('C-UI-77');
+  await form.getByLabel('Référence commande *').fill('CMD-UI-FAC');
+  await form.getByLabel('Numéro de facture').fill('FAC-UI-0001');
+  await form.getByLabel('Montant concerné par le litige (€) *').fill('50');
+  await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+  await form.getByLabel('Type de produit *').selectOption('PC');
+  await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  const bt = form.getByLabel('BT (bon de transport) *');
+  if (await bt.count()) await bt.fill('BT-UI-FAC');
+  await form.getByRole('button', { name: /Créer/ }).click();
+  await page.getByRole('button', { name: /Dossiers litiges/ }).click();
+  await page.locator('tbody tr').filter({ hasText: 'Test UI facture' }).first().click();
+  await page
+    .locator('.detail-tabs')
+    .getByRole('button', { name: /^Avoirs/ })
+    .click();
+  await page.getByRole('button', { name: 'Demander un avoir' }).click();
+  const credit = page.locator('.credit-form');
+  await credit.getByLabel('Montant demandé (€)').fill('20');
+  await credit.getByRole('button', { name: 'Enregistrer la demande' }).click();
+  await expect(page.locator('.credit-card').first()).toContainText('Demandé');
+  await page.getByRole('button', { name: 'Retour aux dossiers' }).click();
+  await view(page, 'Service Litige').click();
+  await page
+    .locator('.sidebar nav')
+    .getByRole('button', { name: /Avoirs à traiter/ })
+    .click();
+  const card = page.locator('.credit-card').filter({ hasText: 'Test UI facture' });
+  await expect(card.locator('.credit-refs')).toContainText('Compte client : C-UI-77');
+  await expect(card.locator('.credit-refs')).toContainText('Commande : CMD-UI-FAC');
+  await expect(card.locator('.credit-refs')).toContainText('Facture : FAC-UI-0001');
+});

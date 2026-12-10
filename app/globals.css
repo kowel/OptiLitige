@@ -8185,6 +8185,19 @@ td.row-end {
   color: #5b45b0;
   background: #f3effd;
 }
+/* Avoirs à traiter : compte client, commande et facture de chaque demande */
+.credit-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.credit-refs b {
+  color: var(--ink);
+  font-weight: 650;
+}
 .credit-queue-links {
   margin-left: auto;
   display: inline-flex;

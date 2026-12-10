@@ -1354,7 +1354,10 @@ export async function POST(req: Request) {
         bt: String(x.bt || '').slice(0, 200),
         outcome: '',
         creditNumber: '',
-        invoice: '',
+        // N° de facture : facultatif à la création (10/12/2026)
+        invoice: String(x.invoice || '')
+          .trim()
+          .slice(0, 200),
         creditCreated: null,
         // Montant concerné par le litige, saisi à la création
         // (ancien format : le montant de commande, s'il est seul fourni)
