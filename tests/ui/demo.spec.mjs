@@ -1034,4 +1034,6 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   await expect(card.locator('.credit-refs')).toContainText('Compte client : C-UI-77');
   await expect(card.locator('.credit-refs')).toContainText('Commande : CMD-UI-FAC');
   await expect(card.locator('.credit-refs')).toContainText('Facture : FAC-UI-0001');
+  // Type d’avoir en pastille bien visible
+  await expect(card.locator('.credit-kind-pill')).toHaveText(/Avoir partiel/i);
 });
