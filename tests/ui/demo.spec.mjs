@@ -1030,7 +1030,14 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
     .locator('.sidebar nav')
     .getByRole('button', { name: /Avoirs à traiter/ })
     .click();
+  // 20 € : pas dans l’onglet « 1 000 € et plus » (ouvert par défaut), mais dans l’autre
   const card = page.locator('.credit-card').filter({ hasText: 'Test UI facture' });
+  await expect(page.getByRole('tab', { name: /1 000 € et plus/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(card).toHaveCount(0);
+  await page.getByRole('tab', { name: /Moins de 1 000 €/ }).click();
   await expect(card.locator('.credit-refs')).toContainText('Compte client : C-UI-77');
   await expect(card.locator('.credit-refs')).toContainText('Commande : CMD-UI-FAC');
   await expect(card.locator('.credit-refs')).toContainText('Facture : FAC-UI-0001');
