@@ -47,6 +47,14 @@ const FILTERS = [
   ['manager', 'Validation admin'],
 ] as const;
 
+// Deux onglets en haut (11/12/2026) : gros avoirs (1 000 € et plus) et les autres
+const BIG_CREDIT = 1000;
+const SIZE_TABS = [
+  ['big', '1 000 € et plus'],
+  ['small', 'Moins de 1 000 €'],
+] as const;
+const creditAmount = (c: CreditRequest) => Number(c.approvedAmount ?? c.amount ?? 0);
+
 // « Avoirs à traiter » (service litige, responsables, admins) : toutes les demandes en cours,
 // les plus anciennes d'abord, pour saisir les n° d'avoir de l'ERP en une fois (par exemple en
 // fin de semaine), sans ouvrir chaque dossier.
@@ -62,19 +70,39 @@ export default function CreditQueue({
   const agentName = (email?: string) =>
     email ? members.find((m) => m.email === email)?.name || email : '';
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('all');
+  const [size, setSize] = useState<(typeof SIZE_TABS)[number][0]>('big');
   const all = records
     .flatMap((r) => openCredits(r).map((c: CreditRequest) => ({ r, c })))
-    .sort((a, b) => String(a.c.requestedAt).localeCompare(String(b.c.requestedAt)));
-  const items = all.filter(({ c }) =>
-    filter === 'all'
-      ? true
-      : filter === 'manager'
-        ? c.status === 'manager'
-        : c.status !== 'manager',
-  );
-  const total = items.reduce((n, { c }) => n + Number(c.approvedAmount ?? c.amount ?? 0), 0);
+    .sort((a, b) => String(a.c.requestedAt).localeCompare(String(b.c.requestedAt)))
+    .filter(({ c }) =>
+      filter === 'all'
+        ? true
+        : filter === 'manager'
+          ? c.status === 'manager'
+          : c.status !== 'manager',
+    );
+  const bySize = {
+    big: all.filter(({ c }) => creditAmount(c) >= BIG_CREDIT),
+    small: all.filter(({ c }) => creditAmount(c) < BIG_CREDIT),
+  };
+  const items = bySize[size];
+  const total = items.reduce((n, { c }) => n + creditAmount(c), 0);
   return (
     <section className="panel credit-queue">
+      <div className="credit-size-tabs" role="tablist" aria-label="Montant des avoirs">
+        {SIZE_TABS.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={size === key}
+            className={size === key ? 'active' : ''}
+            onClick={() => setSize(key)}
+          >
+            {label} <span>{bySize[key].length}</span>
+          </button>
+        ))}
+      </div>
       <div className="credit-queue-head">
         <div>
           <h2>
@@ -100,7 +128,11 @@ export default function CreditQueue({
         </div>
       </div>
       {items.length === 0 ? (
-        <p className="muted">Aucune demande d’avoir en attente. Tout est à jour.</p>
+        <p className="muted">
+          {size === 'big'
+            ? 'Aucune demande d’avoir de 1 000 € ou plus en attente.'
+            : 'Aucune demande d’avoir de moins de 1 000 € en attente.'}
+        </p>
       ) : (
         items.map(({ r, c }) => (
           <article key={r.id + ':' + c.id} className={'credit-card s-' + c.status}>

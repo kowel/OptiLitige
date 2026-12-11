@@ -8209,6 +8209,42 @@ td.row-end {
   color: #5b45b0;
   background: #f3effd;
 }
+/* Avoirs à traiter : onglets « 1 000 € et plus » / « Moins de 1 000 € » */
+.credit-size-tabs {
+  display: flex;
+  gap: 26px;
+  margin: -6px -22px 4px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.credit-size-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 2px;
+  margin-bottom: -1px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8a789d;
+  border-bottom: 3px solid transparent;
+}
+.credit-size-tabs button.active {
+  color: #5b45b0;
+  border-color: #8e77d4;
+}
+.credit-size-tabs button span {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-align: center;
+  color: #6b5a87;
+  background: #efeaf8;
+}
+.credit-size-tabs button.active span {
+  color: #fff;
+  background: #8e77d4;
+}
 /* Avoirs à traiter : compte client, commande et facture de chaque demande */
 .credit-refs {
   display: flex;

@@ -2110,6 +2110,20 @@
     color: #aface4;
     background: #121931
 }
+:root[data-theme='dark'] .credit-size-tabs button {
+    color: #b8bdcd
+}
+:root[data-theme='dark'] .credit-size-tabs button.active {
+    color: #aface4;
+    border-color: #988fe0
+}
+:root[data-theme='dark'] .credit-size-tabs button span {
+    color: #c2c7d9;
+    background: #131a32
+}
+:root[data-theme='dark'] .credit-size-tabs button.active span {
+    background: #372e7c
+}
 :root[data-theme='dark'] .dossier-recap-desc {
     background: #141827
 }
@@ -4699,6 +4713,20 @@
     border-color: #9e8bda;
     color: #b1a6de;
     background: #27282d
+}
+:root[data-theme='dark'][data-dark='graphite'] .credit-size-tabs button {
+    color: #c0c1c5
+}
+:root[data-theme='dark'][data-dark='graphite'] .credit-size-tabs button.active {
+    color: #b1a6de;
+    border-color: #9e8bda
+}
+:root[data-theme='dark'][data-dark='graphite'] .credit-size-tabs button span {
+    color: #cbcbcf;
+    background: #28292e
+}
+:root[data-theme='dark'][data-dark='graphite'] .credit-size-tabs button.active span {
+    background: #413075
 }
 :root[data-theme='dark'][data-dark='graphite'] .dossier-recap-desc {
     background: #232327
@@ -7960,6 +7988,25 @@
     border-color: #6e79c3;
     color: #5d687f;
     background: #f4f5f8
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-size-tabs {
+    border-bottom: 1px solid var(--line)
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-size-tabs button {
+    color: #767a84;
+    border-bottom: 3px solid transparent
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-size-tabs button.active {
+    color: #5d687f;
+    border-color: #6e79c3
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-size-tabs button span {
+    color: #696d78;
+    background: #eff0f3
+}
+:root[data-theme='light'][data-light='ardoise'] .credit-size-tabs button.active span {
+    color: #fff;
+    background: #6e79c3
 }
 :root[data-theme='light'][data-light='ardoise'] .credit-refs {
     color: var(--muted)
