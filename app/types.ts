@@ -145,6 +145,8 @@ export interface Dossier {
   requesterEmail?: string;
   ticket?: string;
   bt?: string;
+  /** Plusieurs envois : BT des autres envois de la commande, non concernés par le litige */
+  btOther?: string;
   invoice?: string;
   type: string;
   description?: string;

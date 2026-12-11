@@ -1351,7 +1351,9 @@ export async function POST(req: Request) {
         requester: String(requester.name).slice(0, 200),
         requesterEmail: String(requester.email).toLowerCase(),
         ticket: String(x.ticket || '').slice(0, 200),
-        bt: String(x.bt || '').slice(0, 200),
+        // Plusieurs envois (11/12/2026) : BT concernés séparés par des virgules (app/bt-list.mjs)
+        bt: String(x.bt || '').slice(0, 500),
+        btOther: String(x.btOther || '').slice(0, 500),
         outcome: '',
         creditNumber: '',
         // N° de facture : facultatif à la création (10/12/2026)

@@ -2269,6 +2269,16 @@
     background: #151a29;
     color: #c3c6cf
 }
+:root[data-theme='dark'] .bt-list-label {
+    color: #b0b6cb
+}
+:root[data-theme='dark'] .bt-list-remove {
+    color: #b0b6cb
+}
+:root[data-theme='dark'] .bt-list-remove:hover {
+    background: #121931;
+    color: #aface4
+}
 :root[data-theme='dark'] .cost-summary div {
     border-bottom: 1px dashed #21283f
 }
@@ -4872,6 +4882,16 @@
 :root[data-theme='dark'][data-dark='graphite'] .lane-note {
     background: #252529;
     color: #c8c8ca
+}
+:root[data-theme='dark'][data-dark='graphite'] .bt-list-label {
+    color: #bbbbc0
+}
+:root[data-theme='dark'][data-dark='graphite'] .bt-list-remove {
+    color: #bbbbc0
+}
+:root[data-theme='dark'][data-dark='graphite'] .bt-list-remove:hover {
+    background: #27282d;
+    color: #b1a6de
 }
 :root[data-theme='dark'][data-dark='graphite'] .cost-summary div {
     border-bottom: 1px dashed #393940
@@ -8203,6 +8223,16 @@
 :root[data-theme='light'][data-light='ardoise'] .lane-note {
     background: #f3f4f5;
     color: #6a6c71
+}
+:root[data-theme='light'][data-light='ardoise'] .bt-list-label {
+    color: #81858f
+}
+:root[data-theme='light'][data-light='ardoise'] .bt-list-remove {
+    color: #81858f
+}
+:root[data-theme='light'][data-light='ardoise'] .bt-list-remove:hover {
+    background: #f4f5f8;
+    color: #5d687f
 }
 :root[data-theme='light'][data-light='ardoise'] .cost-summary div {
     border-bottom: 1px dashed #e7e8ea

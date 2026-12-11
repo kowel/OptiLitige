@@ -10,6 +10,7 @@ export const SEARCH_FIELDS = [
   'type',
   'ticket',
   'bt',
+  'btOther',
   'creditNumber',
   'invoice',
   'carrierCaseRef',
