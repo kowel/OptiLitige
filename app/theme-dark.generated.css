@@ -2267,6 +2267,16 @@
     background: #242a40;
     color: #c4c5ce
 }
+:root[data-theme='dark'] .bt-list-label {
+    color: #beb2c9
+}
+:root[data-theme='dark'] .bt-list-remove {
+    color: #beb2c9
+}
+:root[data-theme='dark'] .bt-list-remove:hover {
+    background: #2c1f4d;
+    color: #b1a6de
+}
 :root[data-theme='dark'] .cost-summary div {
     border-bottom: 1px dashed #383863
 }

@@ -98,7 +98,8 @@ export default function EditInfoForm({ record, lists, busy, onSave }: EditInfoFo
           {select('productType', 'Type de produit', lists.products)}
           {input('productRef', 'Référence produit', { maxLength: 200 })}
           {input('ticket', 'Numéro de ticket', { maxLength: 200 })}
-          {input('bt', 'BT', { maxLength: 200 })}
+          {input('bt', 'BT concernés', { maxLength: 500 })}
+          {input('btOther', 'BT non concernés', { maxLength: 500 })}
           {input('requester', 'Demandeur', { maxLength: 200 })}
           {select('origin', 'Origine', ['Transport', 'Interne'])}
           {f.origin === 'Transport' && select('carrier', 'Transporteur', lists.carriers, false)}

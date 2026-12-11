@@ -39,6 +39,8 @@ import { invitationMail } from './invitation.mjs';
 import { DEFAULT_TRACKING_LINKS, normalizeTrackingLinks } from './parcel-tracking.mjs';
 import EditInfoForm from './edit-info-form';
 import BrandName, { brandKey } from './brand-name';
+import BtListField from './bt-fields';
+import { formBts } from './bt-list.mjs';
 import ListEditor from './list-editor';
 import { ChartPrefsContext } from './chart-formats';
 import IdleLogout from './idle-logout';
@@ -276,6 +278,10 @@ const SIGN_IN_REDIRECT_KEY = 'optilitige-signin-redirect';
 type NewDossierForm = Omit<Partial<Dossier>, 'amount' | 'disputeValue'> & {
   amount?: number | string;
   disputeValue?: number | string;
+  /** Plusieurs envois pour la commande : BT concernés et non concernés, un par un */
+  multiBt?: boolean;
+  btList?: string[];
+  btOtherList?: string[];
 };
 // Formulaire de traitement d'un dossier : champs du dossier (montants tels que saisis) et
 // qualification de clôture ou motif de réouverture
@@ -3343,6 +3349,8 @@ export default function App() {
                             ['Commande', r.order || '—'],
                             ['N° de transport (BT)', r.bt || '—'],
                             ['Ticket', r.ticket || '—'],
+                            // Plusieurs envois : les BT des envois non concernés par le litige
+                            ...(r.btOther ? [['BT non concernés', r.btOther]] : []),
                             ['Type de produit', r.productType || 'Non renseigné'],
                             ['Référence produit', r.productRef || '—'],
                             [
@@ -6030,7 +6038,10 @@ export default function App() {
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault();
-                    if (await action({ action: 'create', record: form })) {
+                    // Plusieurs envois : listes de BT → champs « bt » et « btOther »
+                    const { multiBt: _multi, btList: _list, btOtherList: _other, ...fields } = form;
+                    const record = { ...fields, ...formBts(form) };
+                    if (await action({ action: 'create', record })) {
                       setModal('');
                       setPage('dossiers');
                       setFilter('Tous');
@@ -6276,22 +6287,63 @@ export default function App() {
                         </select>
                       </label>
                     )}
-                    <label className="span2">
-                      {/* Obligatoire pour un litige Transport (faute présumée du transporteur) */}
-                      BT (bon de transport){form.origin === 'Transport' ? ' *' : ''}
+                    {/* Plusieurs envois pour la commande (11/12/2026) */}
+                    <label className="check-line span2">
                       <input
-                        required={form.origin === 'Transport'}
-                        maxLength={200}
-                        value={form.bt || ''}
-                        onChange={(e) => setForm({ ...form, bt: e.target.value })}
+                        type="checkbox"
+                        checked={!!form.multiBt}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            multiBt: e.target.checked,
+                            // Le BT déjà saisi devient le premier BT concerné
+                            btList: form.btList?.length ? form.btList : [form.bt || ''],
+                            btOtherList: form.btOtherList?.length ? form.btOtherList : [''],
+                          })
+                        }
                       />
-                      {form.origin === 'Transport' && (
-                        <small className="field-note">
-                          Obligatoire pour un litige Transport : il sert à la réclamation et au
-                          suivi du colis.
-                        </small>
-                      )}
+                      La commande a plusieurs envois (plusieurs bons de transport)
                     </label>
+                    {form.multiBt ? (
+                      <>
+                        <BtListField
+                          label="BT concernés par le litige"
+                          values={form.btList || []}
+                          required={form.origin === 'Transport'}
+                          addLabel="Ajouter un BT concerné"
+                          note={
+                            form.origin === 'Transport'
+                              ? 'Au moins un BT concerné pour un litige Transport : ils servent à la réclamation et au suivi des colis.'
+                              : undefined
+                          }
+                          onChange={(btList) => setForm({ ...form, btList })}
+                        />
+                        <BtListField
+                          label="BT non concernés"
+                          values={form.btOtherList || []}
+                          addLabel="Ajouter un BT non concerné"
+                          note="Les autres envois de la commande, arrivés sans problème : pour information."
+                          onChange={(btOtherList) => setForm({ ...form, btOtherList })}
+                        />
+                      </>
+                    ) : (
+                      <label className="span2">
+                        {/* Obligatoire pour un litige Transport (faute présumée du transporteur) */}
+                        BT (bon de transport){form.origin === 'Transport' ? ' *' : ''}
+                        <input
+                          required={form.origin === 'Transport'}
+                          maxLength={200}
+                          value={form.bt || ''}
+                          onChange={(e) => setForm({ ...form, bt: e.target.value })}
+                        />
+                        {form.origin === 'Transport' && (
+                          <small className="field-note">
+                            Obligatoire pour un litige Transport : il sert à la réclamation et au
+                            suivi du colis.
+                          </small>
+                        )}
+                      </label>
+                    )}
                     <label className="span2">
                       Description et éléments du client *
                       <textarea
