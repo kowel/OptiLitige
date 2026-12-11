@@ -1072,3 +1072,38 @@ test('Plusieurs envois : BT concernés et non concernés saisis à la création,
   await expect(info).toContainText('BT non concernés');
   await expect(info).toContainText('6A333333333');
 });
+
+test('Bons de transport : la RC et le SAV en notent, chacun ne retire que les siens', async ({
+  page,
+}) => {
+  await start(page);
+  await page.getByRole('button', { name: 'Dossiers litiges' }).click();
+  await page.locator('tbody tr').first().click();
+  const role = (name) =>
+    page.locator('.detail-role-switcher').getByRole('button', { name, exact: true }).click();
+  const tab = () =>
+    page
+      .locator('.detail-tabs')
+      .getByRole('button', { name: /^Bons de transport/ })
+      .click();
+  const vouchers = page.locator('.vouchers');
+
+  await role('Relation client');
+  await tab();
+  await vouchers.getByLabel('N° du bon de transport').fill('RC-UI-1');
+  await vouchers.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(vouchers.locator('.voucher-list')).toContainText('RC-UI-1');
+  await expect(vouchers.getByRole('button', { name: 'Retirer le bon RC-UI-1' })).toBeVisible();
+
+  await role('SAV');
+  await tab();
+  await vouchers.getByLabel('N° du bon de transport').fill('SAV-UI-1');
+  await vouchers.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(vouchers.locator('.voucher-list')).toContainText('SAV-UI-1');
+  // Démonstration : RC et SAV partagent la même adresse fictive, le bouton reste donc visible
+  // pour les deux bons ; la règle par auteur est vérifiée dans tests/transport-vouchers.test.mjs.
+
+  await role('Service Litige');
+  await tab();
+  await expect(vouchers.getByRole('button', { name: 'Retirer le bon SAV-UI-1' })).toBeVisible();
+});

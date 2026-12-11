@@ -2,10 +2,11 @@
 // Partagé par l'API (app/api/data/route.ts), la démonstration (app/page.tsx), l'onglet
 // « Bons de transport » (app/transport-vouchers.tsx), Analyses litiges et les tests.
 //
-// Le Service Litige (et les rôles qui traitent les dossiers) ajoute une ou plusieurs lignes
-// (n° du bon) ou en retire une. Chaque ajout ou retrait est noté dans l'historique.
+// Tous les services (RC et SAV compris depuis le 11/12/2026) ajoutent une ou plusieurs lignes
+// (n° du bon). Le Service Litige, les Responsables et les Admins retirent n'importe quel bon ;
+// RC et SAV seulement ceux qu'ils ont notés. Chaque ajout ou retrait est noté dans l'historique.
 
-import { treatsDisputes } from './roles.mjs';
+import { notesVouchers, removesVoucher } from './roles.mjs';
 
 export const MAX_VOUCHERS_PER_RECORD = 50;
 export const MAX_VOUCHER_LENGTH = 60;
@@ -22,8 +23,8 @@ export function cleanVoucherNumber(value) {
  * (modifié sur place). Renvoie { error, status } en cas de refus, sinon { message }.
  */
 export function applyVoucherAction(r, b, member, now, newId = () => crypto.randomUUID()) {
-  if (!treatsDisputes(member.role))
-    return { error: 'Bons de transport réservés au service litige.', status: 403 };
+  if (!notesVouchers(member.role))
+    return { error: 'Bons de transport non autorisés pour ce rôle.', status: 403 };
   const list = Array.isArray(r.transportVouchers) ? [...r.transportVouchers] : [];
   r.history = r.history || [];
   if (b.action === 'voucher-add') {
@@ -67,6 +68,11 @@ export function applyVoucherAction(r, b, member, now, newId = () => crypto.rando
   if (b.action === 'voucher-delete') {
     const gone = list.find((v) => v.id === b.voucherId);
     if (!gone) return { error: 'Bon de transport introuvable. Actualisez la page.', status: 404 };
+    if (!removesVoucher(member, gone))
+      return {
+        error: 'Seul le service litige peut retirer un bon noté par quelqu’un d’autre.',
+        status: 403,
+      };
     r.transportVouchers = list.filter((v) => v.id !== gone.id);
     r.history.push({
       date: now,

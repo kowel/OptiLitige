@@ -232,6 +232,7 @@ import {
   closesDisputes,
   createsDisputes,
   isAdmin,
+  notesVouchers,
   seesAnalytics,
   treatsDisputes,
 } from './roles.mjs';
@@ -3586,13 +3587,15 @@ export default function App() {
                             <p>
                               Notez ici les bons de transport utilisés pour solutionner le client
                               (renvoi, échange…). « Ajouter une ligne » pour en saisir plusieurs,
-                              puis « Enregistrer ». Leur nombre apparaît dans Analyses litiges.
+                              puis « Enregistrer ». Tous les services peuvent en noter ; RC et SAV
+                              ne retirent que les leurs. Leur nombre apparaît dans Analyses litiges.
                             </p>
                           </HelpTip>
                           <TransportVouchers
                             key={r.id}
                             record={r}
-                            canEdit={canEdit}
+                            canEdit={notesVouchers(demo ? view : me.role)}
+                            member={{ email: me.email, role: demo ? view : me.role }}
                             busy={busy}
                             onAction={(payload) =>
                               action({ ...payload, id: r.id } as ActionPayload)
@@ -3707,7 +3710,7 @@ export default function App() {
                           ? 'Vous pouvez modifier et enregistrer le traitement de ce dossier.'
                           : demo
                             ? 'Cette vue consulte le traitement, peut clôturer le dossier (« Clôturer le dossier ») et demander un avoir (onglet Avoirs). Choisissez Service Litige, Responsable ou Admin ci-dessous pour tester le reste du traitement.'
-                            : 'Le traitement et les montants sont réservés au Service Litige, aux Responsables et aux Admins. Vous pouvez compléter le suivi client et les commentaires, demander un avoir (onglet Avoirs) et clôturer le dossier (« Clôturer le dossier »).'}
+                            : 'Le traitement et les montants sont réservés au Service Litige, aux Responsables et aux Admins. Vous pouvez compléter le suivi client et les commentaires, demander un avoir (onglet Avoirs), noter des bons de transport et clôturer le dossier (« Clôturer le dossier »).'}
                       </p>
                       {demo && (
                         <div

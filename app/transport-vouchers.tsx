@@ -4,18 +4,22 @@
 import { useState } from 'react';
 import { Plus, Trash2, Truck, X } from 'lucide-react';
 import { useConfirm } from './confirm-dialog';
+import { removesVoucher } from './roles.mjs';
 import { dateTime } from './datetime.mjs';
 import { MAX_VOUCHER_LENGTH, cleanVoucherNumber } from './transport-vouchers.mjs';
 import type { Dossier } from './types';
 
 interface Props {
   record: Dossier;
+  /** Peut noter des bons (tous les services) */
   canEdit: boolean;
+  /** Personne connectée : retire tous les bons (service litige) ou seulement les siens (RC, SAV) */
+  member: { email: string; role: string };
   busy: boolean;
   onAction: (payload: { action: string } & Record<string, unknown>) => Promise<boolean>;
 }
 
-export default function TransportVouchers({ record, canEdit, busy, onAction }: Props) {
+export default function TransportVouchers({ record, canEdit, member, busy, onAction }: Props) {
   const vouchers = record.transportVouchers || [];
   // Lignes à remplir ; « + » en ajoute une
   const [lines, setLines] = useState<string[]>(['']);
@@ -55,7 +59,7 @@ export default function TransportVouchers({ record, canEdit, busy, onAction }: P
                   Noté par {v.author} le {dateTime(v.date)}
                 </small>
               </div>
-              {canEdit && (
+              {canEdit && removesVoucher(member, v) && (
                 <button
                   type="button"
                   aria-label={'Retirer le bon ' + v.number}
