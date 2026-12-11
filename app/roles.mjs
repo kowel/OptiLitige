@@ -14,6 +14,19 @@ export const isAdmin = (role) => role === 'Admin';
 /** Traite les litiges (traitement, transporteur, montants, avoirs) */
 export const treatsDisputes = (role) => ['Service Litige', 'Responsable', 'Admin'].includes(role);
 
+/**
+ * Note des bons de transport (onglet « Bons de transport ») : tous les services depuis le
+ * 11/12/2026. RC et SAV ne retirent que les bons qu'ils ont notés eux-mêmes.
+ */
+export const notesVouchers = (role) => ROLES.includes(role);
+
+/** Peut retirer ce bon de transport : services qui traitent les litiges, ou son auteur */
+export const removesVoucher = (member, voucher) =>
+  treatsDisputes(member?.role) ||
+  (notesVouchers(member?.role) &&
+    !!voucher?.email &&
+    String(voucher.email).toLowerCase() === String(member?.email || '').toLowerCase());
+
 /** Peut clôturer un dossier (fenêtre « Clôturer ») : tous les services depuis le 01/12/2026 */
 export const closesDisputes = (role) => ROLES.includes(role);
 
