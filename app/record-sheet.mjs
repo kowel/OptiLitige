@@ -82,6 +82,7 @@ export function recordSheet(r, { members = [], editor = '', now = new Date() } =
           ['Référence produit', r.productRef],
           ['N° de ticket', r.ticket],
           ['BT', r.bt],
+          ['BT non concernés', r.btOther],
           ['N° de facture', r.invoice],
         ]),
       },

@@ -8921,6 +8921,51 @@ td.row-end {
   color: #6f7085;
   font-size: 12.5px;
 }
+/* Création d'un litige : plusieurs BT saisis un par un (app/bt-fields.tsx) */
+.bt-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+.bt-list-label {
+  font-size: 12px;
+  color: #9885a9;
+}
+.bt-list-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.bt-list-row input {
+  flex: 1;
+  min-width: 0;
+}
+.bt-list-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #9885a9;
+}
+.bt-list-remove:hover {
+  background: #f3effd;
+  color: #5b45b0;
+}
+/* Case à cocher et son texte sur une ligne, aussi dans les fenêtres */
+.modal label.check-line {
+  flex-direction: row;
+  align-items: center;
+  font-size: 13px;
+}
+.bt-list-add {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
 .check-line {
   display: flex !important;
   gap: 8px;

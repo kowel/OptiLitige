@@ -1044,3 +1044,31 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   // Type d’avoir en pastille bien visible
   await expect(card.locator('.credit-kind-pill')).toHaveText(/Avoir partiel/i);
 });
+
+test('Plusieurs envois : BT concernés et non concernés saisis à la création, repris dans la fiche', async ({
+  page,
+}) => {
+  await start(page);
+  await view(page, 'Relation client').click();
+  await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
+  const form = page.locator('form').filter({ hasText: 'Référence commande' });
+  await form.getByLabel('Objet du litige *').fill('Test UI plusieurs BT');
+  await form.getByLabel('Numéro de compte client *').fill('C-UI-88');
+  await form.getByLabel('Référence commande *').fill('CMD-UI-BT');
+  await form.getByLabel('Montant concerné par le litige (€) *').fill('80');
+  await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+  await form.getByLabel('Type de produit *').selectOption('PC');
+  await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  await form.getByLabel('La commande a plusieurs envois').check();
+  await form.getByLabel('BT concernés par le litige 1').fill('6A111111111');
+  await form.getByRole('button', { name: 'Ajouter un BT concerné' }).click();
+  await form.getByLabel('BT concernés par le litige 2').fill('6A222222222');
+  await form.getByLabel('BT non concernés 1').fill('6A333333333');
+  await form.getByRole('button', { name: /Créer/ }).click();
+  await page.getByRole('button', { name: /Dossiers litiges/ }).click();
+  await page.locator('tbody tr').filter({ hasText: 'Test UI plusieurs BT' }).first().click();
+  const info = page.locator('.info-grid');
+  await expect(info).toContainText('6A111111111, 6A222222222');
+  await expect(info).toContainText('BT non concernés');
+  await expect(info).toContainText('6A333333333');
+});
