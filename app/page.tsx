@@ -112,6 +112,7 @@ import { jpegFromUrl, recordPdf } from './record-pdf.mjs';
 import { recordPdfName, recordSheet } from './record-sheet.mjs';
 import ThemeToggle from './theme-toggle';
 import ChristmasLayer from './christmas';
+import BulleLayer from './bulle';
 import ThemeFavicon from './theme-favicon';
 import StatsTable from './stats-table';
 import CarrierCostPanel from './carrier-cost-panel';
@@ -2520,6 +2521,8 @@ export default function App() {
     <div className="shell">
       {/* Décorations de Noël (1er décembre - 6 janvier, désactivables dans Apparence) */}
       <ChristmasLayer />
+      {/* Thème « Bulle » : réservé à une personne (app/bulle.mjs) */}
+      <BulleLayer email={me.email} name={me.name} />
       <aside className="sidebar">
         <a
           className="brand"
@@ -2699,7 +2702,7 @@ export default function App() {
                 })}
               </span>
               <span className="divider" />
-              <ThemeToggle />
+              <ThemeToggle email={me.email} />
               <button
                 className="icon-btn"
                 aria-label="Notifications"

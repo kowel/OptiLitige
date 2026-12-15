@@ -1,7 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Snowflake, Sun } from 'lucide-react';
+import {
+  Check,
+  Heart,
+  Monitor,
+  Moon,
+  PanelLeft,
+  PanelLeftClose,
+  Snowflake,
+  Sun,
+} from 'lucide-react';
 import { useNoel } from './christmas';
+import { useBulle } from './bulle';
 
 // Bouton Apparence (en haut à droite) : mode Clair / Sombre / Auto, et pour chaque mode la
 // variante préférée de l'agent (clair Violet ou Ardoise, sombre Minuit ou Graphite).
@@ -155,13 +165,15 @@ function Swatch({ colors }: { colors: string[] }) {
   );
 }
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ email }: { email?: string }) {
   // Rien tant que les choix enregistrés ne sont pas lus (le thème est déjà appliqué par
   // layout.tsx) : appliquer les valeurs par défaut en attendant ferait un aller-retour au chargement
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [open, setOpen] = useState(false);
   // Décorations de Noël : réglage affiché pendant la saison seulement
   const noel = useNoel();
+  // Thème « Bulle » : réglage affiché à la seule personne à qui il est réservé
+  const bulle = useBulle(email);
   const box = useRef<HTMLSpanElement>(null);
   const current: Prefs = prefs ?? {
     mode: 'auto',
@@ -336,6 +348,27 @@ export default function ThemeToggle() {
                   <small>Neige, guirlande et traîneau, jusqu’au 6 janvier</small>
                 </span>
                 {noel.on && <Check size={15} />}
+              </button>
+            </>
+          )}
+          {bulle.owner && (
+            <>
+              <span className="appearance-title">Rien que pour vous</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={bulle.on}
+                className={'appearance-option' + (bulle.on ? ' active' : '')}
+                onClick={() => bulle.set(!bulle.on)}
+              >
+                <span className="appearance-layout-icon" aria-hidden="true">
+                  <Heart size={17} />
+                </span>
+                <span>
+                  <b>Thème Bulle</b>
+                  <small>Notes roses et une petite boule qui chante</small>
+                </span>
+                {bulle.on && <Check size={15} />}
               </button>
             </>
           )}
