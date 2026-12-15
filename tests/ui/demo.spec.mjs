@@ -1107,3 +1107,30 @@ test('Bons de transport : la RC et le SAV en notent, chacun ne retire que les si
   await tab();
   await expect(vouchers.getByRole('button', { name: 'Retirer le bon SAV-UI-1' })).toBeVisible();
 });
+
+test('Création : la saisie est gardée même en envoyant le formulaire avec Entrée', async ({
+  page,
+}) => {
+  await start(page);
+  await view(page, 'Relation client').click();
+  await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
+  const form = page.locator('form').filter({ hasText: 'Référence commande' });
+  await form.getByLabel('Numéro de compte client *').fill('C-UI-77');
+  await form.getByLabel('Référence commande *').fill('CMD-UI-ENTREE');
+  await form.getByLabel('Montant concerné par le litige (€) *').fill('42');
+  await form.getByLabel('Description et éléments du client *').fill('Texte tapé puis envoyé.');
+  await form.getByLabel('Type de produit *').selectOption('PC');
+  await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  const bt = form.getByLabel('BT (bon de transport) *');
+  if (await bt.count()) await bt.fill('BT-UI-ENTREE');
+  // Dernier champ rempli puis Entrée tout de suite, sans quitter le champ
+  const title = form.getByLabel('Objet du litige *');
+  await title.fill('Test UI envoi par Entrée');
+  await title.press('Enter');
+  await expect(page.getByText('Dossier créé et transmis').first()).toBeVisible();
+  await page.getByRole('button', { name: /Dossiers litiges/ }).click();
+  const row = page.locator('tbody tr').filter({ hasText: 'Test UI envoi par Entrée' }).first();
+  await row.click();
+  await expect(page.getByText('Texte tapé puis envoyé.').first()).toBeVisible();
+  await expect(page.locator('.info-grid')).toContainText('CMD-UI-ENTREE');
+});
