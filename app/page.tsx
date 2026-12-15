@@ -447,7 +447,7 @@ function demoContentieux(): Contentieux[] {
       kind: 'Signal Conso (DGCCRF)',
       status: 'À traiter',
       customerAccount: 'C102938',
-      order: 'CMD-84739',
+      order: '1084739',
       amount: 2450,
       subject: 'Transporteur',
       subSubject: 'Colis livré non reçu',
@@ -462,7 +462,7 @@ function demoContentieux(): Contentieux[] {
       status: 'Répondu',
       brand: 'GROSBILL',
       customerAccount: 'C102938',
-      order: 'CMD-70011',
+      order: '1070011',
       amount: 349.9,
       subject: 'Rétractation',
       subSubject: 'Remboursement retardé / hors délai',
@@ -477,7 +477,7 @@ function demoContentieux(): Contentieux[] {
       kind: 'Réclamation PayPal',
       status: 'À traiter',
       customerAccount: 'C554410',
-      order: 'CMD-84700',
+      order: '1084700',
       amount: 329,
       subject: 'Transporteur',
       subSubject: 'Colis endommagé',
@@ -493,7 +493,7 @@ function demoContentieux(): Contentieux[] {
       status: 'Clos',
       customerAccount: 'C887766',
       // Relié à un dossier résolu indemnisé par le transporteur (80 €) : perte réelle déduite
-      order: 'CMD-84687',
+      order: '1084687',
       dossierId: 'demo-5',
       dossierRef: 'LIT-2026-1279',
       productRef: 'PDT-106290',
@@ -572,7 +572,7 @@ function fixtures() {
         'Arthur Roux',
         'Sarah David',
       ][i],
-      order: 'CMD-' + (84752 - i * 13),
+      order: String(1084752 - i * 13),
       amount: [1899, 2450, 879, 1699, 329, 149, 2199, 1390, 89, 399, 549, 1199][i],
       origin: i % 3 === 0 ? 'Interne' : 'Transport',
       carrier: i % 3 === 0 ? '—' : carriers[i % carriers.length],
@@ -2924,10 +2924,11 @@ export default function App() {
                           priority: 'Normale',
                           // Type à l'ouverture et type de produit : à choisir (pas de valeur par défaut)
                           type: '',
-                          brand: data.catalogs?.brands[0] || brands[0],
+                          // Enseigne et transporteur : à choisir aussi (plus de présélection, 15/12/2026)
+                          brand: '',
                           productType: '',
                           disputeValue: '',
-                          carrier: 'COLISSIMO',
+                          carrier: '',
                           // Demandeur : l'agent connecté par défaut (modifiable)
                           requester: me.name,
                           requesterEmail: me.email,
@@ -6106,6 +6107,7 @@ export default function App() {
                           })
                         }
                       >
+                        <option value="">Choisir l’enseigne…</option>
                         {(data.catalogs?.brands || brands).map((s: string) => (
                           <option key={s}>{s}</option>
                         ))}
@@ -6187,9 +6189,13 @@ export default function App() {
                       Référence commande *
                       <FastInput
                         required
+                        inputMode="numeric"
+                        pattern="[0-9]{7}"
+                        maxLength={7}
+                        title="7 chiffres"
                         value={form.order || ''}
                         onValue={(v) => setForm((f) => ({ ...f, order: v }))}
-                        placeholder="CMD-…"
+                        placeholder="7 chiffres, ex. : 1234567"
                       />
                     </label>
                     <label>
@@ -6282,11 +6288,13 @@ export default function App() {
                     </label>
                     {form.origin === 'Transport' && (
                       <label className="span2">
-                        Transporteur
+                        Transporteur *
                         <select
-                          value={form.carrier}
+                          required
+                          value={form.carrier || ''}
                           onChange={(e) => setForm({ ...form, carrier: e.target.value })}
                         >
+                          <option value="">Choisir le transporteur…</option>
                           {(data.catalogs?.carriers || carriers).map((s: string) => (
                             <option key={s}>{s}</option>
                           ))}

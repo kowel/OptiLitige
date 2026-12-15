@@ -44,9 +44,11 @@ test('API locale : identité, création, transitions, commentaires et import san
       title: 'Test API local',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-TEST',
+      order: '9000001',
       amount: 1299.9,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
@@ -68,7 +70,7 @@ test('API locale : identité, création, transitions, commentaires et import san
       title: 'Demandeur inconnu',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-REQ',
+      order: '9000002',
       amount: 1,
       origin: 'Interne',
       type: 'Inversion',
@@ -85,7 +87,7 @@ test('API locale : identité, création, transitions, commentaires et import san
     title: 'Litige magasin',
     customer: 'Fictif',
     customerAccount: 'C-TEST',
-    order: 'LOCAL-MAG',
+    order: '9000003',
     amount: 1,
     origin: 'Interne',
     type: 'Inversion',
@@ -209,6 +211,8 @@ test('API locale : identité, création, transitions, commentaires et import san
     title: 'Test import serveur',
     status: 'Résolu',
     origin: 'Transport',
+
+    carrier: 'COLISSIMO',
     type: 'Inversion',
     created: '2025-08-21T00:00:00.000Z',
     closed: '2025-08-24T00:00:00.000Z',
@@ -502,7 +506,7 @@ test('API locale : délais (SLA) et rôle SAV', async () => {
       title: 'Test SLA',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-SLA',
+      order: '9000004',
       amount: 1,
       origin: 'Interne',
       type: 'Inversion',
@@ -533,7 +537,7 @@ test('API locale : notifications par catégorie (attribution, lecture)', async (
       title: 'Test attribution',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-ATTR',
+      order: '9000005',
       amount: 1,
       origin: 'Interne',
       type: 'Inversion',
@@ -581,9 +585,11 @@ test('API locale : pièces jointes (envoi, téléchargement, suppression)', asyn
         title: 'Test pièces jointes',
         customer: 'Fictif',
         customerAccount: 'C-TEST',
-        order: 'LOCAL-PJ',
+        order: '9000006',
         amount: 10,
         origin: 'Transport',
+
+        carrier: 'COLISSIMO',
         bt: 'BT-TEST',
         type: 'Inversion',
         brand: 'GROSBILL',
@@ -702,9 +708,11 @@ test('API locale : demande d’avoir (demande, validation, émission)', async ()
       title: 'Test avoir',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-AVOIR',
+      order: '9000007',
       amount: 400,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Livraison endommagé',
       brand: 'GROSBILL',
@@ -818,9 +826,11 @@ test('API locale : suppression d’un dossier par un admin', async () => {
       title: 'Dossier à supprimer',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-SUPPR',
+      order: '9000008',
       amount: 10,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
@@ -841,6 +851,8 @@ test('API locale : suppression d’un dossier par un admin', async () => {
     title: 'Import à supprimer',
     status: 'Nouveau',
     origin: 'Transport',
+
+    carrier: 'COLISSIMO',
     type: 'Inversion',
     created: '2025-08-21T00:00:00.000Z',
     reopened: [],
@@ -945,7 +957,7 @@ test('API locale : listes métier (ajout, renommage dans les anciens dossiers, r
       title: 'Test liste',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-LISTE',
+      order: '9000009',
       amount: 1,
       origin: 'Interne',
       type: tag,
@@ -1013,7 +1025,7 @@ test('API locale : adresse partagée (profils), compte client obligatoire, inver
     // Création au nom du profil : compte client obligatoire, nom facultatif
     const base = {
       title: 'Test profil',
-      order: 'LOCAL-PROFIL-' + Date.now(),
+      order: String(Date.now()).slice(-7),
       description: 'Test',
       type: 'Inversion',
       origin: 'Interne',
@@ -1059,7 +1071,7 @@ test('API locale : espace Contentieux (saisie, liaison au dossier, version, supp
     });
   const get = () =>
     fetch(origin + '/api/data', { headers: { Cookie: cookie } }).then((r) => r.json());
-  const order = 'LOCAL-CT-' + Date.now();
+  const order = String(Date.now() + 1).slice(-7);
   const dossier = await post({
     action: 'create',
     record: {
@@ -1208,9 +1220,11 @@ test('API locale : repère « client qui s’impatiente »', async () => {
       title: 'Test impatience',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-IMPATIENT',
+      order: '9000010',
       amount: 10,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
@@ -1249,9 +1263,11 @@ test('API locale : date de clôture choisie à la main', async () => {
       title: 'Test date de clôture',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-CLOTURE',
+      order: '9000011',
       amount: 10,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
@@ -1303,9 +1319,11 @@ test('API locale : responsabilité (faute, certitude, justificatif, historique, 
       title: 'Test responsabilité',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-RESP',
+      order: '9000012',
       amount: 10,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',
@@ -1371,9 +1389,11 @@ test('API locale : BT obligatoire pour un litige Transport', async () => {
     title: 'Test BT',
     customer: 'Fictif',
     customerAccount: 'C-TEST',
-    order: 'LOCAL-BT',
+    order: '9000013',
     amount: 10,
     origin: 'Transport',
+
+    carrier: 'COLISSIMO',
     type: 'Inversion',
     brand: 'GROSBILL',
     productType: 'PC',
@@ -1389,8 +1409,44 @@ test('API locale : BT obligatoire pour un litige Transport', async () => {
   );
   // Litige interne : BT facultatif
   assert.equal(
-    (await post({ action: 'create', record: { ...record, origin: 'Interne', order: 'LOCAL-BT2' } }))
+    (await post({ action: 'create', record: { ...record, origin: 'Interne', order: '9000014' } }))
       .status,
     200,
   );
+});
+
+test('création : n° de commande à 7 chiffres et transporteur obligatoire pour un litige Transport', async () => {
+  const login = await fetch(origin + '/signin-with-chatgpt?return_to=/', { redirect: 'manual' });
+  const cookie = login.headers.get('set-cookie')?.split(';')[0];
+  const get = async () =>
+    (await fetch(origin + '/api/data', { headers: { Cookie: cookie } })).json();
+  const post = async (p) => {
+    const r = await fetch(origin + '/api/data', {
+      method: 'POST',
+      headers: { Cookie: cookie, Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    return { status: r.status, body: await r.json() };
+  };
+  const base = {
+    title: 'Test commande 7 chiffres',
+    customerAccount: 'C-CMD',
+    amount: 10,
+    origin: 'Transport',
+    carrier: 'COLISSIMO',
+    bt: 'BT-CMD',
+    type: 'Inversion',
+    brand: 'GROSBILL',
+    productType: 'PC',
+    description: 'Test technique local uniquement.',
+  };
+  for (const order of ['123456', '12345678', 'CMD-1234567', '12345a7'])
+    assert.equal((await post({ action: 'create', record: { ...base, order } })).status, 400, order);
+  assert.equal(
+    (await post({ action: 'create', record: { ...base, order: '9100001', carrier: '' } })).status,
+    400,
+  );
+  const ok = await post({ action: 'create', record: { ...base, order: ' 9100002 ' } });
+  assert.equal(ok.status, 200);
+  assert.equal((await get()).records.find((x) => x.id === ok.body.id).order, '9100002');
 });
