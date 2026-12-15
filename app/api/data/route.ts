@@ -1317,6 +1317,15 @@ export async function POST(req: Request) {
           ? member
           : await resolveMember(db, requesterEmail);
       if (!requester) return out({ error: 'Choisissez un demandeur dans l’équipe.' }, 400);
+      // N° de commande de l'ERP : exactement 7 chiffres (15/12/2026)
+      if (!/^\d{7}$/.test(String(x.order).trim()))
+        return out({ error: 'Le n° de commande doit comporter exactement 7 chiffres.' }, 400);
+      // Litige Transport : le transporteur est à choisir (plus de présélection)
+      if (x.origin === 'Transport' && !String(x.carrier || '').trim())
+        return out(
+          { error: 'Choisissez le transporteur : obligatoire pour un litige Transport.' },
+          400,
+        );
       // Enseigne « MAGASIN » : le magasin est obligatoire
       const store = x.brand === STORE_BRAND ? String(x.store || '').trim() : '';
       if (x.brand === STORE_BRAND && !store)
@@ -1333,7 +1342,7 @@ export async function POST(req: Request) {
         id,
         ref: 'LIT-' + now.slice(0, 4) + '-' + id.slice(0, 6).toUpperCase(),
         title: String(x.title).slice(0, 200),
-        order: String(x.order).slice(0, 100),
+        order: String(x.order).trim(),
         // Nom du client : plus demandé (30/11/2026), le numéro de compte client l'identifie
         customer: '',
         customerAccount: String(x.customerAccount).trim().slice(0, 60),

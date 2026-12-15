@@ -9,6 +9,14 @@ async function start(page) {
   // Attendre que la page réagisse aux clics
   await page.locator('html[data-ready]').waitFor({ state: 'attached' });
 }
+// Enseigne et transporteur : plus de présélection à la création, à choisir s'ils sont vides
+async function pickBrandAndCarrier(form) {
+  const brand = form.getByLabel('Enseigne *');
+  if ((await brand.inputValue()) === '') await brand.selectOption('CYBERTEK');
+  const carrier = form.getByLabel('Transporteur *');
+  if ((await carrier.count()) && (await carrier.inputValue()) === '')
+    await carrier.selectOption('COLISSIMO');
+}
 const view = (page, name) => page.locator('.view-tabs').getByRole('button', { name, exact: true });
 
 test('La RC crée un litige ; l’alerte doublon apparaît pour une commande existante', async ({
@@ -18,14 +26,27 @@ test('La RC crée un litige ; l’alerte doublon apparaît pour une commande exi
   await view(page, 'Relation client').click();
   await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
+  // Enseigne et transporteur : rien de présélectionné
+  await expect(form.getByLabel('Enseigne *')).toHaveValue('');
+  await expect(form.getByLabel('Transporteur *')).toHaveValue('');
+  // N° de commande : exactement 7 chiffres
+  const order = form.getByLabel('Référence commande *');
+  for (const [v, ok] of [
+    ['123456', false],
+    ['CMD-123', false],
+    ['1234567', true],
+  ]) {
+    await order.fill(v);
+    expect(await order.evaluate((el) => el.checkValidity()), v).toBe(ok);
+  }
   await form.getByLabel('Objet du litige *').fill('Test UI : écran fissuré');
   await form.getByLabel('Numéro de compte client *').fill('C000123');
   // Commande déjà utilisée par un dossier de démonstration → alerte doublon
-  await form.getByLabel('Référence commande *').fill('cmd 84752');
+  await form.getByLabel('Référence commande *').fill('1084752');
   await expect(page.getByText('Un litige existe déjà pour cette commande')).toBeVisible();
   await expect(form.getByRole('button', { name: 'Créer quand même' })).toBeVisible();
   // Nouvelle commande : plus d'alerte
-  await form.getByLabel('Référence commande *').fill('CMD-UI-0001');
+  await form.getByLabel('Référence commande *').fill('7000001');
   await expect(page.getByText('Un litige existe déjà pour cette commande')).toHaveCount(0);
   await form.getByLabel('Montant concerné par le litige (€) *').fill('349.90');
   await form.getByLabel('Description et éléments du client *').fill('Écran reçu fissuré.');
@@ -46,6 +67,7 @@ test('La RC crée un litige ; l’alerte doublon apparaît pour une commande exi
   await expect(page.getByText('Dossier créé et transmis')).toHaveCount(0);
   await form.getByLabel('Type de produit *').selectOption('PC');
   await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  await pickBrandAndCarrier(form);
   await form.getByLabel('BT (bon de transport) *').fill('BT-UI-0001');
   // Pièces jointes dès la création
   await form.locator('input[type=file][multiple]').setInputFiles({
@@ -57,7 +79,7 @@ test('La RC crée un litige ; l’alerte doublon apparaît pour une commande exi
   await form.getByRole('button', { name: 'Créer et transmettre' }).click();
   await expect(page.getByText('Dossier créé et transmis').first()).toBeVisible();
   // Le dossier est dans la liste et la recherche le retrouve par n° de commande
-  await page.getByLabel('Rechercher un dossier').fill('CMD-UI-0001');
+  await page.getByLabel('Rechercher un dossier').fill('7000001');
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await expect(page.locator('tbody tr').first()).toContainText('Test UI : écran fissuré');
 });
@@ -775,9 +797,9 @@ test('Contentieux : espace des responsables, liaison au dossier, client récidiv
   // 4 contentieux, chacun à sa date ; ceux du même client se déplient sous chaque ligne
   await expect(page.locator('.ct-table tbody tr')).toHaveCount(4);
   // Plus récents d'abord par défaut, plus anciens au choix
-  await expect(page.locator('.ct-table tbody tr').first()).toContainText('CMD-84700');
+  await expect(page.locator('.ct-table tbody tr').first()).toContainText('1084700');
   await page.getByLabel('Tri par date').selectOption('asc');
-  await expect(page.locator('.ct-table tbody tr').first()).toContainText('CMD-84687');
+  await expect(page.locator('.ct-table tbody tr').first()).toContainText('1084687');
   // Contentieux relié à un dossier indemnisé par le transporteur : perte réelle
   await page.locator('.ct-table tbody tr').first().click();
   const loss = page.getByRole('group', { name: 'Perte réelle' });
@@ -787,19 +809,19 @@ test('Contentieux : espace des responsables, liaison au dossier, client récidiv
   await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
   await page.getByLabel('Tri par date').selectOption('desc');
   // Commande en première colonne, type sans numéro
-  const row = page.locator('.ct-table tbody tr').filter({ hasText: 'CMD-84739' });
+  const row = page.locator('.ct-table tbody tr').filter({ hasText: '1084739' });
   await expect(row.locator('.ct-type')).toHaveText('Signal Conso (DGCCRF)');
   // Le contentieux Signal Conso a un dossier litige sur la même commande : liaison proposée
   await expect(row).toContainText('À relier ?');
   await expect(row).toContainText('1 autre contentieux');
   await row.getByRole('button', { name: '1 autre contentieux' }).click();
-  await expect(page.locator('.ct-table tbody tr.ct-child')).toContainText('CMD-70011');
+  await expect(page.locator('.ct-table tbody tr.ct-child')).toContainText('1070011');
   await row.getByRole('button', { name: '1 autre contentieux' }).click();
   await expect(page.locator('.ct-table tbody tr.ct-child')).toHaveCount(0);
   await row.click();
   const dialog = page.getByRole('dialog', { name: 'Contentieux CT-2026-D0001' });
   await expect(dialog).toContainText(
-    'Un dossier litige existe pour la commande CMD-84739 : LIT-2026-1283',
+    'Un dossier litige existe pour la commande 1084739 : LIT-2026-1283',
   );
   await expect(dialog).toContainText('Ce client a déjà 1 autre(s) contentieux');
   await dialog.getByRole('button', { name: 'Relier ce dossier' }).click();
@@ -815,7 +837,7 @@ test('Contentieux : espace des responsables, liaison au dossier, client récidiv
   await form.getByLabel('Type de contentieux *').selectOption('Médiation');
   await expect(form).toContainText('Délai légal de réponse : 21 jours');
   await form.getByLabel('Client (n° de compte)').fill('C102938');
-  await form.getByLabel('N° de commande').fill('CMD-70011');
+  await form.getByLabel('N° de commande').fill('1070011');
   await expect(form).toContainText('Déjà un contentieux « Médiation » pour cette commande');
   // Le sous-sujet dépend du sujet
   await expect(form.getByLabel('Sous-sujet')).toBeDisabled();
@@ -844,7 +866,7 @@ test('Contentieux : espace des responsables, liaison au dossier, client récidiv
     .locator('.sidebar')
     .getByRole('button', { name: /^Dossiers litiges/ })
     .click();
-  await page.getByLabel('Rechercher un dossier').fill('CMD-84739');
+  await page.getByLabel('Rechercher un dossier').fill('1084739');
   await page.locator('tbody tr').first().click();
   await expect(page.getByRole('group', { name: 'Contentieux' })).toContainText('CT-2026-D0001');
 });
@@ -1004,12 +1026,13 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
   await form.getByLabel('Objet du litige *').fill('Test UI facture');
   await form.getByLabel('Numéro de compte client *').fill('C-UI-77');
-  await form.getByLabel('Référence commande *').fill('CMD-UI-FAC');
+  await form.getByLabel('Référence commande *').fill('7000002');
   await form.getByLabel('Numéro de facture').fill('FAC-UI-0001');
   await form.getByLabel('Montant concerné par le litige (€) *').fill('50');
   await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
   await form.getByLabel('Type de produit *').selectOption('PC');
   await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  await pickBrandAndCarrier(form);
   const bt = form.getByLabel('BT (bon de transport) *');
   if (await bt.count()) await bt.fill('BT-UI-FAC');
   await form.getByRole('button', { name: /Créer/ }).click();
@@ -1039,7 +1062,7 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   await expect(card).toHaveCount(0);
   await page.getByRole('tab', { name: /Moins de 1 000 €/ }).click();
   await expect(card.locator('.credit-refs')).toContainText('Compte client : C-UI-77');
-  await expect(card.locator('.credit-refs')).toContainText('Commande : CMD-UI-FAC');
+  await expect(card.locator('.credit-refs')).toContainText('Commande : 7000002');
   await expect(card.locator('.credit-refs')).toContainText('Facture : FAC-UI-0001');
   // Type d’avoir en pastille bien visible
   await expect(card.locator('.credit-kind-pill')).toHaveText(/Avoir partiel/i);
@@ -1054,11 +1077,12 @@ test('Plusieurs envois : BT concernés et non concernés saisis à la création,
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
   await form.getByLabel('Objet du litige *').fill('Test UI plusieurs BT');
   await form.getByLabel('Numéro de compte client *').fill('C-UI-88');
-  await form.getByLabel('Référence commande *').fill('CMD-UI-BT');
+  await form.getByLabel('Référence commande *').fill('7000003');
   await form.getByLabel('Montant concerné par le litige (€) *').fill('80');
   await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
   await form.getByLabel('Type de produit *').selectOption('PC');
   await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  await pickBrandAndCarrier(form);
   await form.getByLabel('La commande a plusieurs envois').check();
   await form.getByLabel('BT concernés par le litige 1').fill('6A111111111');
   await form.getByRole('button', { name: 'Ajouter un BT concerné' }).click();
@@ -1106,4 +1130,32 @@ test('Bons de transport : la RC et le SAV en notent, chacun ne retire que les si
   await role('Service Litige');
   await tab();
   await expect(vouchers.getByRole('button', { name: 'Retirer le bon SAV-UI-1' })).toBeVisible();
+});
+
+test('Création : la saisie est gardée même en envoyant le formulaire avec Entrée', async ({
+  page,
+}) => {
+  await start(page);
+  await view(page, 'Relation client').click();
+  await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
+  const form = page.locator('form').filter({ hasText: 'Référence commande' });
+  await form.getByLabel('Numéro de compte client *').fill('C-UI-77');
+  await form.getByLabel('Référence commande *').fill('7000004');
+  await form.getByLabel('Montant concerné par le litige (€) *').fill('42');
+  await form.getByLabel('Description et éléments du client *').fill('Texte tapé puis envoyé.');
+  await form.getByLabel('Type de produit *').selectOption('PC');
+  await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  await pickBrandAndCarrier(form);
+  const bt = form.getByLabel('BT (bon de transport) *');
+  if (await bt.count()) await bt.fill('BT-UI-ENTREE');
+  // Dernier champ rempli puis Entrée tout de suite, sans quitter le champ
+  const title = form.getByLabel('Objet du litige *');
+  await title.fill('Test UI envoi par Entrée');
+  await title.press('Enter');
+  await expect(page.getByText('Dossier créé et transmis').first()).toBeVisible();
+  await page.getByRole('button', { name: /Dossiers litiges/ }).click();
+  const row = page.locator('tbody tr').filter({ hasText: 'Test UI envoi par Entrée' }).first();
+  await row.click();
+  await expect(page.getByText('Texte tapé puis envoyé.').first()).toBeVisible();
+  await expect(page.locator('.info-grid')).toContainText('7000004');
 });
