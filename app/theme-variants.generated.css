@@ -2342,6 +2342,18 @@
 :root[data-theme='dark'] .noel-nose {
     fill: #ffc7c7
 }
+:root[data-theme='dark'] .bulle-sing i {
+    color: #f390bc
+}
+:root[data-theme='dark'] .bulle-zzz i {
+    color: #c2b0fd
+}
+:root[data-theme='dark'] .bulle-say {
+    color: #f292b9;
+    background: #4c1f31;
+    border: 1.5px solid #763d5c;
+    box-shadow: 0 8px 22px #ea7baf2e
+}
 :root[data-theme='dark'] {
     --purple: #a3a0ff;
     --ink: #c7d3ea;
@@ -4971,6 +4983,18 @@
 }
 :root[data-theme='dark'][data-dark='graphite'] .noel-nose {
     fill: #ffc7c7
+}
+:root[data-theme='dark'][data-dark='graphite'] .bulle-sing i {
+    color: #f390bc
+}
+:root[data-theme='dark'][data-dark='graphite'] .bulle-zzz i {
+    color: #c6a8f9
+}
+:root[data-theme='dark'][data-dark='graphite'] .bulle-say {
+    color: #f292b9;
+    background: #4c1f31;
+    border: 1.5px solid #763d5c;
+    box-shadow: 0 8px 22px #ea7baf2e
 }
 :root[data-theme='dark'][data-dark='graphite'] {
     --purple: #a594ff;
@@ -8377,5 +8401,22 @@
     background: radial-gradient(circle, var(--noel-trail) 0 1.4px, transparent 2px) 0 0 / 23px 14px,
     radial-gradient(circle, var(--noel-trail) 0 1px, transparent 1.6px) 11px 6px / 31px 14px,
     linear-gradient(90deg, transparent, color-mix(in srgb, var(--noel-trail) 55%, transparent))
+}
+:root[data-theme='light'][data-light='ardoise'] .bulle-sing i {
+    color: #e11d74
+}
+:root[data-theme='light'][data-light='ardoise'] .bulle-zzz i {
+    color: #384dd7
+}
+:root[data-theme='light'][data-light='ardoise'] .bulle-say {
+    color: #9d174d;
+    background: #fff0f6;
+    border: 1.5px solid #f9a8d4;
+    box-shadow: 0 8px 22px #e5579a2e
+}
+:root[data-theme='light'][data-light='ardoise'][data-theme='dark'] .bulle-say {
+    color: #fce7f3;
+    background: #4a1d3a;
+    border-color: #be185d
 }
 }
