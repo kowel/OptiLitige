@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useDeferredValue } from 'react';
 import type { ReactNode } from 'react';
 import Importer from './importer';
 import CommentComposer from './comment-composer';
+import { FastInput, FastTextarea } from './fast-field';
 import { kpiCards, kpiRows, kpiScopes } from './kpi-data.mjs';
 import DashboardVisuals, { AnalyticsDashboard } from './dashboard-visuals';
 import { creditIssuedStamp, creditToday, resolveCredit } from './credit.mjs';
@@ -6082,12 +6083,12 @@ export default function App() {
                   <div className="form-grid">
                     <label className="span2">
                       Objet du litige *
-                      <input
+                      <FastInput
                         autoFocus
                         required
                         maxLength={200}
                         value={form.title || ''}
-                        onChange={(e) => setForm({ ...form, title: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, title: v }))}
                         placeholder="Ex. : PC reçu avec la vitre du boîtier brisée"
                       />
                     </label>
@@ -6140,16 +6141,16 @@ export default function App() {
                     </label>
                     <label>
                       Référence produit
-                      <input
+                      <FastInput
                         value={form.productRef || ''}
-                        onChange={(e) => setForm({ ...form, productRef: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, productRef: v }))}
                       />
                     </label>
                     <label>
                       Numéro de ticket
-                      <input
+                      <FastInput
                         value={form.ticket || ''}
-                        onChange={(e) => setForm({ ...form, ticket: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, ticket: v }))}
                       />
                     </label>
                     <label>
@@ -6174,29 +6175,29 @@ export default function App() {
                     </label>
                     <label>
                       Numéro de compte client *
-                      <input
+                      <FastInput
                         required
                         maxLength={60}
                         value={form.customerAccount || ''}
-                        onChange={(e) => setForm({ ...form, customerAccount: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, customerAccount: v }))}
                         placeholder="Compte client de l’ERP"
                       />
                     </label>
                     <label>
                       Référence commande *
-                      <input
+                      <FastInput
                         required
                         value={form.order || ''}
-                        onChange={(e) => setForm({ ...form, order: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, order: v }))}
                         placeholder="CMD-…"
                       />
                     </label>
                     <label>
                       Numéro de facture
-                      <input
+                      <FastInput
                         maxLength={200}
                         value={form.invoice || ''}
-                        onChange={(e) => setForm({ ...form, invoice: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, invoice: v }))}
                         placeholder="Facture de la commande"
                       />
                     </label>
@@ -6235,13 +6236,15 @@ export default function App() {
                     )}
                     <label>
                       Montant concerné par le litige (€) *
-                      <input
+                      <FastInput
                         required
                         type="number"
                         min="0"
                         step="0.01"
-                        value={form.disputeValue}
-                        onChange={(e) => setForm({ ...form, disputeValue: e.target.value })}
+                        value={
+                          form.disputeValue === undefined ? undefined : String(form.disputeValue)
+                        }
+                        onValue={(v) => setForm((f) => ({ ...f, disputeValue: v }))}
                       />
                     </label>
                     <label>
@@ -6333,11 +6336,11 @@ export default function App() {
                       <label className="span2">
                         {/* Obligatoire pour un litige Transport (faute présumée du transporteur) */}
                         BT (bon de transport){form.origin === 'Transport' ? ' *' : ''}
-                        <input
+                        <FastInput
                           required={form.origin === 'Transport'}
                           maxLength={200}
                           value={form.bt || ''}
-                          onChange={(e) => setForm({ ...form, bt: e.target.value })}
+                          onValue={(v) => setForm((f) => ({ ...f, bt: v }))}
                         />
                         {form.origin === 'Transport' && (
                           <small className="field-note">
@@ -6349,12 +6352,12 @@ export default function App() {
                     )}
                     <label className="span2">
                       Description et éléments du client *
-                      <textarea
+                      <FastTextarea
                         required
                         rows={4}
                         maxLength={10000}
                         value={form.description || ''}
-                        onChange={(e) => setForm({ ...form, description: e.target.value })}
+                        onValue={(v) => setForm((f) => ({ ...f, description: v }))}
                         placeholder="Décrivez le problème et les circonstances…"
                       />
                     </label>
