@@ -27,9 +27,11 @@ test('API notifications : lecture explicite persistante, accès contrôlé et r�
       title: 'Test notifications local',
       customer: 'Fictif',
       customerAccount: 'C-TEST',
-      order: 'LOCAL-NOTIF',
+      order: '9000099',
       amount: 100,
       origin: 'Transport',
+
+      carrier: 'COLISSIMO',
       bt: 'BT-TEST',
       type: 'Inversion',
       brand: 'GROSBILL',

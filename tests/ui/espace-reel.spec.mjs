@@ -5,6 +5,11 @@ import { test, expect } from '@playwright/test';
 async function fillRequired(form) {
   await form.getByLabel('Type de produit *').selectOption('PC');
   await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+  const brand = form.getByLabel('Enseigne *');
+  if ((await brand.inputValue()) === '') await brand.selectOption({ index: 1 });
+  const carrier = form.getByLabel('Transporteur *');
+  if ((await carrier.count()) && (await carrier.inputValue()) === '')
+    await carrier.selectOption({ index: 1 });
   const bt = form.getByLabel('BT (bon de transport) *');
   if (await bt.count()) await bt.fill('BT-UI-' + Date.now());
 }
@@ -20,7 +25,7 @@ test('Créer un dossier, ajouter une pièce jointe, la retrouver dans l’histor
   page,
 }) => {
   await signIn(page);
-  const order = 'UI-' + Date.now();
+  const order = String(Date.now()).slice(-7);
   await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
   await form.getByLabel('Objet du litige *').fill('Test UI pièce jointe');
@@ -141,7 +146,7 @@ test('Échanges en direct : un commentaire écrit dans un onglet apparaît dans 
   context,
 }) => {
   await signIn(page);
-  const order = 'UI-' + Date.now();
+  const order = String(Date.now()).slice(-7);
   await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
   await form.getByLabel('Objet du litige *').fill('Test UI direct');
@@ -182,7 +187,7 @@ test('Échanges en direct : un commentaire écrit dans un onglet apparaît dans 
 
 test('Échanges en direct entre deux postes (deux sessions séparées)', async ({ page, browser }) => {
   await signIn(page);
-  const order = 'UI-' + Date.now();
+  const order = String(Date.now()).slice(-7);
   await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
   await form.getByLabel('Objet du litige *').fill('Test UI deux postes');
@@ -217,7 +222,7 @@ test('Traitement : plusieurs enregistrements de suite sans quitter le dossier', 
   page,
 }) => {
   await signIn(page);
-  const order = 'UI-SAVE-' + Date.now();
+  const order = String(Date.now() + 7).slice(-7);
   await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
   const form = page.locator('form').filter({ hasText: 'Référence commande' });
   await form.getByLabel('Objet du litige *').fill('Test UI double enregistrement');

@@ -31,7 +31,7 @@ export const fold = (v) =>
     .trim();
 
 // Chaque mot saisi doit se retrouver dans au moins un des champs (« dpd 84752 » trouve le
-// dossier transporteur DPD de la commande CMD-84752).
+// dossier transporteur DPD de la commande 1084752).
 // Texte de recherche d'un dossier, calculé une fois puis gardé tant que le dossier ne change
 // pas (un dossier modifié est un nouvel objet) : la recherche reste rapide à chaque lettre tapée
 const searchText = new WeakMap();
