@@ -66,6 +66,7 @@ test('solution client : « Avoir - nouvelle commande client » vaut solution app
       (s) => s.id === 'client',
     );
   assert.equal(step('Avoir - nouvelle commande client').done, true);
+  assert.equal(step('Échange').done, true);
   assert.equal(step('Remboursement').done, true);
   assert.equal(step('À contacter').done, false);
 });

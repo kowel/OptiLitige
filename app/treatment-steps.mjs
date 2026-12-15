@@ -62,6 +62,7 @@ export function treatmentSteps(r) {
           'Solution apportée',
           'Avoir - nouvelle commande client',
           'Remboursement',
+          'Échange',
           'Produit reçu',
           'Refus',
         ].includes(r?.clientStage),

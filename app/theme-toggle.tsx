@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, PanelLeft, PanelLeftClose, Snowflake, Sun } from 'lucide-react';
+import { useNoel } from './christmas';
 
 // Bouton Apparence (en haut à droite) : mode Clair / Sombre / Auto, et pour chaque mode la
 // variante préférée de l'agent (clair Violet ou Ardoise, sombre Minuit ou Graphite).
@@ -159,6 +160,8 @@ export default function ThemeToggle() {
   // layout.tsx) : appliquer les valeurs par défaut en attendant ferait un aller-retour au chargement
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [open, setOpen] = useState(false);
+  // Décorations de Noël : réglage affiché pendant la saison seulement
+  const noel = useNoel();
   const box = useRef<HTMLSpanElement>(null);
   const current: Prefs = prefs ?? {
     mode: 'auto',
@@ -315,6 +318,27 @@ export default function ThemeToggle() {
               {current.layout === id && <Check size={15} />}
             </button>
           ))}
+          {noel.season && (
+            <>
+              <span className="appearance-title">Saison</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={noel.on}
+                className={'appearance-option' + (noel.on ? ' active' : '')}
+                onClick={() => noel.set(!noel.on)}
+              >
+                <span className="appearance-layout-icon" aria-hidden="true">
+                  <Snowflake size={17} />
+                </span>
+                <span>
+                  <b>Décorations de Noël</b>
+                  <small>Neige, guirlande et traîneau, jusqu’au 6 janvier</small>
+                </span>
+                {noel.on && <Check size={15} />}
+              </button>
+            </>
+          )}
           <small className="appearance-note">Choix propre à cet ordinateur.</small>
         </div>
       )}
