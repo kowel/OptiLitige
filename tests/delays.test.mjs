@@ -62,3 +62,9 @@ test('dossiers repris de SharePoint : fin estimée à la clôture (ou réponse t
   assert.deepEqual(a.client, { days: 10, count: 1 });
   assert.deepEqual(a.carrier, { days: 6, count: 2 }); // (8 + 4) / 2
 });
+
+test('« Échange » vaut solution client définitive', () => {
+  const r = { created: '2026-12-01T10:00:00.000Z', clientStage: 'Échange' };
+  stampMilestones(r, '2026-12-03T10:00:00.000Z');
+  assert.equal(r.clientSolvedAt, '2026-12-03T10:00:00.000Z');
+});

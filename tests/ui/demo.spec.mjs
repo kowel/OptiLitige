@@ -773,6 +773,8 @@ test('Clôturer : non fondé, faute du client proposée, transporteur hors de ca
   // Conclusion en deux questions (01/12/2026) : non fondé → faute du client proposée
   await dialog.getByLabel('Le litige est-il fondé ? *').selectOption('Livraison conforme');
   await expect(dialog.getByLabel('Qui est en faute ? *')).toHaveValue('Autre|Client');
+  // « Échange » proposé comme solution pour le client (15/12/2026)
+  await dialog.getByLabel('Solution pour le client *').selectOption('Échange');
   await dialog.getByRole('button', { name: 'Clôturer', exact: true }).click();
   await expect(page.locator('.treatment').getByLabel('Statut du dossier')).toHaveValue('Résolu');
   // Transporteur hors de cause : le volet le dit au lieu d'afficher la réclamation

@@ -12,6 +12,8 @@ export const FINAL_CLIENT_STAGES = [
   'Solution apportée',
   'Remboursement',
   'Avoir - nouvelle commande client',
+  // Produit échangé (15/12/2026)
+  'Échange',
   // Demande du client refusée : le client a sa réponse
   'Refus',
 ];

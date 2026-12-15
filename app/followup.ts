@@ -27,6 +27,8 @@ export const clientStages = [
   // distingue le client qui repasse commande de celui qui veut être remboursé
   'Avoir - nouvelle commande client',
   'Remboursement',
+  // Produit échangé : solution finale (15/12/2026)
+  'Échange',
   // Demande du client refusée : c'est aussi une réponse finale (09/12/2026)
   'Refus',
   'Solution apportée',
