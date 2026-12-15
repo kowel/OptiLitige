@@ -111,6 +111,7 @@ import { downloadPdf } from './report-pdf.mjs';
 import { jpegFromUrl, recordPdf } from './record-pdf.mjs';
 import { recordPdfName, recordSheet } from './record-sheet.mjs';
 import ThemeToggle from './theme-toggle';
+import ChristmasLayer from './christmas';
 import ThemeFavicon from './theme-favicon';
 import StatsTable from './stats-table';
 import CarrierCostPanel from './carrier-cost-panel';
@@ -2517,6 +2518,8 @@ export default function App() {
     );
   return (
     <div className="shell">
+      {/* Décorations de Noël (1er décembre - 6 janvier, désactivables dans Apparence) */}
+      <ChristmasLayer />
       <aside className="sidebar">
         <a
           className="brand"

@@ -2324,4 +2324,20 @@
     background: #7c3238;
     box-shadow: 0 0 0 2px #313854
 }
+:root[data-theme='dark'] .noel-banner {
+    background: linear-gradient(135deg, #7c3333, #8d3a42);
+    box-shadow: 0 4px 14px #de878f44
+}
+:root[data-theme='dark'] .noel-red {
+    fill: #f5b3b3
+}
+:root[data-theme='dark'] .noel-skin {
+    fill: #c6a288
+}
+:root[data-theme='dark'] .noel-gift {
+    fill: #bbecfb
+}
+:root[data-theme='dark'] .noel-nose {
+    fill: #ffc7c7
+}
 }

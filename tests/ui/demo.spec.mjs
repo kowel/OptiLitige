@@ -1161,3 +1161,37 @@ test('Création : la saisie est gardée même en envoyant le formulaire avec Ent
   await expect(page.getByText('Texte tapé puis envoyé.').first()).toBeVisible();
   await expect(page.locator('.info-grid')).toContainText('7000004');
 });
+
+test('Noël : neige, guirlande et traîneau, désactivables dans Apparence', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00'));
+  await start(page);
+  // Navigateur piloté : rien par défaut (tests, captures du guide)
+  await expect(page.locator('.noel-garland')).toHaveCount(0);
+  await page.getByRole('button', { name: /Apparence/ }).click();
+  const toggle = page.getByRole('switch', { name: /Décorations de Noël/ });
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await toggle.click();
+  await expect(page.locator('.noel-garland')).toBeVisible();
+  await expect(page.locator('.noel-snow')).toBeVisible();
+  // Le traîneau passe quelques secondes après l'ouverture, avec le compte à rebours
+  await expect(page.locator('.noel-banner')).toHaveText('J-5 avant Noël', { timeout: 15000 });
+  // Les clics passent au travers des décorations
+  await expect(page.locator('.noel-snow')).toHaveCSS('pointer-events', 'none');
+  // Autre onglet : plus aucune décoration ; retour sur l'onglet : elles reviennent
+  const setHidden = (hidden) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await setHidden(true);
+  await expect(page.locator('.noel-garland')).toHaveCount(0);
+  await expect(page.locator('.noel-snow')).toHaveCount(0);
+  await setHidden(false);
+  await expect(page.locator('.noel-garland')).toBeVisible();
+  // Choix retenu au rechargement, puis désactivation
+  await page.reload();
+  await expect(page.locator('.noel-garland')).toBeVisible();
+  await page.getByRole('button', { name: /Apparence/ }).click();
+  await page.getByRole('switch', { name: /Décorations de Noël/ }).click();
+  await expect(page.locator('.noel-garland')).toHaveCount(0);
+});
