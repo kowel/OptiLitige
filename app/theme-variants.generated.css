@@ -2326,6 +2326,22 @@
     background: #7c3238;
     box-shadow: 0 0 0 2px #1d2336
 }
+:root[data-theme='dark'] .noel-banner {
+    background: linear-gradient(135deg, #7c3333, #8d3a42);
+    box-shadow: 0 4px 14px #de878f44
+}
+:root[data-theme='dark'] .noel-red {
+    fill: #f5b3b3
+}
+:root[data-theme='dark'] .noel-skin {
+    fill: #c6a288
+}
+:root[data-theme='dark'] .noel-gift {
+    fill: #b3f7fe
+}
+:root[data-theme='dark'] .noel-nose {
+    fill: #ffc7c7
+}
 :root[data-theme='dark'] {
     --purple: #a3a0ff;
     --ink: #c7d3ea;
@@ -4939,6 +4955,22 @@
 :root[data-theme='dark'][data-dark='graphite'] .row-notif {
     background: #7c3238;
     box-shadow: 0 0 0 2px #313137
+}
+:root[data-theme='dark'][data-dark='graphite'] .noel-banner {
+    background: linear-gradient(135deg, #7c3333, #8d3a42);
+    box-shadow: 0 4px 14px #de878f44
+}
+:root[data-theme='dark'][data-dark='graphite'] .noel-red {
+    fill: #f5b3b3
+}
+:root[data-theme='dark'][data-dark='graphite'] .noel-skin {
+    fill: #c6a288
+}
+:root[data-theme='dark'][data-dark='graphite'] .noel-gift {
+    fill: #bbecfb
+}
+:root[data-theme='dark'][data-dark='graphite'] .noel-nose {
+    fill: #ffc7c7
 }
 :root[data-theme='dark'][data-dark='graphite'] {
     --purple: #a594ff;
@@ -8288,5 +8320,62 @@
     background: #e0505a;
     color: #fff;
     box-shadow: 0 0 0 2px #fff
+}
+:root[data-theme='light'][data-light='ardoise'] .noel {
+    --noel-ink: #565f73;
+    --noel-wire: #696d78;
+    --noel-trail: #c9a227
+}
+:root[data-theme='light'][data-light='ardoise'][data-theme='dark'] .noel {
+    --noel-ink: #f3d38a;
+    --noel-wire: #848a99;
+    --noel-trail: #ffe08a
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-bulb::before {
+    border-bottom: 1.5px solid var(--noel-wire)
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-bulb::after {
+    background: linear-gradient(#606268 0 3px, transparent 3px),
+    radial-gradient(circle at 35% 55%, #ffffffcc 0 1.5px, transparent 2.5px), var(--bulb);
+    box-shadow: 0 2px 9px var(--bulb)
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-banner {
+    color: #fff;
+    background: linear-gradient(135deg, #e24b4b, #b8323f);
+    box-shadow: 0 4px 14px #b8323f44
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-banner::after {
+    border-top: 1.5px solid var(--noel-wire)
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-sleigh-art {
+    fill: var(--noel-ink)
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-line {
+    fill: none;
+    stroke: var(--noel-ink)
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-rein {
+    fill: none;
+    stroke: var(--noel-ink)
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-red {
+    fill: #e24b4b
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-white {
+    fill: #fff
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-skin {
+    fill: #f6c9a8
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-gift {
+    fill: #4cc9f0
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-nose {
+    fill: #ff4d4d
+}
+:root[data-theme='light'][data-light='ardoise'] .noel-trail {
+    background: radial-gradient(circle, var(--noel-trail) 0 1.4px, transparent 2px) 0 0 / 23px 14px,
+    radial-gradient(circle, var(--noel-trail) 0 1px, transparent 1.6px) 11px 6px / 31px 14px,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--noel-trail) 55%, transparent))
 }
 }
