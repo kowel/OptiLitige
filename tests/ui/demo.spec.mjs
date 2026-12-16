@@ -1195,3 +1195,24 @@ test('Noël : neige, guirlande et traîneau, désactivables dans Apparence', asy
   await page.getByRole('switch', { name: /Décorations de Noël/ }).click();
   await expect(page.locator('.noel-garland')).toHaveCount(0);
 });
+
+test('Thème Bulle : invisible pour les autres, visite chantée quand il est activé', async ({
+  page,
+}) => {
+  await start(page);
+  // Compte de démonstration : pas la bonne personne, ni thème ni réglage
+  await expect(page.locator('.bulle')).toHaveCount(0);
+  await page.getByRole('button', { name: /Apparence/ }).click();
+  await expect(page.getByRole('switch', { name: /Thème Bulle/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // Forcé pour l'essai : notes, puis Bulle qui dit bonjour
+  await page.evaluate(() => localStorage.setItem('optilitige-bulle', 'demo'));
+  await page.reload();
+  await page.locator('html[data-ready]').waitFor({ state: 'attached' });
+  await expect(page.locator('.bulle-notes')).toBeAttached();
+  await expect(page.locator('.bulle-say')).toContainText('Bonjour', { timeout: 15000 });
+  await expect(page.locator('.bulle-notes')).toHaveCSS('pointer-events', 'none');
+  // Les boutons restent cliquables pendant son passage
+  await page.getByRole('button', { name: 'Dossiers litiges' }).first().click();
+  await expect(page.locator('tbody tr').first()).toBeVisible();
+});

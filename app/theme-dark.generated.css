@@ -2340,4 +2340,16 @@
 :root[data-theme='dark'] .noel-nose {
     fill: #ffc7c7
 }
+:root[data-theme='dark'] .bulle-sing i {
+    color: #f390bc
+}
+:root[data-theme='dark'] .bulle-zzz i {
+    color: #c6a8f9
+}
+:root[data-theme='dark'] .bulle-say {
+    color: #f292b9;
+    background: #4c1f31;
+    border: 1.5px solid #763d5c;
+    box-shadow: 0 8px 22px #ea7baf2e
+}
 }
