@@ -27,6 +27,8 @@ export default function AnalyticsFilterBar({
   onExport,
   onReport,
   onOpenList,
+  title = 'Filtres des analyses',
+  showPeriod = true,
 }: {
   filters: AnalyticsFilters;
   onChange: (f: AnalyticsFilters) => void;
@@ -38,6 +40,10 @@ export default function AnalyticsFilterBar({
   onExport: () => void;
   onReport?: () => void;
   onOpenList?: () => void;
+  /** Titre de la barre (Vue d'ensemble : « Filtres de la vue d'ensemble ») */
+  title?: string;
+  /** Choix de la période (absent de la Vue d'ensemble : ses indicateurs ne dépendent pas d'elle) */
+  showPeriod?: boolean;
 }) {
   const active = countAnalytics(filters);
   const set = (key: keyof AnalyticsFilters, value: string) => {
@@ -67,13 +73,14 @@ export default function AnalyticsFilterBar({
   const showStore = !filters.brand || filters.brand === 'MAGASIN';
 
   return (
-    <section className="analytics-filter-bar" aria-label="Filtres des analyses">
+    <section className="analytics-filter-bar" aria-label={title}>
       <div className="afb-head">
         <h2>
-          <Filter size={17} /> Filtres des analyses
+          <Filter size={17} /> {title}
         </h2>
         <span className="afb-count">
-          <b>{shown}</b> dossier(s) sur {total} de la période
+          <b>{shown}</b> dossier(s) sur {total}
+          {showPeriod && ' de la période'}
           {active > 0 && <em> · {active} filtre(s) actif(s)</em>}
         </span>
         <div className="afb-actions">
@@ -108,10 +115,12 @@ export default function AnalyticsFilterBar({
         </div>
       </div>
       <div className="afb-grid">
-        <label className="afb-period">
-          <span>Période d’ouverture</span>
-          <PeriodPicker value={period} onChange={onPeriod} label="Période d’ouverture" />
-        </label>
+        {showPeriod && (
+          <label className="afb-period">
+            <span>Période d’ouverture</span>
+            <PeriodPicker value={period} onChange={onPeriod} label="Période d’ouverture" />
+          </label>
+        )}
         {select('brand', 'Toutes les enseignes', plain(options.brands))}
         {showStore && select('store', 'Tous les magasins', plain(options.stores))}
         {select('carrier', 'Tous les transporteurs', plain(options.carriers))}

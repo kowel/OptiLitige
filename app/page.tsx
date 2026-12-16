@@ -763,6 +763,8 @@ export default function App() {
     } | null>(null),
     // Filtres d'« Analyses & rapports » (enseigne, transporteur…) : tout l'écran les suit
     [aFilters, setAFilters] = useState<AnalyticsFilters>({ ...EMPTY_ANALYTICS }),
+    // Filtres de la Vue d'ensemble (16/12/2026) : indicateurs, graphiques et derniers dossiers
+    [ovFilters, setOvFilters] = useState<AnalyticsFilters>({ ...EMPTY_ANALYTICS }),
     // Liste ouverte depuis les analyses (« Voir les dossiers concernés ») : mêmes filtres
     [listAFilters, setListAFilters] = useState<AnalyticsFilters | null>(null),
     // Horloge des délais (SLA) : uniquement dans le navigateur (0 pendant le rendu serveur,
@@ -1852,7 +1854,16 @@ export default function App() {
       }, 0),
     );
   };
-  const cards = kpiCards(records, dashView, me.email);
+  // Vue d'ensemble : dossiers retenus par sa barre de filtres (tout l'écran sous la barre)
+  const ovActive = page === 'overview' && countAnalytics(ovFilters) > 0;
+  const ovRecords: Dossier[] = ovActive
+    ? filterAnalytics(records, ovFilters, data.members)
+    : records;
+  // En quittant la Vue d'ensemble vers la liste, ses filtres suivent (bandeau « Retirer ces filtres »)
+  const carryOverviewFilters = () => {
+    if (page === 'overview') setListAFilters(ovActive ? { ...ovFilters } : null);
+  };
+  const cards = kpiCards(page === 'overview' ? ovRecords : records, dashView, me.email);
   // Listes de l'espace Contentieux (Paramètres → Contentieux)
   const ctSettings = data.contentieuxSettings || DEFAULT_CONTENTIEUX_SETTINGS;
   // Espace Contentieux (responsables) : à traiter, et délai légal dépassé
@@ -1885,6 +1896,7 @@ export default function App() {
     setPeriod('99999');
     setScope(scope);
     setError('');
+    carryOverviewFilters();
   }
   // Délais (SLA) : règles des responsables (ou par défaut) et dossiers hors délai
   // Analyses & rapports : dossiers retenus par la barre de filtres (la période s'applique ensuite)
@@ -1901,7 +1913,7 @@ export default function App() {
     return sort ? all.sort((a, b) => a.localeCompare(b, 'fr')) : all;
   };
   const analyticsOptions =
-    page === 'analytics' || page === 'settings'
+    page === 'analytics' || page === 'settings' || page === 'overview'
       ? {
           brands: listOf(data.catalogs?.brands || brands, 'brand', false),
           stores: listOf(data.catalogs?.stores || stores, 'store'),
@@ -1998,7 +2010,8 @@ export default function App() {
       matchesSearch(x, searchQuery) &&
       inListPeriod(x) &&
       matchesAdvanced(x, adv, data.members) &&
-      (!listAFilters || matchesAnalytics(x, listAFilters, data.members)),
+      (!listAFilters || matchesAnalytics(x, listAFilters, data.members)) &&
+      (!ovActive || matchesAnalytics(x, ovFilters, data.members)),
   );
   // Vue des responsables « À vérifier » : nombre restant (bouton en haut de la liste)
   const toCheckCount = admin ? records.filter(toCheck).length : 0;
@@ -4577,6 +4590,20 @@ export default function App() {
                         </button>
                       </div>
                     </div>
+                    {page === 'overview' && (
+                      <AnalyticsFilterBar
+                        title="Filtres de la vue d’ensemble"
+                        showPeriod={false}
+                        filters={ovFilters}
+                        onChange={setOvFilters}
+                        options={analyticsOptions}
+                        period={period}
+                        onPeriod={setPeriod}
+                        shown={ovRecords.length}
+                        total={records.length}
+                        onExport={() => exportCSV(ovRecords)}
+                      />
+                    )}
                     <div className="kpi-grid">
                       {cards.map((card, i: number) => (
                         <Kpi
@@ -4638,13 +4665,14 @@ export default function App() {
                     </div>
                     {page === 'overview' && (
                       <DashboardVisuals
-                        records={records}
+                        records={ovRecords}
                         members={data.members}
                         view={dashView}
                         // Graphique « nouveaux ou en cours par type » : période de la liste
-                        periodRecords={records.filter(inListPeriod)}
+                        periodRecords={ovRecords.filter(inListPeriod)}
                         periodText={periodLabel(period) || 'période choisie'}
                         onStatus={(status: string) => {
+                          carryOverviewFilters();
                           setPage('dossiers');
                           setFilter(status);
                           setQ('');
@@ -4880,7 +4908,7 @@ export default function App() {
                       {page === 'dossiers' && listAFilters && (
                         <div className="kpi-filter-note analytics-list-note">
                           <span>
-                            Filtres des analyses :{' '}
+                            Filtres appliqués :{' '}
                             <strong>
                               {describeAnalytics(listAFilters, data.members).join(' · ')}
                             </strong>{' '}
