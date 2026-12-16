@@ -1216,3 +1216,40 @@ test('Thème Bulle : invisible pour les autres, visite chantée quand il est act
   await page.getByRole('button', { name: 'Dossiers litiges' }).first().click();
   await expect(page.locator('tbody tr').first()).toBeVisible();
 });
+
+test('Vue d’ensemble : filtres appliqués aux indicateurs, graphiques et derniers dossiers', async ({
+  page,
+}) => {
+  await start(page);
+  await view(page, 'Service Litige').click();
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: /Vue d’ensemble/ })
+    .click();
+  const bar = page.getByRole('region', { name: 'Filtres de la vue d’ensemble' });
+  const count = page.locator('.panel.dossiers .title-count span');
+  const before = Number(await count.textContent());
+  await bar.getByLabel('Enseigne').selectOption('CYBERTEK');
+  await expect(bar).toContainText('1 filtre(s) actif(s)');
+  // Tous les derniers dossiers sont de l'enseigne choisie, et il y en a moins
+  await expect.poll(async () => Number(await count.textContent())).toBeLessThan(before);
+  for (const row of await page.locator('.panel.dossiers tbody tr').all())
+    await expect(row).toContainText('CYBERTEK');
+  // Pas de choix de période dans cette barre
+  await expect(bar.getByLabel('Période d’ouverture')).toHaveCount(0);
+  // Une carte ouvre la liste avec les mêmes filtres
+  await page.locator('.kpi-grid').getByText('Voir les dossiers').first().click();
+  await expect(page.locator('.analytics-list-note')).toContainText('CYBERTEK');
+  await page
+    .locator('.analytics-list-note')
+    .getByRole('button', { name: /Retirer ces filtres/ })
+    .click();
+  await expect(page.locator('.analytics-list-note')).toHaveCount(0);
+  // De retour sur la Vue d'ensemble, le filtre est toujours là ; Réinitialiser le retire
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: /Vue d’ensemble/ })
+    .click();
+  await bar.getByRole('button', { name: 'Réinitialiser' }).click();
+  await expect.poll(async () => Number(await count.textContent())).toBe(before);
+});
