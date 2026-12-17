@@ -265,28 +265,42 @@ function SleighArt() {
   );
 }
 
-/** Dernier passage du traîneau (gardé quand l'agent change d'onglet puis revient) */
+/** Dernier passage du traîneau et nombre de passages (gardés quand l'agent change d'onglet) */
 let lastFlight = 0;
+let flights = 0;
+/** Durée de la traversée (animation noel-fly, 16 s) */
+const FLIGHT_MS = 16500;
+/** Écart entre deux passages : 1 à 2 minutes */
+const nextGap = () => 60000 + Math.random() * 60000;
 
 function Sleigh() {
   const [flight, setFlight] = useState<{ id: number; top: number; rtl: boolean } | null>(null);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
-    let n = 0;
+    let done: ReturnType<typeof setTimeout>;
     const schedule = (delay: number) => {
       timer = setTimeout(() => {
-        // Pas de passage quand l'onglet est caché ou qu'une fenêtre est ouverte : on attend
-        if (document.hidden || document.querySelector('.modal-overlay')) return schedule(20000);
-        n += 1;
+        // Pas de passage quand l'onglet est caché ou qu'une fenêtre est ouverte : on réessaie
+        // dans 10 s (il passe dès que la fenêtre est refermée)
+        if (document.hidden || document.querySelector('.modal-overlay')) return schedule(10000);
+        flights += 1;
         lastFlight = Date.now();
-        setFlight({ id: n, top: 6 + Math.random() * 9, rtl: n % 2 === 0 });
-        // Prochain passage dans 2 à 4 minutes
-        schedule(120000 + Math.random() * 120000);
+        const id = flights;
+        setFlight({ id, top: 6 + Math.random() * 9, rtl: id % 2 === 0 });
+        // Retiré une fois la traversée finie (sans attendre la fin de l'animation, qui peut ne
+        // pas être signalée si l'onglet passe en arrière-plan)
+        clearTimeout(done);
+        done = setTimeout(() => setFlight((f) => (f?.id === id ? null : f)), FLIGHT_MS);
+        schedule(nextGap());
       }, delay);
     };
-    // Premier passage 7 s après l'ouverture ; au retour sur l'onglet, au moins 2 min après le précédent
-    schedule(lastFlight ? Math.max(7000, lastFlight + 120000 - Date.now()) : 7000);
-    return () => clearTimeout(timer);
+    // Premier passage 6 s après l'ouverture ; au retour sur l'onglet, 4 s après si le dernier
+    // passage date d'au moins 1 minute, sinon à la fin de cette minute
+    schedule(lastFlight ? Math.max(4000, lastFlight + 60000 - Date.now()) : 6000);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(done);
+    };
   }, []);
   if (!flight) return null;
   // Banderole tirée derrière le traîneau : le compte à rebours
@@ -304,9 +318,6 @@ function Sleigh() {
       key={flight.id}
       className={'noel-sleigh' + (flight.rtl ? ' rtl' : '')}
       style={{ top: flight.top + 'vh' }}
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) setFlight(null);
-      }}
     >
       <span className="noel-banner">{banner}</span>
       <div className="noel-sleigh-bob">
