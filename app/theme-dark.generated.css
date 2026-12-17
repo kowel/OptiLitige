@@ -1302,6 +1302,21 @@
 :root[data-theme='dark'] .credit-kind-pill.k-partial {
     background: #375086
 }
+:root[data-theme='dark'] .credit-date {
+    color: #d0cadb;
+    background: #2e263f;
+    border: 1px solid #453668
+}
+:root[data-theme='dark'] .credit-date.aging {
+    color: #ffcc85;
+    background: #503f21;
+    border-color: #78633e
+}
+:root[data-theme='dark'] .credit-date.old {
+    color: #ed96a1;
+    background: #4f2027;
+    border-color: #6f3942
+}
 :root[data-theme='dark'] .credit-comment {
     color: #c2b9cc
 }

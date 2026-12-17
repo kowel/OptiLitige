@@ -12,6 +12,27 @@ export function dateTime(value) {
   return day + ' à ' + time;
 }
 
+/** Date seule, à l'heure de Paris : « 06/11/2026 » */
+export function dateOnly(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  return isNaN(+d) ? '—' : d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' });
+}
+
+/** Jours de calendrier (heure de Paris) écoulés depuis cette date : 0 aujourd'hui, 1 hier… */
+export function daysSince(value, now = new Date()) {
+  const d = new Date(value);
+  if (isNaN(+d)) return null;
+  const day = (x) => Date.parse(x.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }));
+  return Math.max(0, Math.round((day(now) - day(d)) / 86400000));
+}
+
+/** Âge lisible : « aujourd'hui », « hier », « il y a 5 jours » */
+export function ageText(days) {
+  if (days === null || days === undefined) return '';
+  return days === 0 ? 'aujourd’hui' : days === 1 ? 'hier' : 'il y a ' + days + ' jours';
+}
+
 // Date et fichier d'import d'un dossier. Les dossiers importés avant l'ajout du champ
 // `importedAt` sont retrouvés grâce à leur ligne d'historique « Import depuis … ».
 export function importInfo(record) {
