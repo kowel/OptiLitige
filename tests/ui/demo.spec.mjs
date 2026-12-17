@@ -1069,6 +1069,10 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   await expect(card.locator('.credit-refs')).toContainText('Compte client : C-UI-77');
   await expect(card.locator('.credit-refs')).toContainText('Commande : 7000002');
   await expect(card.locator('.credit-refs')).toContainText('Facture : FAC-UI-0001');
+  // Date de la demande bien visible en tête de carte (17/12/2026)
+  await expect(card.locator('.credit-date')).toContainText(
+    /Demandée le \d{2}\/\d{2}\/\d{4} · aujourd’hui/,
+  );
   // Type d’avoir en pastille bien visible
   await expect(card.locator('.credit-kind-pill')).toHaveText(/Avoir partiel/i);
 });
