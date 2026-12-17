@@ -102,6 +102,9 @@ test('Circuit d’un avoir : demande RC puis validation par le service litige av
   await avoirs();
   await page.getByRole('button', { name: 'Demander un avoir' }).click();
   const form = page.locator('.credit-form');
+  // Motif « Inversion » proposé parmi les motifs de la famille légale (17/12/2026)
+  await form.getByLabel('Famille de motif').selectOption('legal');
+  await expect(form.locator('option', { hasText: /^Inversion$/ })).toHaveCount(1);
   await form.getByLabel('Famille de motif').selectOption('commercial');
   await form.getByLabel('Montant demandé (€)').fill('200');
   // Aucune validation par un responsable, quel que soit le montant
