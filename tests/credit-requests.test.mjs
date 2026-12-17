@@ -43,6 +43,19 @@ test('Motif proposé d’après le type du litige', () => {
   });
   assert.equal(suggestCredit('Retard de livraison classique').family, 'commercial');
   assert.equal(suggestCredit('Type inconnu').family, 'commercial');
+  // Inversion : motif « Inversion », ou l'ancien motif si la liste réglée ne l'a pas
+  assert.equal(suggestCredit('Inversion').reason, 'Inversion');
+  const old = {
+    ...DEFAULT_CREDIT_SETTINGS,
+    reasons: {
+      ...DEFAULT_CREDIT_SETTINGS.reasons,
+      legal: DEFAULT_CREDIT_SETTINGS.reasons.legal.filter((x) => x !== 'Inversion'),
+    },
+  };
+  assert.equal(
+    suggestCredit('Inversion', old).reason,
+    'Produit non conforme / erreur de préparation',
+  );
 });
 
 test('RC et SAV : demandent un avoir, mais ne le traitent pas', () => {
