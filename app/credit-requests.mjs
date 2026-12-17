@@ -45,6 +45,8 @@ export const DEFAULT_CREDIT_SETTINGS = {
       'Produit manquant / colis incomplet',
       'Colis perdu ou non livré',
       'Produit non conforme / erreur de préparation',
+      // Produit inversé avec un autre à la préparation (17/12/2026)
+      'Inversion',
       'Défaut de montage',
     ],
     commercial: [
@@ -74,7 +76,12 @@ const TYPE_TO_REASON = {
   'Produit manquant': ['legal', 'Produit manquant / colis incomplet', 'Logistique / préparation'],
   'Contestation de livraison': ['legal', 'Colis perdu ou non livré', 'Transporteur'],
   Transport: ['legal', 'Colis perdu ou non livré', 'Transporteur'],
-  Inversion: ['legal', 'Produit non conforme / erreur de préparation', 'Logistique / préparation'],
+  // Motifs essayés dans l'ordre : une liste réglée sans « Inversion » propose le motif d'avant
+  Inversion: [
+    'legal',
+    ['Inversion', 'Produit non conforme / erreur de préparation'],
+    'Logistique / préparation',
+  ],
   'Livraison non conforme': [
     'legal',
     'Produit non conforme / erreur de préparation',
@@ -92,9 +99,10 @@ export function suggestCredit(type, settings = DEFAULT_CREDIT_SETTINGS) {
   const [family, reason, imputation] = TYPE_TO_REASON[type] || ['commercial', '', ''];
   return {
     family,
-    reason: settings.reasons[family]?.includes(reason)
-      ? reason
-      : settings.reasons[family]?.[0] || '',
+    reason:
+      [reason].flat().find((x) => settings.reasons[family]?.includes(x)) ||
+      settings.reasons[family]?.[0] ||
+      '',
     imputation: settings.imputations.includes(imputation)
       ? imputation
       : settings.imputations[0] || '',
