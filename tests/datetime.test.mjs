@@ -29,3 +29,18 @@ test('Date d’import : champ dédié, sinon ligne d’historique', () => {
   );
   assert.equal(importInfo({ history: [{ date: 'x', text: 'Dossier créé' }] }), null);
 });
+
+test('date seule et âge d’une demande (jours de calendrier, heure de Paris)', async () => {
+  const { dateOnly, daysSince, ageText } = await import('../app/datetime.mjs');
+  assert.equal(dateOnly('2026-12-01T09:27:00Z'), '01/12/2026');
+  const now = new Date('2026-12-17T10:00:00Z');
+  assert.equal(daysSince('2026-12-01T09:27:00Z', now), 16);
+  assert.equal(daysSince('2026-12-17T07:00:00Z', now), 0);
+  // 0 h 30 à Paris le jour même : aujourd'hui ; 23 h 30 à Paris la veille : hier (moins de 24 h)
+  assert.equal(daysSince('2026-12-16T23:30:00Z', new Date('2026-12-17T08:00:00Z')), 0);
+  assert.equal(daysSince('2026-12-16T22:30:00Z', new Date('2026-12-17T08:00:00Z')), 1);
+  assert.equal(daysSince('n’importe quoi', now), null);
+  assert.equal(ageText(0), 'aujourd’hui');
+  assert.equal(ageText(1), 'hier');
+  assert.equal(ageText(16), 'il y a 16 jours');
+});

@@ -4581,6 +4581,30 @@ button.primary.danger-btn:hover:not(:disabled) {
 .credit-kind-pill.k-shipping {
   background: #0e8a73;
 }
+/* Date de la demande en tête de carte, colorée selon son âge */
+.credit-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5b4f75;
+  background: #f1eef8;
+  border: 1px solid #e2dcf0;
+}
+.credit-date.aging {
+  color: #9a5a00;
+  background: #fff4e0;
+  border-color: #f6d9a6;
+}
+.credit-date.old {
+  color: #b42335;
+  background: #fde8eb;
+  border-color: #f5c2ca;
+}
 .credit-comment {
   font-style: italic;
   color: #8a789d;

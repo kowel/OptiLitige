@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { ArrowUpRight, Package, PackageOpen, Receipt, Truck } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Package, PackageOpen, Receipt, Truck } from 'lucide-react';
 import { CreditProcess, euros } from './credit-panel';
 import DossierRecap from './dossier-recap';
 import { CREDIT_FAMILIES, CREDIT_KINDS, CREDIT_STATUSES, openCredits } from './credit-requests.mjs';
-import { dateTime } from './datetime.mjs';
+import { ageText, dateOnly, dateTime, daysSince } from './datetime.mjs';
 import type { CreditRequest, CreditSettingsData, Dossier, Member } from './types';
 
 // Type d'avoir bien visible (10/12/2026) : une pastille de couleur par type
@@ -13,6 +13,20 @@ const KIND_PILLS: Record<string, { label: string; Icon: typeof Package }> = {
   partial: { label: 'Avoir partiel', Icon: PackageOpen },
   shipping: { label: 'Frais de port', Icon: Truck },
 };
+/** Date de la demande, avec son âge : orange au-delà de 7 jours, rouge au-delà de 15 (17/12/2026) */
+function RequestDate({ at }: { at?: string }) {
+  const days = daysSince(at);
+  if (days === null) return null;
+  return (
+    <span
+      className={'credit-date' + (days >= 15 ? ' old' : days >= 7 ? ' aging' : '')}
+      title={'Demande d’avoir du ' + dateTime(at)}
+    >
+      <CalendarDays size={14} aria-hidden="true" /> Demandée le {dateOnly(at)} · {ageText(days)}
+    </span>
+  );
+}
+
 function KindPill({ kind }: { kind: string }) {
   const k = KIND_PILLS[kind];
   if (!k) return null;
@@ -142,6 +156,7 @@ export default function CreditQueue({
               </span>
               <b>{euros(c.approvedAmount ?? c.amount)}</b>
               <KindPill kind={c.kind} />
+              <RequestDate at={c.requestedAt} />
               <span className="credit-queue-links">
                 {/* Récapitulatif du dossier au survol, comme dans « Dossiers litiges » */}
                 <DossierRecap r={r} agent={agentName(r.assignee)} />
