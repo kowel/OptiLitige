@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Check, Eye, FileBarChart, Plus, Trash2 } from 'lucide-react';
 import { EMPTY_ANALYTICS } from './analytics-filters.mjs';
+import { FRAUD_FILTERS, FRAUD_LABEL } from './fraud-flag.mjs';
 import { FREQUENCIES, REPORT_ROLES } from './reports.mjs';
 import type { AnalyticsOptions } from './analytics-filter-bar';
 
@@ -108,6 +109,20 @@ export default function ReportSettings({
             {select(i, 'productType', 'Type de produit', options.products)}
             {select(i, 'store', 'Magasin', options.stores)}
             {select(i, 'origin', 'Origine', ['Transport', 'Interne'])}
+            <label>
+              {FRAUD_LABEL}
+              <select
+                value={r.filters.fraud || ''}
+                onChange={(e) => setFilter(i, 'fraud', e.target.value)}
+              >
+                <option value="">Tous</option>
+                {Object.entries(FRAUD_FILTERS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="report-def-recipients">
             <b>Destinataires</b>

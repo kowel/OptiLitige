@@ -1242,6 +1242,15 @@ test('API locale : repère « client qui s’impatiente »', async () => {
   r = (await get()).records.find((x) => x.id === id);
   assert.equal(r.clientImpatient, false);
   assert.equal((await post({ action: 'client-impatient', id: 'inconnu', on: true })).status, 404);
+  // « Suspicion de fraude » : enregistrée, présente dans la liste, puis retirée
+  assert.equal((await post({ action: 'fraud-flag', id, on: true })).status, 200);
+  let flagged = (await get()).records.find((x) => x.id === id);
+  assert.equal(flagged.fraudSuspected, true);
+  assert.equal(flagged.fraudLog.length, 1);
+  assert.equal((await post({ action: 'fraud-flag', id, on: false })).status, 200);
+  flagged = (await get()).records.find((x) => x.id === id);
+  assert.equal(flagged.fraudSuspected, false);
+  assert.equal((await post({ action: 'fraud-flag', id: 'inconnu', on: true })).status, 404);
 });
 
 test('API locale : date de clôture choisie à la main', async () => {

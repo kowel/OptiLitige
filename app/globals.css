@@ -6177,9 +6177,29 @@ tbody tr.row-flash.very-high-amount {
   font-weight: 600;
 }
 @media print {
-  .impatient-btn {
+  .impatient-btn,
+  .fraud-btn {
     display: none !important;
   }
+}
+/* « Suspicion de fraude » : bouton de la fiche, et étiquette dans la liste des dossiers */
+.fraud-btn.on {
+  border-color: #c2364a;
+  color: #b42335;
+  background: #fde8eb;
+}
+.fraud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #b42335;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Fiche : rappels personnels (« Me rappeler le… ») */

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Info } from 'lucide-react';
 import { stakeOf } from './advanced-filters.mjs';
 import { CREDIT_STATUSES, openCredits } from './credit-requests.mjs';
+import { FRAUD_LABEL, lastFraudFlag } from './fraud-flag.mjs';
 import type { CreditRequest, Dossier } from './types';
 
 // Petit bouton « i » sur chaque ligne de la liste des dossiers : au survol (ou au clavier),
@@ -31,6 +32,10 @@ export default function DossierRecap({ r, agent }: { r: Dossier; agent: string }
     ['Agent', agent || 'Non attribué'],
     ['Déclaré le', day(r.created)],
   ];
+  if (r.fraudSuspected) {
+    const l = lastFraudFlag(r);
+    rows.push([FRAUD_LABEL, l ? 'Oui, par ' + l.name + ' le ' + day(l.date) : 'Oui']);
+  }
   if (r.clientStage) rows.push(['Étape client', r.clientStage]);
   if (r.origin === 'Transport' && r.carrierStatus) rows.push(['Transporteur', r.carrierStatus]);
   if (pending.length)

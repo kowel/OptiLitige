@@ -167,6 +167,9 @@ export interface Dossier {
   /** « Client qui s'impatiente », posé ou retiré par la RC ou le SAV (app/impatience.mjs) */
   clientImpatient?: boolean;
   impatienceLog?: { on: boolean; date: string; by: string; name: string }[];
+  /** « Suspicion de fraude », posée ou retirée par tous les services (app/fraud-flag.mjs) */
+  fraudSuspected?: boolean;
+  fraudLog?: { on: boolean; date: string; by: string; name: string }[];
   // Suivi financier et résultat
   outcome?: string;
   imputation?: string; // Interne | Transporteur | Autre (choisi à la clôture)
@@ -340,6 +343,8 @@ export interface AdvancedFilters {
   max: string;
   /** with = au moins un avoir, without = aucun */
   credit: string;
+  /** Repère « Suspicion de fraude » : yes | no (absent des vues enregistrées avant le 23/12/2026) */
+  fraud?: string;
 }
 
 /** Filtres complets de la liste, tels qu'enregistrés dans une vue */
