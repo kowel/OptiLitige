@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { groupNotifications } from './notifications.mjs';
 import { buildAlerts } from './alerts.mjs';
 import { buildMyDay } from './my-day.mjs';
+import { treatersOf } from './assignment.mjs';
 import { watchedIds } from './watch.mjs';
 import { customerIndex } from './repeat-customer.mjs';
 import type { AlertItem, Dossier, Member, SlaRule } from './types';
@@ -20,6 +21,7 @@ export function useWorkload({
   watchList,
   reminders,
   reports,
+  members,
 }: {
   records: Dossier[];
   me: Member;
@@ -31,7 +33,9 @@ export function useWorkload({
   watchList: { id: string; since: string }[];
   reminders: object[];
   reports: object[];
+  members: Member[];
 }) {
+  const treaters = useMemo(() => treatersOf(members), [members]);
   const alerts = useMemo(
     () => groupNotifications(records, me, mentionReads),
     [records, me, mentionReads],
@@ -41,9 +45,17 @@ export function useWorkload({
       buildAlerts(
         records,
         { ...me, role },
-        { rules, readKeys: alertReads, now: slaNow, watching: watchList, reminders, reports },
+        {
+          rules,
+          readKeys: alertReads,
+          now: slaNow,
+          watching: watchList,
+          reminders,
+          reports,
+          treaters,
+        },
       ) as Record<string, AlertItem[]>,
-    [records, me, role, rules, alertReads, slaNow, watchList, reminders, reports],
+    [records, me, role, rules, alertReads, slaNow, watchList, reminders, reports, treaters],
   );
   const myDay = useMemo(
     () =>
@@ -51,9 +63,9 @@ export function useWorkload({
         records,
         { ...me, role },
         // slaNow vaut 0 avant l'affichage dans le navigateur : l'heure est alors lue par buildMyDay
-        { rules, now: slaNow || undefined, alerts: categoryAlerts, mentions: alerts },
+        { rules, now: slaNow || undefined, alerts: categoryAlerts, mentions: alerts, treaters },
       ),
-    [records, me, role, rules, slaNow, categoryAlerts, alerts],
+    [records, me, role, rules, slaNow, categoryAlerts, alerts, treaters],
   );
   const watching = useMemo(() => watchedIds(watchList) as string[], [watchList]);
   const customers = useMemo(() => customerIndex(records), [records]);

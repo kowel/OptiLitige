@@ -5,9 +5,9 @@ import { lateRules, soonRules, formatHours } from './sla.mjs';
 import { parisToday } from './reminders.mjs';
 import { carrierOpenAfterClose, noCarrierClaimFor } from './carrier-tracking.mjs';
 import { treatsDisputes } from './roles.mjs';
+import { inQueueOf } from './assignment.mjs';
 
 const open = (r) => r && r.status !== 'Résolu';
-const mineOrFree = (r, email) => !r.assignee || String(r.assignee).toLowerCase() === email;
 
 // Relance transporteur à faire aujourd'hui ou en retard (même règle que la liste)
 export function carrierFollowupDue(r, today) {
@@ -26,16 +26,17 @@ export function carrierFollowupDue(r, today) {
  * Sections de « Ma journée ». Chaque élément : { key, record, title, text, kind, ... }.
  * @param {any[]} records
  * @param {{ email: string, name: string, role: string }} me
- * @param {{ rules?: any[], now?: number, alerts?: Record<string, any[]>, mentions?: any[] }} options
+ * @param {{ rules?: any[], now?: number, alerts?: Record<string, any[]>, mentions?: any[], treaters?: Set<string> }} options
  */
 export function buildMyDay(
   records,
   me,
-  { rules = [], now = Date.now(), alerts = {}, mentions = [] } = {},
+  { rules = [], now = Date.now(), alerts = {}, mentions = [], treaters } = {},
 ) {
   const email = String(me?.email || '').toLowerCase();
   const litige = treatsDisputes(me?.role);
   const today = parisToday(now);
+  const mineOrFree = (r) => inQueueOf(r, email, treaters);
   const sections = [];
   const add = (id, title, hint, items) => sections.push({ id, title, hint, items });
 
@@ -52,7 +53,7 @@ export function buildMyDay(
     const late = [];
     const soon = [];
     for (const r of records || []) {
-      if (!open(r) || !mineOrFree(r, email)) continue;
+      if (!open(r) || !mineOrFree(r)) continue;
       const l = lateRules(r, rules, now);
       if (l.length) {
         late.push({
@@ -97,9 +98,9 @@ export function buildMyDay(
     add(
       'new',
       'À prendre en charge',
-      'Nouveaux dossiers ou dossiers réouverts, non attribués ou attribués à vous.',
+      'Nouveaux dossiers ou dossiers réouverts, sauf ceux confiés à un collègue du service.',
       (records || [])
-        .filter((r) => (r.status === 'Nouveau' || r.status === 'Réouvert') && mineOrFree(r, email))
+        .filter((r) => (r.status === 'Nouveau' || r.status === 'Réouvert') && mineOrFree(r))
         .sort((a, b) => String(a.created).localeCompare(String(b.created)))
         .map((r) => ({
           key: 'new:' + r.id,
@@ -120,7 +121,7 @@ export function buildMyDay(
       'Relances transporteur à faire',
       'Date de relance atteinte : relancez le transporteur (modèles dans l’onglet Transporteur).',
       (records || [])
-        .filter((r) => carrierFollowupDue(r, today) && mineOrFree(r, email))
+        .filter((r) => carrierFollowupDue(r, today) && mineOrFree(r))
         .sort((a, b) => String(a.carrierFollowupAt).localeCompare(String(b.carrierFollowupAt)))
         .map((r) => ({
           key: 'followup:' + r.id,

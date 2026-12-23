@@ -64,6 +64,7 @@ import SlaSettings from './sla-settings';
 import { ALERT_CATEGORIES, PRIORITY_TYPES } from './alerts.mjs';
 import { toggleWatch } from './watch.mjs';
 import { useWorkload } from './use-workload';
+import { initialAssignment } from './assignment.mjs';
 import { sameComments, shareComments, useLiveComments } from './live-comments';
 import { addReminder, removeReminder } from './reminders.mjs';
 import ReminderBox from './reminder-box';
@@ -1132,7 +1133,7 @@ export default function App() {
               credit: 0,
               creditIssued: false,
               compensation: 0,
-              assignee: '',
+              ...initialAssignment(data.me.email, p.record?.assignee, now),
               resolution: null,
               comments: [],
               history: [{ date: now, text: 'Dossier créé et transmis', author: data.me.name }],
@@ -2268,6 +2269,7 @@ export default function App() {
   // (app/use-workload.ts), pas à chaque frappe
   const { alerts, categoryAlerts, myDay, watching, customers } = useWorkload({
     records,
+    members: data.members,
     me,
     role: demo ? view : me.role,
     rules: slaRules,
@@ -3927,15 +3929,17 @@ export default function App() {
                           </select>
                         </label>
                         <label>
-                          Suivi par (facultatif)
+                          Attribué à
                           <select
                             disabled={!canEdit}
                             value={edit.assignee}
                             onChange={(e) => setEdit({ ...edit, assignee: e.target.value })}
                           >
-                            <option value="">Toute l’équipe</option>
+                            <option value="">Personne</option>
+                            {/* Tous les agents (créateur RC ou SAV compris), et la personne déjà
+                                attribuée même si son compte est désactivé */}
                             {data.members
-                              .filter((m) => treatsDisputes(m.role))
+                              .filter((m) => m.role !== 'Désactivé' || m.email === edit.assignee)
                               .map((m) => (
                                 <option key={m.email} value={m.email}>
                                   {m.name}
@@ -4556,7 +4560,8 @@ export default function App() {
                       }
                       onFollowupDone={(x) => followupDone(x)}
                       onTake={async (x) => {
-                        await bulkRun('assign', me.email, [x.id]);
+                        // L'attribution au créateur (ou à la personne choisie) est gardée
+                        if (!x.assignee) await bulkRun('assign', me.email, [x.id]);
                         await bulkRun('status', 'Pris en charge', [x.id]);
                       }}
                     />
@@ -6259,6 +6264,22 @@ export default function App() {
                       </select>
                     </label>
                     <label>
+                      Attribué à *
+                      {/* La personne qui crée le dossier, sauf autre choix (23/12/2026) */}
+                      <select
+                        required
+                        value={form.assignee || me.email}
+                        onChange={(e) => setForm({ ...form, assignee: e.target.value })}
+                      >
+                        {requesterChoices.map((m) => (
+                          <option key={m.email} value={m.email}>
+                            {m.email === me.email ? m.name + ' (vous)' : m.name} ·{' '}
+                            {roleLabel(m.role)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="span2">
                       Numéro de compte client *
                       <FastInput
                         required

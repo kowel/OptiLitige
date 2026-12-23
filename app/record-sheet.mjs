@@ -67,7 +67,7 @@ export function recordSheet(r, { members = [], editor = '', now = new Date() } =
           ],
           ['Type à l’ouverture', r.type],
           ['Créé par', name(r.creator)],
-          ['Agent litige', r.assignee ? name(r.assignee) : 'Non attribué'],
+          ['Attribué à', r.assignee ? name(r.assignee) : 'Non attribué'],
           ['Demandeur', r.requester],
         ]),
       },
