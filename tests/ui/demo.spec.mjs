@@ -1096,6 +1096,55 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   await expect(card).toBeVisible();
 });
 
+test('Attribution : au créateur par défaut, ou à la personne choisie, sans quitter la file du Service Litige', async ({
+  page,
+}) => {
+  await start(page);
+  await view(page, 'Relation client').click();
+  const create = async (title, order, other) => {
+    await page.getByRole('button', { name: 'Nouveau litige' }).first().click();
+    const form = page.locator('form').filter({ hasText: 'Référence commande' });
+    await form.getByLabel('Objet du litige *').fill(title);
+    await form.getByLabel('Numéro de compte client *').fill('C-UI-99');
+    await form.getByLabel('Référence commande *').fill(order);
+    await form.getByLabel('Montant concerné par le litige (€) *').fill('50');
+    await form.getByLabel('Description et éléments du client *').fill('Test automatique.');
+    await form.getByLabel('Type de produit *').selectOption('PC');
+    await form.getByLabel('Type à l’ouverture *').selectOption({ index: 1 });
+    await pickBrandAndCarrier(form);
+    const bt = form.getByLabel('BT (bon de transport) *');
+    if (await bt.count()) await bt.fill('BT-UI-ATT');
+    const who = form.getByLabel('Attribué à *');
+    await expect(who.locator('option:checked')).toContainText('(vous)');
+    if (other) await who.selectOption({ index: 1 });
+    const name = (await who.locator('option:checked').textContent()).split(/ \(vous\)| · /)[0];
+    await form.getByRole('button', { name: /Créer/ }).click();
+    return name.trim();
+  };
+  const me = await create('Test UI attribution moi', '7000011', false);
+  const other = await create('Test UI attribution autre', '7000012', true);
+  expect(other).not.toBe(me);
+
+  // Service Litige : les deux dossiers restent à prendre en charge
+  await view(page, 'Service Litige').click();
+  await page
+    .locator('.sidebar nav')
+    .getByRole('button', { name: /Ma journée/ })
+    .click();
+  await expect(page.getByText('Test UI attribution moi').first()).toBeVisible();
+
+  // Fiche : le nom de la personne attribuée est affiché dans le traitement
+  await page.getByRole('button', { name: /Dossiers litiges/ }).click();
+  for (const [title, name] of [
+    ['Test UI attribution moi', me],
+    ['Test UI attribution autre', other],
+  ]) {
+    await page.locator('tbody tr').filter({ hasText: title }).first().click();
+    await expect(page.getByLabel('Attribué à').locator('option:checked')).toHaveText(name);
+    await page.getByRole('button', { name: 'Retour aux dossiers' }).click();
+  }
+});
+
 test('Plusieurs envois : BT concernés et non concernés saisis à la création, repris dans la fiche', async ({
   page,
 }) => {

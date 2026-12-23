@@ -23,7 +23,7 @@ export function kpiRows(records, scope, email) {
       case 'Litiges ouverts':
         return r.status !== 'Résolu';
       case 'Mes dossiers ouverts':
-        return r.creator === email && r.status !== 'Résolu';
+        return (r.creator === email || r.assignee === email) && r.status !== 'Résolu';
       case 'Dossiers non attribués':
         return !r.assignee && r.status !== 'Résolu';
       case 'Avoirs à traiter':

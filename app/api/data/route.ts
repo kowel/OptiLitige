@@ -96,6 +96,7 @@ import {
 import { applyVoucherAction } from '../../transport-vouchers.mjs';
 import type { CreditActionResult, Dossier, Member, RecordRow, SettingRow } from '../../types';
 import { ROLES, closesAsOther, isAdmin, treatsDisputes } from '../../roles.mjs';
+import { initialAssignment } from '../../assignment.mjs';
 import { FINAL_CLIENT_STAGES, stampMilestones } from '../../delays.mjs';
 
 // Contentieux (espace réservé aux admins), rangés dans settings : « contentieux:<id> »
@@ -1338,6 +1339,16 @@ export async function POST(req: Request) {
           { error: 'Indiquez le BT (bon de transport) : obligatoire pour un litige Transport.' },
           400,
         );
+      // Attribué au créateur, sauf autre choix dans le formulaire (23/12/2026)
+      const assignment = initialAssignment(member.email, x.assignee, now);
+      let assigneeName = '';
+      if (assignment.assignedAt) {
+        const agent = await resolveMember(db, assignment.assignee);
+        if (!agent)
+          return out({ error: 'Choisissez dans l’équipe la personne qui suit le dossier.' }, 400);
+        assignment.assignee = agent.email;
+        assigneeName = agent.name;
+      }
       const id = crypto.randomUUID();
       const r = {
         id,
@@ -1395,7 +1406,7 @@ export async function POST(req: Request) {
         statusSince: now,
         created: now,
         creator: member.email,
-        assignee: '',
+        ...assignment,
         creditIssued: false,
         credit: 0,
         compensation: 0,
@@ -1404,7 +1415,13 @@ export async function POST(req: Request) {
         resolution: null,
         comments: [],
         history: [
-          { date: now, text: 'Dossier créé et transmis au service litige', author: member.name },
+          {
+            date: now,
+            text:
+              'Dossier créé et transmis au service litige' +
+              (assigneeName ? ', attribué à ' + assigneeName : ''),
+            author: member.name,
+          },
         ],
       };
       await db

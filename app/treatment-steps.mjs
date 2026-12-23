@@ -29,7 +29,7 @@ export function treatmentSteps(r) {
       title: 'Prise en charge',
       who: ['Service Litige'],
       when: 'Dès l’arrivée du dossier (délai : 24 h)',
-      what: 'Statut « Pris en charge », et « Suivi par » si un agent s’en occupe.',
+      what: 'Statut « Pris en charge », et « Attribué à » si un autre agent s’en occupe.',
       done: !!r && r.status !== 'Nouveau',
     },
     {

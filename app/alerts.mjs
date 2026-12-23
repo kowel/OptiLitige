@@ -11,6 +11,7 @@ import { buildWatchAlerts } from './watch.mjs';
 import { dueReminders } from './reminders.mjs';
 import { buildReportAlerts } from './reports.mjs';
 import { treatsDisputes } from './roles.mjs';
+import { inQueueOf } from './assignment.mjs';
 
 export const ALERT_CATEGORIES = [
   // Dossiers ouverts en « Inversion » : prévenir tout le monde, en premier
@@ -40,12 +41,20 @@ export const isPriorityType = (type) => PRIORITY_TYPES.includes(String(type || '
 /**
  * @param {object[]} records
  * @param {object} me
- * @param {{ rules?: object[], readKeys?: string[], now?: number, watching?: { id: string, since: string }[], reminders?: object[], reports?: object[] }} [options]
+ * @param {{ rules?: object[], readKeys?: string[], now?: number, watching?: { id: string, since: string }[], reminders?: object[], reports?: object[], treaters?: Set<string> }} [options]
  */
 export function buildAlerts(
   records,
   me,
-  { rules = [], readKeys = [], now = Date.now(), watching = [], reminders = [], reports = [] } = {},
+  {
+    rules = [],
+    readKeys = [],
+    now = Date.now(),
+    watching = [],
+    reminders = [],
+    reports = [],
+    treaters,
+  } = {},
 ) {
   const read = new Set(readKeys);
   const email = String(me?.email || '').toLowerCase();
@@ -143,11 +152,10 @@ export function buildAlerts(
       });
     }
 
-    // Dossier réouvert : la personne à qui il est attribué, sinon tout le service litige (et les
-    // responsables). Disparaît quand le dossier quitte le statut « Réouvert » (repris en charge…).
+    // Dossier réouvert : tout le service litige (et les responsables), sauf s'il est confié à
+    // l'un d'eux (app/assignment.mjs). Disparaît quand le dossier quitte le statut « Réouvert » (repris en charge…).
     if (r.status === 'Réouvert' && treatsDisputes(role)) {
-      const assignee = String(r.assignee || '').toLowerCase();
-      if (!assignee || assignee === email) {
+      if (inQueueOf(r, email, treaters)) {
         const since = (r.reopened || []).slice(-1)[0] || r.statusSince || r.created;
         const reason = [...(r.history || [])]
           .reverse()
@@ -177,8 +185,13 @@ export function buildAlerts(
       });
     }
 
-    // Le service litige attend une réponse sur un dossier créé par l'agent (RC ou SAV)
-    if (r.status === 'En attente RC' && String(r.creator || '').toLowerCase() === email) {
+    // Le service litige attend une réponse sur un dossier créé par l'agent (RC ou SAV), ou qui lui
+    // est attribué
+    if (
+      r.status === 'En attente RC' &&
+      (String(r.creator || '').toLowerCase() === email ||
+        (!treatsDisputes(role) && String(r.assignee || '').toLowerCase() === email))
+    ) {
       const since = r.statusSince || r.created;
       const key = 'rc:' + r.id + ':' + since;
       out.rc.push({
