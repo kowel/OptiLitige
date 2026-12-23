@@ -8,6 +8,7 @@ import {
   needsManager,
   normalizeCreditSettings,
   openCredits,
+  creditTab,
   suggestCredit,
 } from '../app/credit-requests.mjs';
 
@@ -272,4 +273,15 @@ test('Réglages des admins (plus de destinataire de mail)', () => {
     normalizeCreditSettings({ ...DEFAULT_CREDIT_SETTINGS, managerAbove: { commercial: -1 } }).error,
     /Seuil/,
   );
+});
+
+test('Avoirs à traiter : un seul onglet par demande, la suspicion de fraude avant le montant', () => {
+  assert.equal(creditTab({}, { amount: 1000 }), 'big');
+  assert.equal(creditTab({}, { amount: 999.99 }), 'small');
+  // Le montant accordé l'emporte sur le montant demandé
+  assert.equal(creditTab({}, { amount: 1500, approvedAmount: 800 }), 'small');
+  assert.equal(creditTab({ fraudSuspected: true }, { amount: 1500 }), 'fraud');
+  assert.equal(creditTab({ fraudSuspected: true }, { amount: 20 }), 'fraud');
+  // Suspicion retirée : la demande revient dans l'onglet de son montant
+  assert.equal(creditTab({ fraudSuspected: false }, { amount: 20 }), 'small');
 });

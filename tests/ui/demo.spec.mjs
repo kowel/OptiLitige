@@ -1075,6 +1075,25 @@ test('N° de facture à la création, repris dans « Avoirs à traiter » avec c
   );
   // Type d’avoir en pastille bien visible
   await expect(card.locator('.credit-kind-pill')).toHaveText(/Avoir partiel/i);
+
+  // Suspicion de fraude posée sur le dossier : la demande passe dans son onglet (23/12/2026)
+  const queue = page.locator('.sidebar nav').getByRole('button', { name: /Avoirs à traiter/ });
+  const fraudTab = page.getByRole('tab', { name: /Suspicion de fraude/ });
+  await expect(card.locator('.fraud-badge')).toHaveCount(0);
+  await card.getByRole('button', { name: /Ouvrir le dossier/ }).click();
+  const flag = page.getByRole('button', { name: 'Suspicion de fraude' });
+  await flag.click();
+  await queue.click();
+  await page.getByRole('tab', { name: /Moins de 1 000 €/ }).click();
+  await expect(card).toHaveCount(0);
+  await fraudTab.click();
+  await expect(card.locator('.fraud-badge')).toBeVisible();
+  // Suspicion retirée : la demande revient dans l’onglet de son montant
+  await card.getByRole('button', { name: /Ouvrir le dossier/ }).click();
+  await flag.click();
+  await queue.click();
+  await page.getByRole('tab', { name: /Moins de 1 000 €/ }).click();
+  await expect(card).toBeVisible();
 });
 
 test('Plusieurs envois : BT concernés et non concernés saisis à la création, repris dans la fiche', async ({
