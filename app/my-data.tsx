@@ -5,6 +5,7 @@ import { ChartCard, StatChart } from './dashboard-visuals';
 import PeriodPicker from './period-picker';
 import { inPeriod } from './period.mjs';
 import { myData } from './my-data.mjs';
+import { FRAUD_FILTERS, FRAUD_LABEL, matchesFraud } from './fraud-flag.mjs';
 import type { Dossier } from './types';
 
 // « Ma data » (Relation client et SAV) : les chiffres des dossiers que l'agent a créés.
@@ -15,8 +16,9 @@ const number = (v: number) =>
 
 export default function MyData({ records, email }: { records: Dossier[]; email: string }) {
   const [period, setPeriod] = useState('30');
+  const [fraud, setFraud] = useState('');
   const all = records.filter((r) => r.creator === email);
-  const mine = all.filter((r) => inPeriod(r.created, period));
+  const mine = all.filter((r) => inPeriod(r.created, period) && matchesFraud(r, fraud));
   // Tous les chiffres et graphiques suivent la période choisie (demande du 01/12/2026)
   const d = myData(mine);
   return (
@@ -25,6 +27,17 @@ export default function MyData({ records, email }: { records: Dossier[]; email: 
         <label>
           Période de création
           <PeriodPicker value={period} onChange={setPeriod} label="Période de création" />
+        </label>
+        <label>
+          {FRAUD_LABEL}
+          <select value={fraud} onChange={(e) => setFraud(e.target.value)}>
+            <option value="">Avec ou sans</option>
+            {Object.entries(FRAUD_FILTERS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
       <div className="analytics-summary">

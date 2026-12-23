@@ -2,6 +2,7 @@
 // graphiques, issues des litiges et tableau de statistiques du bas), en plus de la période.
 import { SOURCE_LABELS, hasCredit, sourceOf } from './advanced-filters.mjs';
 import { ownerOf } from './dashboard-data.mjs';
+import { FRAUD_FILTERS, FRAUD_LABEL, matchesFraud } from './fraud-flag.mjs';
 
 export const EMPTY_ANALYTICS = {
   brand: '',
@@ -15,6 +16,7 @@ export const EMPTY_ANALYTICS = {
   priority: '', // urgent | normal
   credit: '', // with | without
   imputation: '', // Interne | Transporteur | Autre | none (non précisée)
+  fraud: '', // repère « Suspicion de fraude » : yes | no
 };
 
 export const ANALYTICS_LABELS = {
@@ -29,6 +31,7 @@ export const ANALYTICS_LABELS = {
   priority: 'Priorité',
   credit: 'Avoir',
   imputation: 'Imputation',
+  fraud: FRAUD_LABEL,
 };
 
 const isUrgent = (r) => ['Urgente', 'Haute', 'urgent', 'high'].includes(String(r?.priority || ''));
@@ -50,6 +53,7 @@ export function matchesAnalytics(record, filters, members = []) {
   if (f.credit === 'without' && hasCredit(record)) return false;
   if (f.imputation === 'none' && record.imputation) return false;
   if (f.imputation && f.imputation !== 'none' && record.imputation !== f.imputation) return false;
+  if (!matchesFraud(record, f.fraud)) return false;
   return true;
 }
 
@@ -67,6 +71,7 @@ const VALUE_LABELS = {
   priority: { urgent: 'Urgents seulement', normal: 'Hors urgents' },
   credit: { with: 'Avec avoir', without: 'Sans avoir' },
   imputation: { none: 'Non précisée' },
+  fraud: FRAUD_FILTERS,
   source: SOURCE_LABELS,
 };
 export function describeAnalytics(filters, members = []) {

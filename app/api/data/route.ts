@@ -26,6 +26,7 @@ import { pushInfoLine } from '../../autosave.mjs';
 import { applyClientFollowup } from '../../client-followup.mjs';
 import { claimImported } from '../../claim-imported.mjs';
 import { canFlagImpatience, setImpatience } from '../../impatience.mjs';
+import { setFraudFlag } from '../../fraud-flag.mjs';
 import { closedDay, closedDayError, closedFromDay } from '../../closing-date.mjs';
 import { FAULT_STATES, faultChange, parseFault } from '../../responsibility.mjs';
 import { syncWtShipments, wtSyncState } from '../welcometrack-store';
@@ -1544,6 +1545,16 @@ export async function POST(req: Request) {
       const refused = await updateRecord(db, String(b.id || ''), (r) => {
         const error = setImpatience(r, !!b.on, member, now);
         if (error) return out({ error }, 400);
+      });
+      if (refused) return refused;
+      return out({ ok: true });
+    }
+    // « Suspicion de fraude » : repère posé ou retiré par tous les services (app/fraud-flag.mjs),
+    // sans révision lui non plus
+    if (b.action === 'fraud-flag') {
+      const refused = await updateRecord(db, String(b.id || ''), (r) => {
+        const error = setFraudFlag(r, !!b.on, member, now);
+        if (error) return out({ error }, 403);
       });
       if (refused) return refused;
       return out({ ok: true });
