@@ -548,7 +548,37 @@ test('API locale : notifications par catégorie (attribution, lecture)', async (
   }).then((r) => r.json());
   let d = await get();
   let r = d.records.find((x) => x.id === id);
+  // Attribué à la personne qui le crée, sans notification (23/12/2026)
+  assert.equal(r.assignee, d.me.email);
   assert.equal(r.assignedAt, undefined);
+  // Autre choix à la création : un compte de l'équipe, prévenu et noté dans l'historique
+  const base = {
+    title: 'Test attribution choisie',
+    customerAccount: 'C-TEST',
+    order: '9000006',
+    amount: 1,
+    origin: 'Interne',
+    type: 'Inversion',
+    brand: 'GROSBILL',
+    productType: 'PC',
+    description: 'Test local attribution.',
+  };
+  const other = d.members.find((m) => m.email !== d.me.email && m.role !== 'Désactivé');
+  assert.equal(
+    (await post({ action: 'create', record: { ...base, assignee: 'inconnu@x.fr' } })).status,
+    400,
+  );
+  if (other) {
+    const made = await post({ action: 'create', record: { ...base, assignee: other.email } });
+    assert.equal(made.status, 200);
+    const chosen = (await get()).records.find((x) => x.title === base.title);
+    assert.equal(chosen.assignee, other.email);
+    assert.ok(chosen.assignedAt);
+  }
+  // Attribution retirée puis remise dans le traitement : la personne est prévenue
+  assert.equal((await post({ ...r, action: 'update', assignee: '', compensation: 0 })).status, 200);
+  d = await get();
+  r = d.records.find((x) => x.id === id);
   const updated = await post({
     ...r,
     action: 'update',
