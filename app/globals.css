@@ -8221,8 +8221,13 @@ td.row-end {
 /* Avoirs à traiter (app/credit-queue.tsx) */
 .credit-queue {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 20px 22px;
+}
+.credit-queue .credit-buttons,
+.credit-queue .credit-card header .credit-queue-links {
+  flex-wrap: wrap;
 }
 .credit-queue-head {
   display: flex;
@@ -8256,7 +8261,8 @@ td.row-end {
 /* Avoirs à traiter : onglets « 1 000 € et plus » / « Moins de 1 000 € » */
 .credit-size-tabs {
   display: flex;
-  gap: 26px;
+  flex-wrap: wrap;
+  gap: 0 26px;
   margin: -6px -22px 4px;
   padding: 0 22px;
   border-bottom: 1px solid var(--line);
@@ -8288,6 +8294,32 @@ td.row-end {
 .credit-size-tabs button.active span {
   color: #fff;
   background: #8e77d4;
+}
+.credit-size-tabs button.fraud.active {
+  color: #b42335;
+  border-color: #b42335;
+}
+.credit-size-tabs button.fraud.active span {
+  color: #fff;
+  background: #b42335;
+}
+.credit-queue .credit-card header {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 6px;
+}
+.credit-queue .credit-card header > b {
+  margin-left: 8px;
+}
+@media (min-width: 700px) {
+  .credit-queue .credit-kind-pill,
+  .credit-queue .credit-date,
+  .credit-queue .fraud-badge {
+    white-space: nowrap;
+  }
+}
+.credit-queue .credit-card header .fraud-badge {
+  margin: 0 0 0 10px;
 }
 /* Avoirs à traiter : compte client, commande et facture de chaque demande */
 .credit-refs {

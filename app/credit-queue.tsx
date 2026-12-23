@@ -1,9 +1,25 @@
 'use client';
 import { useState } from 'react';
-import { ArrowUpRight, CalendarDays, Package, PackageOpen, Receipt, Truck } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Package,
+  PackageOpen,
+  Receipt,
+  ShieldAlert,
+  Truck,
+} from 'lucide-react';
 import { CreditProcess, euros } from './credit-panel';
 import DossierRecap from './dossier-recap';
-import { CREDIT_FAMILIES, CREDIT_KINDS, CREDIT_STATUSES, openCredits } from './credit-requests.mjs';
+import {
+  CREDIT_FAMILIES,
+  CREDIT_KINDS,
+  CREDIT_STATUSES,
+  creditAmount,
+  creditTab,
+  openCredits,
+} from './credit-requests.mjs';
+import { FRAUD_LABEL, lastFraudFlag } from './fraud-flag.mjs';
 import { ageText, dateOnly, dateTime, daysSince } from './datetime.mjs';
 import type { CreditRequest, CreditSettingsData, Dossier, Member } from './types';
 
@@ -61,13 +77,25 @@ const FILTERS = [
   ['manager', 'Validation admin'],
 ] as const;
 
-// Deux onglets en haut (11/12/2026) : gros avoirs (1 000 € et plus) et les autres
-const BIG_CREDIT = 1000;
-const SIZE_TABS = [
+// Onglets en haut : gros avoirs (1 000 € et plus) et les autres (11/12/2026), puis les dossiers
+// en suspicion de fraude, quel que soit le montant (23/12/2026)
+const TABS = [
   ['big', '1 000 € et plus'],
   ['small', 'Moins de 1 000 €'],
+  ['fraud', FRAUD_LABEL],
 ] as const;
-const creditAmount = (c: CreditRequest) => Number(c.approvedAmount ?? c.amount ?? 0);
+type Tab = (typeof TABS)[number][0];
+const EMPTY: Record<Tab, string> = {
+  big: 'Aucune demande d’avoir de 1 000 € ou plus en attente.',
+  small: 'Aucune demande d’avoir de moins de 1 000 € en attente.',
+  fraud: 'Aucune demande d’avoir en attente sur un dossier en suspicion de fraude.',
+};
+
+/** Qui a posé la suspicion de fraude, et quand (au survol) */
+function fraudTitle(r: Dossier) {
+  const flag = lastFraudFlag(r);
+  return flag ? FRAUD_LABEL + ' : ' + flag.name + ', le ' + dateTime(flag.date) : FRAUD_LABEL;
+}
 
 // « Avoirs à traiter » (service litige, responsables, admins) : toutes les demandes en cours,
 // les plus anciennes d'abord, pour saisir les n° d'avoir de l'ERP en une fois (par exemple en
@@ -84,7 +112,7 @@ export default function CreditQueue({
   const agentName = (email?: string) =>
     email ? members.find((m) => m.email === email)?.name || email : '';
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('all');
-  const [size, setSize] = useState<(typeof SIZE_TABS)[number][0]>('big');
+  const [tab, setTab] = useState<Tab>('big');
   const all = records
     .flatMap((r) => openCredits(r).map((c: CreditRequest) => ({ r, c })))
     .sort((a, b) => String(a.c.requestedAt).localeCompare(String(b.c.requestedAt)))
@@ -95,25 +123,24 @@ export default function CreditQueue({
           ? c.status === 'manager'
           : c.status !== 'manager',
     );
-  const bySize = {
-    big: all.filter(({ c }) => creditAmount(c) >= BIG_CREDIT),
-    small: all.filter(({ c }) => creditAmount(c) < BIG_CREDIT),
-  };
-  const items = bySize[size];
+  const byTab: Record<Tab, typeof all> = { big: [], small: [], fraud: [] };
+  for (const x of all) byTab[creditTab(x.r, x.c)].push(x);
+  const items = byTab[tab];
   const total = items.reduce((n, { c }) => n + creditAmount(c), 0);
   return (
     <section className="panel credit-queue">
-      <div className="credit-size-tabs" role="tablist" aria-label="Montant des avoirs">
-        {SIZE_TABS.map(([key, label]) => (
+      <div className="credit-size-tabs" role="tablist" aria-label="Catégories d’avoirs">
+        {TABS.map(([key, label]) => (
           <button
             key={key}
             type="button"
             role="tab"
-            aria-selected={size === key}
-            className={size === key ? 'active' : ''}
-            onClick={() => setSize(key)}
+            aria-selected={tab === key}
+            className={(key === 'fraud' ? 'fraud' : '') + (tab === key ? ' active' : '')}
+            onClick={() => setTab(key)}
           >
-            {label} <span>{bySize[key].length}</span>
+            {key === 'fraud' && <ShieldAlert size={16} aria-hidden="true" />}
+            {label} <span>{byTab[key].length}</span>
           </button>
         ))}
       </div>
@@ -142,11 +169,7 @@ export default function CreditQueue({
         </div>
       </div>
       {items.length === 0 ? (
-        <p className="muted">
-          {size === 'big'
-            ? 'Aucune demande d’avoir de 1 000 € ou plus en attente.'
-            : 'Aucune demande d’avoir de moins de 1 000 € en attente.'}
-        </p>
+        <p className="muted">{EMPTY[tab]}</p>
       ) : (
         items.map(({ r, c }) => (
           <article key={r.id + ':' + c.id} className={'credit-card s-' + c.status}>
@@ -157,6 +180,11 @@ export default function CreditQueue({
               <b>{euros(c.approvedAmount ?? c.amount)}</b>
               <KindPill kind={c.kind} />
               <RequestDate at={c.requestedAt} />
+              {r.fraudSuspected && (
+                <span className="fraud-badge" title={fraudTitle(r)}>
+                  <ShieldAlert size={12} aria-hidden="true" /> Fraude ?
+                </span>
+              )}
               <span className="credit-queue-links">
                 {/* Récapitulatif du dossier au survol, comme dans « Dossiers litiges » */}
                 <DossierRecap r={r} agent={agentName(r.assignee)} />
