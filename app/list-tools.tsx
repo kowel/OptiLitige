@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useConfirm } from './confirm-dialog';
 import { Bookmark, Check, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { EMPTY_ADVANCED, MAX_VIEWS, SOURCE_LABELS, countAdvanced } from './advanced-filters.mjs';
+import { FRAUD_FILTERS, FRAUD_LABEL } from './fraud-flag.mjs';
 import type { AdvancedFilters, ListFilters, SavedView } from './types';
 
 interface ListToolsProps {
@@ -168,6 +169,17 @@ export default function ListTools({
               <option value="">Tous</option>
               <option value="with">Avec un avoir</option>
               <option value="without">Sans avoir</option>
+            </select>
+          </label>
+          <label>
+            {FRAUD_LABEL}
+            <select value={adv.fraud || ''} onChange={(e) => set('fraud', e.target.value)}>
+              <option value="">Tous</option>
+              {Object.entries(FRAUD_FILTERS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
             </select>
           </label>
         </div>

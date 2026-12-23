@@ -1,4 +1,5 @@
 // Filtres avancés de la liste des dossiers et vues enregistrées par agent.
+import { matchesFraud } from './fraud-flag.mjs';
 
 export const EMPTY_ADVANCED = {
   brand: '',
@@ -9,6 +10,7 @@ export const EMPTY_ADVANCED = {
   min: '',
   max: '',
   credit: '', // with = au moins un avoir (émis ou demandé), without = aucun
+  fraud: '', // repère « Suspicion de fraude » : yes | no
 };
 
 export const SOURCE_LABELS = {
@@ -91,6 +93,7 @@ export function matchesAdvanced(record, adv, members = []) {
   if (max !== null && Number.isFinite(max) && value > max) return false;
   if (a.credit === 'with' && !hasCredit(record)) return false;
   if (a.credit === 'without' && hasCredit(record)) return false;
+  if (!matchesFraud(record, a.fraud)) return false;
   return true;
 }
 

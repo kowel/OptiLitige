@@ -1639,6 +1639,14 @@
     background: #4e3220;
     color: #efb394
 }
+:root[data-theme='dark'] .fraud-btn.on {
+    border-color: #de8794;
+    color: #ed96a1;
+    background: #4f2027
+}
+:root[data-theme='dark'] .fraud-badge {
+    background: #923c46
+}
 :root[data-theme='dark'] .reminder-chip {
     background: #291f4c
 }

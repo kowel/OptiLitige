@@ -1641,6 +1641,14 @@
     background: #4e3220;
     color: #efb394
 }
+:root[data-theme='dark'] .fraud-btn.on {
+    border-color: #de8794;
+    color: #ed96a1;
+    background: #4f2027
+}
+:root[data-theme='dark'] .fraud-badge {
+    background: #923c46
+}
 :root[data-theme='dark'] .reminder-chip {
     background: #121930
 }
@@ -4297,6 +4305,14 @@
     border: 1px solid #77523d;
     background: #4e3220;
     color: #efb394
+}
+:root[data-theme='dark'][data-dark='graphite'] .fraud-btn.on {
+    border-color: #de8794;
+    color: #ed96a1;
+    background: #4f2027
+}
+:root[data-theme='dark'][data-dark='graphite'] .fraud-badge {
+    background: #923c46
 }
 :root[data-theme='dark'][data-dark='graphite'] .reminder-chip {
     background: #27272c
@@ -7416,6 +7432,15 @@
     border: 1px solid #f3c7ad;
     background: #fff1e8;
     color: #b4521f
+}
+:root[data-theme='light'][data-light='ardoise'] .fraud-btn.on {
+    border-color: #c2364a;
+    color: #b42335;
+    background: #fde8eb
+}
+:root[data-theme='light'][data-light='ardoise'] .fraud-badge {
+    background: #b42335;
+    color: #ffffff
 }
 :root[data-theme='light'][data-light='ardoise'] .reminder-chip {
     background: #f6f7fa;

@@ -205,6 +205,7 @@ import {
   RefreshCw,
   Send,
   Link2,
+  ShieldAlert,
   ShieldCheck,
   LifeBuoy,
   Wrench,
@@ -247,6 +248,7 @@ import {
   lastImpatience,
   setImpatience,
 } from './impatience.mjs';
+import { FRAUD_LABEL, canFlagFraud, lastFraudFlag, setFraudFlag } from './fraud-flag.mjs';
 import MyData from './my-data';
 import DossierRecap from './dossier-recap';
 import { closeOnOverlay } from './overlay-close';
@@ -1350,6 +1352,13 @@ export default function App() {
           const error = setImpatience(copy, !!p.on, data.me, now);
           if (error) throw new Error(error);
           n.records = n.records.map((x, j) => (j === i ? copy : x));
+        } else if (p.action === 'fraud-flag') {
+          const i = n.records.findIndex((x) => x.id === p.id);
+          if (i < 0) throw new Error('Dossier introuvable');
+          const copy = { ...n.records[i] };
+          const error = setFraudFlag(copy, !!p.on, { ...me, role: view }, now);
+          if (error) throw new Error(error);
+          n.records = n.records.map((x, j) => (j === i ? copy : x));
         } else if (p.action === 'watch') {
           const { list, error } = toggleWatch(
             data.watchingByUser?.[me.email] || [],
@@ -1562,33 +1571,38 @@ export default function App() {
                                   ? IMPATIENT_LABEL +
                                     ' : repère posé, visible du Service Litige (sans notification)'
                                   : IMPATIENT_LABEL + ' : repère retiré'
-                                : p.action === 'watch'
+                                : p.action === 'fraud-flag'
                                   ? p.on
-                                    ? 'Vous suivez ce dossier : ses nouveautés arriveront dans la cloche (Abonnements)'
-                                    : 'Vous ne suivez plus ce dossier'
-                                  : p.action === 'comment'
-                                    ? 'Commentaire ajouté'
-                                    : p.action === 'create'
-                                      ? 'Dossier créé et transmis'
-                                      : p.action === 'list-update'
-                                        ? 'Liste enregistrée'
-                                        : p.action === 'edit-info'
-                                          ? 'Informations du dossier modifiées'
-                                          : p.action === 'view-add'
-                                            ? 'Vue enregistrée pour votre service'
-                                            : p.action === 'view-delete'
-                                              ? 'Vue supprimée'
-                                              : String(p.action).startsWith('credit-') &&
-                                                  p.action !== 'credit-settings'
-                                                ? 'Avoir mis à jour'
-                                                : p.action === 'voucher-add'
-                                                  ? (p.numbers as string[] | undefined)?.length ===
-                                                    1
-                                                    ? 'Bon de transport enregistré'
-                                                    : 'Bons de transport enregistrés'
-                                                  : p.action === 'voucher-delete'
-                                                    ? 'Bon de transport retiré'
-                                                    : 'Modifications enregistrées',
+                                    ? FRAUD_LABEL +
+                                      ' : repère posé, visible de tous les services (sans notification)'
+                                    : FRAUD_LABEL + ' : repère retiré'
+                                  : p.action === 'watch'
+                                    ? p.on
+                                      ? 'Vous suivez ce dossier : ses nouveautés arriveront dans la cloche (Abonnements)'
+                                      : 'Vous ne suivez plus ce dossier'
+                                    : p.action === 'comment'
+                                      ? 'Commentaire ajouté'
+                                      : p.action === 'create'
+                                        ? 'Dossier créé et transmis'
+                                        : p.action === 'list-update'
+                                          ? 'Liste enregistrée'
+                                          : p.action === 'edit-info'
+                                            ? 'Informations du dossier modifiées'
+                                            : p.action === 'view-add'
+                                              ? 'Vue enregistrée pour votre service'
+                                              : p.action === 'view-delete'
+                                                ? 'Vue supprimée'
+                                                : String(p.action).startsWith('credit-') &&
+                                                    p.action !== 'credit-settings'
+                                                  ? 'Avoir mis à jour'
+                                                  : p.action === 'voucher-add'
+                                                    ? (p.numbers as string[] | undefined)
+                                                        ?.length === 1
+                                                      ? 'Bon de transport enregistré'
+                                                      : 'Bons de transport enregistrés'
+                                                    : p.action === 'voucher-delete'
+                                                      ? 'Bon de transport retiré'
+                                                      : 'Modifications enregistrées',
         );
       // Ajout d'un compte : ses dossiers importés de SharePoint lui ont été rattachés
       if (claimed)
@@ -2444,6 +2458,7 @@ export default function App() {
       'Dernière clôture',
       'Réouvertures',
       'Délai total en jours',
+      FRAUD_LABEL,
     ];
     const rows = (Array.isArray(sourceRows) ? (sourceRows as Dossier[]) : filtered).map((x) => [
       x.ref,
@@ -2493,6 +2508,7 @@ export default function App() {
       x.closed || '',
       x.reopened.join(' | '),
       x.closed ? days(x.created, x.closed).toFixed(2) : '',
+      x.fraudSuspected ? 'Oui' : 'Non',
     ]);
     const cell = csvCell;
     const blob = new Blob(
@@ -3188,6 +3204,34 @@ export default function App() {
                           <Flame size={14} /> {IMPATIENT_LABEL}
                         </span>
                       )
+                    )}
+                    {/* Suspicion de fraude (23/12/2026) : tous les services, dossier résolu compris */}
+                    {canFlagFraud(demo ? view : me.role) && (
+                      <button
+                        type="button"
+                        className={'secondary fraud-btn' + (r.fraudSuspected ? ' on' : '')}
+                        aria-pressed={!!r.fraudSuspected}
+                        disabled={busy}
+                        title={(() => {
+                          if (!r.fraudSuspected)
+                            return 'Signaler un doute de fraude sur ce dossier (visible de tous les services)';
+                          const l = lastFraudFlag(r);
+                          return (
+                            (l ? 'Signalé par ' + l.name + ' le ' + dateTime(l.date) + '. ' : '') +
+                            'Cliquer pour retirer le repère'
+                          );
+                        })()}
+                        onClick={() =>
+                          action({
+                            action: 'fraud-flag',
+                            id: r.id,
+                            on: !r.fraudSuspected,
+                          } as ActionPayload)
+                        }
+                      >
+                        <ShieldAlert size={15} />
+                        {FRAUD_LABEL}
+                      </button>
                     )}
                     <button
                       type="button"
@@ -5142,6 +5186,11 @@ export default function App() {
                                           .join('\n')}
                                       >
                                         <Timer size={11} /> Hors délai
+                                      </span>
+                                    )}
+                                    {x.fraudSuspected && (
+                                      <span className="fraud-badge" title={FRAUD_LABEL}>
+                                        <ShieldAlert size={11} /> Fraude ?
                                       </span>
                                     )}
                                   </td>

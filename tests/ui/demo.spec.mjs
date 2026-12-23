@@ -1260,3 +1260,51 @@ test('Vue d’ensemble : filtres appliqués aux indicateurs, graphiques et derni
   await bar.getByRole('button', { name: 'Réinitialiser' }).click();
   await expect.poll(async () => Number(await count.textContent())).toBe(before);
 });
+
+test('Suspicion de fraude : bouton de la fiche, étiquette et filtres', async ({ page }) => {
+  await start(page);
+  await view(page, 'Service Litige').click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Dossiers litiges' }).click();
+  await page.locator('tbody tr').first().locator('.row-title').click();
+  const flag = page.getByRole('button', { name: 'Suspicion de fraude' });
+  await expect(flag).toHaveAttribute('aria-pressed', 'false');
+  await flag.click();
+  await expect(flag).toHaveAttribute('aria-pressed', 'true');
+  await expect(flag).toHaveAttribute('title', /Signalé par .+ Cliquer pour retirer/);
+  await page.getByRole('button', { name: 'Retour aux dossiers' }).click();
+  // Liste : étiquette sur la ligne, puis filtre
+  await expect(page.locator('tbody .fraud-badge')).toHaveCount(1);
+  await page.getByRole('button', { name: /Plus de filtres/ }).click();
+  const filter = page.locator('.panel.dossiers').getByLabel('Suspicion de fraude');
+  await filter.selectOption('yes');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await filter.selectOption('no');
+  await expect(page.locator('tbody .fraud-badge')).toHaveCount(0);
+  await filter.selectOption('');
+  // Vue d'ensemble et Analyses litiges : même filtre dans la barre
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: /Vue d’ensemble/ })
+    .click();
+  const overview = page.getByRole('region', { name: 'Filtres de la vue d’ensemble' });
+  await overview.getByLabel('Suspicion de fraude').selectOption('yes');
+  await expect(overview.locator('.afb-count b')).toHaveText('1');
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: /Analyses litiges/ })
+    .click();
+  const analytics = page.getByRole('region', { name: 'Filtres des analyses' });
+  await analytics.getByLabel('Suspicion de fraude').selectOption('yes');
+  await expect(analytics.locator('.afb-count b')).toHaveText('1');
+  // « Ma data » de la RC : même filtre
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: /Ma journée/ })
+    .click();
+  await view(page, 'Relation client').click();
+  await page
+    .locator('.sidebar')
+    .getByRole('button', { name: /Ma data/ })
+    .click();
+  await expect(page.locator('.my-data').getByLabel('Suspicion de fraude')).toBeVisible();
+});

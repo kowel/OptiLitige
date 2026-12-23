@@ -3,6 +3,7 @@ import { ArrowUpRight, FileBarChart, Filter, FolderOpen, RotateCcw } from 'lucid
 import PeriodPicker from './period-picker';
 import { ANALYTICS_LABELS, EMPTY_ANALYTICS, countAnalytics } from './analytics-filters.mjs';
 import { SOURCE_LABELS } from './advanced-filters.mjs';
+import { FRAUD_FILTERS } from './fraud-flag.mjs';
 
 export type AnalyticsFilters = typeof EMPTY_ANALYTICS;
 export interface AnalyticsOptions {
@@ -146,6 +147,7 @@ export default function AnalyticsFilterBar({
           ['Autre', 'Autre'],
           ['none', 'Non précisée'],
         ])}
+        {select('fraud', 'Avec ou sans', Object.entries(FRAUD_FILTERS))}
       </div>
     </section>
   );
