@@ -214,6 +214,18 @@ export function applyIssuedCredit(record, amount, number, date) {
 export const openCredits = (record) =>
   (record?.credits || []).filter((c) => OPEN_CREDIT_STATUSES.includes(c.status));
 
+/** « Avoirs à traiter » : montant à partir duquel une demande va dans l'onglet des gros avoirs */
+export const BIG_CREDIT = 1000;
+export const creditAmount = (c) => Number(c.approvedAmount ?? c.amount ?? 0);
+
+/**
+ * Onglet d'une demande dans « Avoirs à traiter », un seul par demande. La suspicion de fraude du
+ * dossier passe avant le montant (23/12/2026), qu'elle soit posée avant ou après la demande.
+ * @returns {'big' | 'small' | 'fraud'}
+ */
+export const creditTab = (record, credit) =>
+  record?.fraudSuspected ? 'fraud' : creditAmount(credit) >= BIG_CREDIT ? 'big' : 'small';
+
 const euros = (v) => Number(v).toFixed(2).replace('.', ',') + ' €';
 
 // Applique une action du circuit (b.action = credit-request / credit-decision / credit-issue /
