@@ -20,6 +20,21 @@ export const isFraud = (outcome) => clean(outcome).includes('fraude');
 //  2. s'il est fondé : ce qui s'est vraiment passé (colis perdu, retard, inversion…).
 // Le résultat reste un seul champ (outcome) : statistiques, rapports et imports ne changent pas.
 
+/** Filtre « Conclusion à la clôture » : choix en plus des résultats eux-mêmes (28/12/2026) */
+export const OUTCOME_FILTERS = {
+  fraud: 'Toutes les fraudes',
+  none: 'À qualifier (clos sans conclusion)',
+};
+
+/** Le dossier passe-t-il ce filtre ? (fraud, none, un résultat précis, ou vide : tous) */
+export function matchesOutcome(r, filter) {
+  if (!filter) return true;
+  const outcome = String(r?.outcome || '').trim();
+  if (filter === 'none') return !outcome && r?.status === 'Résolu';
+  if (filter === 'fraud') return isFraud(outcome);
+  return outcome === filter;
+}
+
 /** Résultat « non fondé » : livraison conforme ou fraude */
 export const isNotFounded = (outcome) =>
   clean(outcome) === 'livraison conforme' || isFraud(outcome);

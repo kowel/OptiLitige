@@ -4,6 +4,7 @@ import PeriodPicker from './period-picker';
 import { ANALYTICS_LABELS, EMPTY_ANALYTICS, countAnalytics } from './analytics-filters.mjs';
 import { SOURCE_LABELS } from './advanced-filters.mjs';
 import { FRAUD_FILTERS } from './fraud-flag.mjs';
+import { OUTCOME_FILTERS } from './outcomes.mjs';
 
 export type AnalyticsFilters = typeof EMPTY_ANALYTICS;
 export interface AnalyticsOptions {
@@ -11,6 +12,7 @@ export interface AnalyticsOptions {
   stores: string[];
   carriers: string[];
   types: string[];
+  outcomes: string[];
   products: string[];
   members: { email: string; name: string }[];
 }
@@ -126,6 +128,10 @@ export default function AnalyticsFilterBar({
         {showStore && select('store', 'Tous les magasins', plain(options.stores))}
         {select('carrier', 'Tous les transporteurs', plain(options.carriers))}
         {select('type', 'Tous les types', plain(options.types))}
+        {select('outcome', 'Toutes les conclusions', [
+          ...Object.entries(OUTCOME_FILTERS),
+          ...plain(options.outcomes),
+        ])}
         {select('productType', 'Tous les produits', plain(options.products))}
         {select('origin', 'Toutes les origines', plain(['Transport', 'Interne']))}
         {select('source', 'Tous les services', Object.entries(SOURCE_LABELS) as [string, string][])}

@@ -6,6 +6,7 @@
 //    e-mail viendra avec la connexion Microsoft 365 (voir le document « à finaliser avec l'IT »).
 import { EMPTY_ANALYTICS, filterAnalytics, ANALYTICS_LABELS } from './analytics-filters.mjs';
 import { FRAUD_FILTERS } from './fraud-flag.mjs';
+import { OUTCOME_FILTERS } from './outcomes.mjs';
 import { hasCredit, stakeOf } from './advanced-filters.mjs';
 import { isFraud } from './outcomes.mjs';
 
@@ -209,6 +210,7 @@ export function buildReport(records, period, filters = EMPTY_ANALYTICS, members 
       if (k === 'priority') return label + ' : ' + (v === 'urgent' ? 'urgents' : 'hors urgents');
       if (k === 'credit') return label + ' : ' + (v === 'with' ? 'avec avoir' : 'sans avoir');
       if (k === 'fraud') return label + ' : ' + (FRAUD_FILTERS[v] || v).toLowerCase();
+      if (k === 'outcome') return label + ' : ' + (OUTCOME_FILTERS[v] || v);
       return label + ' : ' + v;
     });
   return {

@@ -3,12 +3,14 @@
 import { SOURCE_LABELS, hasCredit, sourceOf } from './advanced-filters.mjs';
 import { ownerOf } from './dashboard-data.mjs';
 import { FRAUD_FILTERS, FRAUD_LABEL, matchesFraud } from './fraud-flag.mjs';
+import { OUTCOME_FILTERS, matchesOutcome } from './outcomes.mjs';
 
 export const EMPTY_ANALYTICS = {
   brand: '',
   store: '',
   carrier: '',
-  type: '',
+  type: '', // type choisi à la création
+  outcome: '', // conclusion à la clôture : un résultat, fraud (toutes) ou none (à qualifier)
   productType: '',
   origin: '',
   source: '', // service du créateur : RC, SAV, import
@@ -23,7 +25,8 @@ export const ANALYTICS_LABELS = {
   brand: 'Enseigne',
   store: 'Magasin',
   carrier: 'Transporteur',
-  type: 'Type de litige',
+  type: 'Type à l’ouverture',
+  outcome: 'Conclusion à la clôture',
   productType: 'Type de produit',
   origin: 'Origine',
   source: 'Service créateur',
@@ -42,6 +45,7 @@ export function matchesAnalytics(record, filters, members = []) {
   if (f.store && record.store !== f.store) return false;
   if (f.carrier && record.carrier !== f.carrier) return false;
   if (f.type && record.type !== f.type) return false;
+  if (!matchesOutcome(record, f.outcome)) return false;
   if (f.productType && record.productType !== f.productType) return false;
   if (f.origin && record.origin !== f.origin) return false;
   if (f.source && sourceOf(record, members) !== f.source) return false;
@@ -72,6 +76,7 @@ const VALUE_LABELS = {
   credit: { with: 'Avec avoir', without: 'Sans avoir' },
   imputation: { none: 'Non précisée' },
   fraud: FRAUD_FILTERS,
+  outcome: OUTCOME_FILTERS,
   source: SOURCE_LABELS,
 };
 export function describeAnalytics(filters, members = []) {

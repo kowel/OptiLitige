@@ -105,7 +105,7 @@ export default function ReportSettings({
           <div className="report-def-filters">
             {select(i, 'brand', 'Enseigne', options.brands)}
             {select(i, 'carrier', 'Transporteur', options.carriers)}
-            {select(i, 'type', 'Type de litige', options.types)}
+            {select(i, 'type', 'Type à l’ouverture', options.types)}
             {select(i, 'productType', 'Type de produit', options.products)}
             {select(i, 'store', 'Magasin', options.stores)}
             {select(i, 'origin', 'Origine', ['Transport', 'Interne'])}
