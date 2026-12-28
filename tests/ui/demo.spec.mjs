@@ -1329,6 +1329,25 @@ test('Vue d’ensemble : filtres appliqués aux indicateurs, graphiques et derni
   await expect.poll(async () => Number(await count.textContent())).toBe(before);
 });
 
+test('Analyses : filtre sur la conclusion à la clôture, repris dans la liste', async ({ page }) => {
+  await start(page);
+  await view(page, 'Admin').click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Analyses litiges' }).click();
+  const bar = page.getByRole('region', { name: 'Filtres des analyses' });
+  await expect(bar.getByLabel('Type à l’ouverture')).toBeVisible();
+  await bar.getByLabel('Période d’ouverture').first().selectOption('99999');
+  const count = bar.locator('.afb-count b');
+  const before = Number(await count.textContent());
+  await bar.getByLabel('Conclusion à la clôture').selectOption('Contestation de livraison');
+  await expect(bar).toContainText('1 filtre(s) actif(s)');
+  await expect.poll(async () => Number(await count.textContent())).toBeLessThan(before);
+  expect(Number(await count.textContent())).toBeGreaterThan(0);
+  await bar.getByRole('button', { name: /Voir les dossiers concernés/ }).click();
+  await expect(page.locator('.analytics-list-note')).toContainText(
+    'Conclusion à la clôture : Contestation de livraison',
+  );
+});
+
 test('Suspicion de fraude : bouton de la fiche, étiquette et filtres', async ({ page }) => {
   await start(page);
   await view(page, 'Service Litige').click();

@@ -142,7 +142,7 @@ export default function ListTools({
         <div className="advanced-filters">
           {select('brand', 'Enseigne', options.brands)}
           {select('carrier', 'Transporteur', options.carriers)}
-          {select('type', 'Type de litige', options.types)}
+          {select('type', 'Type à l’ouverture', options.types)}
           {select('productType', 'Type de produit', options.products)}
           {select('source', 'Créé par', Object.keys(SOURCE_LABELS), SOURCE_LABELS)}
           <label>

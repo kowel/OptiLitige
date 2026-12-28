@@ -98,3 +98,24 @@ test('filtres en clair pour le bandeau de la liste', () => {
     'Agent (créateur) : Auteur sans compte',
   ]);
 });
+
+test('conclusion à la clôture : résultat précis, toutes les fraudes, à qualifier', () => {
+  const list = [
+    { id: '1', type: 'Contestation de livraison', status: 'Résolu', outcome: 'Fraude étiquette' },
+    { id: '2', type: 'Contestation de livraison', status: 'Résolu', outcome: 'Livraison conforme' },
+    { id: '3', type: 'Contestation de livraison', status: 'Résolu', outcome: '' },
+    { id: '4', type: 'Contestation de livraison', status: 'Nouveau' },
+    { id: '5', type: 'Retard', status: 'Résolu', outcome: 'Contestation de livraison' },
+  ];
+  const ids = (f) => filterAnalytics(list, { ...EMPTY_ANALYTICS, ...f }).map((r) => r.id);
+  // Le type est celui de la création, pas la conclusion
+  assert.deepEqual(ids({ type: 'Contestation de livraison' }), ['1', '2', '3', '4']);
+  assert.deepEqual(ids({ outcome: 'Contestation de livraison' }), ['5']);
+  assert.deepEqual(ids({ outcome: 'fraud' }), ['1']);
+  // À qualifier : clos sans conclusion, pas les dossiers encore ouverts
+  assert.deepEqual(ids({ outcome: 'none' }), ['3']);
+  assert.deepEqual(ids({ type: 'Contestation de livraison', outcome: 'fraud' }), ['1']);
+  assert.deepEqual(describeAnalytics({ outcome: 'fraud' }), [
+    'Conclusion à la clôture : Toutes les fraudes',
+  ]);
+});
