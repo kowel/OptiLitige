@@ -468,8 +468,9 @@
 :root[data-theme='dark'] .top-description {
     background: #131725
 }
-:root[data-theme='dark'] .afb-grid label.on select {
-    box-shadow: 0 0 0 2px #8786e929
+:root[data-theme='dark'] .afb-chips button {
+    background: #131a32;
+    color: #aface4
 }
 :root[data-theme='dark'] .type-chart > div > div:first-child {
     color: #aeb4c9
@@ -3140,8 +3141,9 @@
 :root[data-theme='dark'][data-dark='graphite'] .top-description {
     background: #212125
 }
-:root[data-theme='dark'][data-dark='graphite'] .afb-grid label.on select {
-    box-shadow: 0 0 0 2px #9082e329
+:root[data-theme='dark'][data-dark='graphite'] .afb-chips button {
+    background: #28292e;
+    color: #b1a6de
 }
 :root[data-theme='dark'][data-dark='graphite'] .type-chart > div > div:first-child {
     color: #b9b9be
@@ -5921,15 +5923,34 @@
 :root[data-theme='light'][data-light='ardoise'] .credit-summary li {
     border: 1px solid var(--line)
 }
-:root[data-theme='light'][data-light='ardoise'] .afb-grid label {
+:root[data-theme='light'][data-light='ardoise'] .afb-groups {
+    border-top: 1px solid var(--line)
+}
+:root[data-theme='light'][data-light='ardoise'] .afb-groups h3 {
+    color: var(--ink)
+}
+:root[data-theme='light'][data-light='ardoise'] .afb-groups label {
     color: var(--muted)
 }
-:root[data-theme='light'][data-light='ardoise'] .afb-grid label.on span {
+:root[data-theme='light'][data-light='ardoise'] .afb-groups label.on > span:first-child {
     color: var(--purple)
 }
-:root[data-theme='light'][data-light='ardoise'] .afb-grid label.on select {
-    border-color: var(--purple);
-    box-shadow: 0 0 0 2px #5968c829
+:root[data-theme='light'][data-light='ardoise'] .afb-groups label.on select {
+    border-color: var(--purple)
+}
+:root[data-theme='light'][data-light='ardoise'] .text-btn.afb-toggle {
+    color: var(--purple)
+}
+:root[data-theme='light'][data-light='ardoise'] .afb-chips button {
+    background: #eff0f3;
+    color: #5d687f
+}
+:root[data-theme='light'][data-light='ardoise'] .afb-chips .afb-reset {
+    background: none;
+    color: var(--muted)
+}
+:root[data-theme='light'][data-light='ardoise'] .afb-chips button:hover {
+    text-decoration: underline
 }
 :root[data-theme='light'][data-light='ardoise'] .type-chart > div > div:first-child {
     color: #868a94

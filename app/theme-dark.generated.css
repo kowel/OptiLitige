@@ -466,8 +466,9 @@
 :root[data-theme='dark'] .top-description {
     background: #202539
 }
-:root[data-theme='dark'] .afb-grid label.on select {
-    box-shadow: 0 0 0 2px #9082e329
+:root[data-theme='dark'] .afb-chips button {
+    background: #31204f;
+    color: #b1a6de
 }
 :root[data-theme='dark'] .type-chart > div > div:first-child {
     color: #bcb0c7

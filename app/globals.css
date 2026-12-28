@@ -1543,29 +1543,133 @@ label.checkbox input {
   justify-content: flex-end;
   gap: 8px;
 }
-.afb-grid {
+/* Groupes de filtres sur 7 colonnes : 5 + 2, puis 4 + 3, pour que tout s'aligne */
+.afb-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
-.afb-grid label {
+.afb-g5 {
+  grid-column: span 5;
+}
+.afb-g4 {
+  grid-column: span 4;
+}
+.afb-g3 {
+  grid-column: span 3;
+}
+.afb-g2 {
+  grid-column: span 2;
+}
+.afb-groups h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.afb-groups > div > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.afb-groups label {
   display: flex;
   flex-direction: column;
   gap: 5px;
   margin: 0;
-  font-size: 13px;
+  min-width: 0;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted);
 }
-.afb-grid select {
+.afb-groups select {
   width: 100%;
+  text-overflow: ellipsis;
 }
-.afb-grid label.on span {
+.afb-groups label.on > span:first-child {
   color: var(--purple);
 }
-.afb-grid label.on select {
+.afb-groups label.on select {
   border-color: var(--purple);
-  box-shadow: 0 0 0 2px rgb(113 96 219 / 16%);
+}
+.text-btn.afb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--purple);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+/* Barre réduite : les filtres principaux sur une ligne */
+.afb-groups.afb-short {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  align-items: start;
+}
+/* Dates personnalisées : du … au … sous la période */
+.afb-period .period-picker,
+.afb-period .period-dates {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.afb-period .period-dates label {
+  flex-direction: row;
+  align-items: center;
+}
+.afb-period .period-dates input {
+  flex: 1;
+  min-width: 0;
+}
+/* Écran moyen : 5 colonnes sur trois rangées */
+@media (min-width: 1101px) and (max-width: 1450px) {
+  .afb-groups {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .afb-g4 {
+    order: 1;
+  }
+}
+@media (max-width: 1100px) {
+  .afb-groups {
+    display: block;
+  }
+  .afb-groups > div + div {
+    margin-top: 14px;
+  }
+  .afb-groups > div > div {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  }
+}
+.afb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.afb-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #efeaf8;
+  color: #5b45b0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.afb-chips .afb-reset {
+  background: none;
+  color: var(--muted);
+}
+.afb-chips button:hover {
+  text-decoration: underline;
 }
 .analytics-filter {
   display: flex;

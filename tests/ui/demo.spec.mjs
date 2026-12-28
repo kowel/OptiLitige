@@ -1342,6 +1342,28 @@ test('Analyses : filtre sur la conclusion à la clôture, repris dans la liste',
   await expect(bar).toContainText('1 filtre(s) actif(s)');
   await expect.poll(async () => Number(await count.textContent())).toBeLessThan(before);
   expect(Number(await count.textContent())).toBeGreaterThan(0);
+  // Pastille du filtre posé : un clic le retire ; un filtre replié reste compté sur le bouton
+  const chip = bar.getByRole('button', { name: 'Conclusion à la clôture : Contestation' });
+  await chip.click();
+  await expect(count).toHaveText(String(before));
+  await expect(chip).toHaveCount(0);
+  await bar.getByLabel('Conclusion à la clôture').selectOption('Contestation de livraison');
+  // Tous les filtres sont affichés, rangés par groupe
+  for (const name of ['Dossier', 'Ouvert par', 'Litige', 'Suites données'])
+    await expect(bar.getByRole('group', { name, exact: true })).toBeVisible();
+  await expect(bar.locator('.afb-groups select')).toHaveCount(14);
+  await bar.getByLabel('Priorité').selectOption('normal');
+  // Barre réduite : filtres principaux seulement, mais la pastille reste ; choix retenu sur le poste
+  await bar.getByRole('button', { name: 'Réduire les filtres' }).click();
+  await expect(bar.locator('.afb-groups select')).toHaveCount(5);
+  await expect(bar.getByLabel('Priorité', { exact: true })).toHaveCount(0);
+  await expect(bar.getByRole('button', { name: /^Priorité : / })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('optilitige-aide:barre-filtres'))).toBe(
+    'masquee',
+  );
+  await bar.getByRole('button', { name: 'Afficher tous les filtres' }).click();
+  await expect(bar.locator('.afb-groups select')).toHaveCount(14);
+  await bar.getByRole('button', { name: /^Priorité : / }).click();
   await bar.getByRole('button', { name: /Voir les dossiers concernés/ }).click();
   await expect(page.locator('.analytics-list-note')).toContainText(
     'Conclusion à la clôture : Contestation de livraison',
