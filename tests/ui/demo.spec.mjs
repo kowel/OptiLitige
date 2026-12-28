@@ -1348,12 +1348,21 @@ test('Analyses : filtre sur la conclusion à la clôture, repris dans la liste',
   await expect(count).toHaveText(String(before));
   await expect(chip).toHaveCount(0);
   await bar.getByLabel('Conclusion à la clôture').selectOption('Contestation de livraison');
-  const more = bar.getByRole('button', { name: /Autres filtres/ });
-  await expect(bar.getByLabel('Origine')).toHaveCount(0);
-  await more.click();
+  // Tous les filtres sont affichés, rangés par groupe
+  for (const name of ['Dossier', 'Ouvert par', 'Litige', 'Suites données'])
+    await expect(bar.getByRole('group', { name, exact: true })).toBeVisible();
+  await expect(bar.locator('.afb-groups select')).toHaveCount(14);
   await bar.getByLabel('Priorité').selectOption('normal');
-  await more.click();
-  await expect(more).toContainText('1');
+  // Barre réduite : filtres principaux seulement, mais la pastille reste ; choix retenu sur le poste
+  await bar.getByRole('button', { name: 'Réduire les filtres' }).click();
+  await expect(bar.locator('.afb-groups select')).toHaveCount(5);
+  await expect(bar.getByLabel('Priorité', { exact: true })).toHaveCount(0);
+  await expect(bar.getByRole('button', { name: /^Priorité : / })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('optilitige-aide:barre-filtres'))).toBe(
+    'masquee',
+  );
+  await bar.getByRole('button', { name: 'Afficher tous les filtres' }).click();
+  await expect(bar.locator('.afb-groups select')).toHaveCount(14);
   await bar.getByRole('button', { name: /^Priorité : / }).click();
   await bar.getByRole('button', { name: /Voir les dossiers concernés/ }).click();
   await expect(page.locator('.analytics-list-note')).toContainText(
@@ -1387,7 +1396,6 @@ test('Suspicion de fraude : bouton de la fiche, étiquette et filtres', async ({
     .getByRole('button', { name: /Vue d’ensemble/ })
     .click();
   const overview = page.getByRole('region', { name: 'Filtres de la vue d’ensemble' });
-  await overview.getByRole('button', { name: 'Autres filtres' }).click();
   await overview.getByLabel('Suspicion de fraude').selectOption('yes');
   await expect(overview.locator('.afb-count b')).toHaveText('1');
   await page
@@ -1395,7 +1403,6 @@ test('Suspicion de fraude : bouton de la fiche, étiquette et filtres', async ({
     .getByRole('button', { name: /Analyses litiges/ })
     .click();
   const analytics = page.getByRole('region', { name: 'Filtres des analyses' });
-  await analytics.getByRole('button', { name: 'Autres filtres' }).click();
   await analytics.getByLabel('Suspicion de fraude').selectOption('yes');
   await expect(analytics.locator('.afb-count b')).toHaveText('1');
   // « Ma data » de la RC : même filtre

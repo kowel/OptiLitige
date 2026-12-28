@@ -1,15 +1,15 @@
 'use client';
-import { useState } from 'react';
 import {
   ArrowUpRight,
   ChevronDown,
+  ChevronUp,
   FileBarChart,
   Filter,
   FolderOpen,
   RotateCcw,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { useHelpOpen, setHelpOpen } from './help-tip';
 import PeriodPicker from './period-picker';
 import {
   ANALYTICS_LABELS,
@@ -34,9 +34,10 @@ export interface AnalyticsOptions {
 
 // Grande barre de filtres en haut d'« Analyses & rapports » : période + critères.
 // Tout l'écran en dessous (indicateurs, graphiques, issues, tableau) suit ces choix.
-// Les critères les plus utiles restent visibles, les autres sont repliés dans « Autres filtres » ;
-// les filtres posés s'affichent en pastilles, à retirer d'un clic (28/12/2026).
-const MAIN: (keyof AnalyticsFilters)[] = ['brand', 'carrier', 'type', 'outcome'];
+// Tous les critères sont affichés, rangés par groupe ; « Réduire les filtres » ne garde que les
+// principaux (choix retenu sur le poste, commun aux deux barres). Les filtres posés sont rappelés
+// en pastilles, à retirer d'un clic, même quand la barre est réduite (28/12/2026).
+const DISPLAY = 'barre-filtres';
 
 export default function AnalyticsFilterBar({
   filters,
@@ -92,16 +93,27 @@ export default function AnalyticsFilterBar({
     </label>
   );
   const plain = (list: string[]) => list.map((v) => [v, v] as [string, string]);
-  const [open, setOpen] = useState(false);
   const activeKeys = (Object.keys(EMPTY_ANALYTICS) as (keyof AnalyticsFilters)[]).filter(
     (k) => filters[k],
   );
-  // Filtres posés parmi ceux de « Autres filtres » (le magasin est visible avec l'enseigne MAGASIN)
-  const hidden = activeKeys.filter(
-    (k) => !MAIN.includes(k) && !(k === 'store' && filters.brand === 'MAGASIN'),
-  ).length;
-  // Le magasin n'a de sens qu'avec l'enseigne « MAGASIN », ou sans enseigne choisie
-  const store = select('store', 'Tous', plain(options.stores));
+  const expanded = useHelpOpen(DISPLAY);
+  // Filtres principaux, présents dans les deux affichages
+  const periodField = showPeriod && (
+    <label className="afb-period">
+      <span>Période d’ouverture</span>
+      <PeriodPicker value={period} onChange={onPeriod} label="Période d’ouverture" />
+    </label>
+  );
+  const brandField = select('brand', 'Toutes', plain(options.brands));
+  const storeField =
+    (!filters.brand || filters.brand === 'MAGASIN') &&
+    select('store', 'Tous', plain(options.stores));
+  const carrierField = select('carrier', 'Tous', plain(options.carriers));
+  const typeField = select('type', 'Tous', plain(options.types));
+  const outcomeField = select('outcome', 'Toutes', [
+    ...Object.entries(OUTCOME_FILTERS),
+    ...plain(options.outcomes),
+  ]);
 
   return (
     <section className="analytics-filter-bar" aria-label={title}>
@@ -114,6 +126,15 @@ export default function AnalyticsFilterBar({
           {showPeriod && ' de la période'}
           {active > 0 && <em> · {active} filtre(s) actif(s)</em>}
         </span>
+        <button
+          type="button"
+          className="text-btn afb-toggle"
+          aria-expanded={expanded}
+          onClick={() => setHelpOpen(DISPLAY, !expanded)}
+        >
+          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}{' '}
+          {expanded ? 'Réduire les filtres' : 'Afficher tous les filtres'}
+        </button>
         <div className="afb-actions">
           {onReport && (
             <button type="button" className="secondary" onClick={onReport}>
@@ -136,47 +157,19 @@ export default function AnalyticsFilterBar({
           </button>
         </div>
       </div>
-      <div className="afb-grid">
-        {showPeriod && (
-          <label className="afb-period">
-            <span>Période d’ouverture</span>
-            <PeriodPicker value={period} onChange={onPeriod} label="Période d’ouverture" />
-          </label>
-        )}
-        {select('brand', 'Toutes', plain(options.brands))}
-        {filters.brand === 'MAGASIN' && store}
-        {select('carrier', 'Tous', plain(options.carriers))}
-        {select('type', 'Tous', plain(options.types))}
-        {select('outcome', 'Toutes', [
-          ...Object.entries(OUTCOME_FILTERS),
-          ...plain(options.outcomes),
-        ])}
-        <button
-          type="button"
-          className={'afb-more' + (open ? ' open' : '')}
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          <SlidersHorizontal size={15} /> Autres filtres
-          {hidden > 0 && <b>{hidden}</b>}
-          <ChevronDown size={15} className="afb-chevron" />
-        </button>
-      </div>
-      {open && (
+      {expanded ? (
         <div className="afb-groups">
-          <div role="group" aria-label="Dossier">
+          <div role="group" aria-label="Dossier" className="afb-g5">
             <h3>Dossier</h3>
             <div>
-              {!filters.brand && store}
-              {select('productType', 'Tous', plain(options.products))}
+              {periodField}
+              {brandField}
+              {storeField}
+              {carrierField}
               {select('origin', 'Toutes', plain(['Transport', 'Interne']))}
-              {select('priority', 'Toutes', [
-                ['urgent', 'Urgents seulement'],
-                ['normal', 'Hors urgents'],
-              ])}
             </div>
           </div>
-          <div role="group" aria-label="Ouvert par">
+          <div role="group" aria-label="Ouvert par" className="afb-g2">
             <h3>Ouvert par</h3>
             <div>
               {select('source', 'Tous', Object.entries(SOURCE_LABELS) as [string, string][])}
@@ -186,7 +179,19 @@ export default function AnalyticsFilterBar({
               ])}
             </div>
           </div>
-          <div role="group" aria-label="Suites données">
+          <div role="group" aria-label="Litige" className="afb-g4">
+            <h3>Litige</h3>
+            <div>
+              {typeField}
+              {outcomeField}
+              {select('productType', 'Tous', plain(options.products))}
+              {select('priority', 'Toutes', [
+                ['urgent', 'Urgents seulement'],
+                ['normal', 'Hors urgents'],
+              ])}
+            </div>
+          </div>
+          <div role="group" aria-label="Suites données" className="afb-g3">
             <h3>Suites données</h3>
             <div>
               {select('credit', 'Avec ou sans', [
@@ -202,6 +207,15 @@ export default function AnalyticsFilterBar({
               {select('fraud', 'Avec ou sans', Object.entries(FRAUD_FILTERS))}
             </div>
           </div>
+        </div>
+      ) : (
+        <div className="afb-groups afb-short">
+          {periodField}
+          {brandField}
+          {filters.brand === 'MAGASIN' && storeField}
+          {carrierField}
+          {typeField}
+          {outcomeField}
         </div>
       )}
       {active > 0 && (
