@@ -1342,6 +1342,19 @@ test('Analyses : filtre sur la conclusion à la clôture, repris dans la liste',
   await expect(bar).toContainText('1 filtre(s) actif(s)');
   await expect.poll(async () => Number(await count.textContent())).toBeLessThan(before);
   expect(Number(await count.textContent())).toBeGreaterThan(0);
+  // Pastille du filtre posé : un clic le retire ; un filtre replié reste compté sur le bouton
+  const chip = bar.getByRole('button', { name: 'Conclusion à la clôture : Contestation' });
+  await chip.click();
+  await expect(count).toHaveText(String(before));
+  await expect(chip).toHaveCount(0);
+  await bar.getByLabel('Conclusion à la clôture').selectOption('Contestation de livraison');
+  const more = bar.getByRole('button', { name: /Autres filtres/ });
+  await expect(bar.getByLabel('Origine')).toHaveCount(0);
+  await more.click();
+  await bar.getByLabel('Priorité').selectOption('normal');
+  await more.click();
+  await expect(more).toContainText('1');
+  await bar.getByRole('button', { name: /^Priorité : / }).click();
   await bar.getByRole('button', { name: /Voir les dossiers concernés/ }).click();
   await expect(page.locator('.analytics-list-note')).toContainText(
     'Conclusion à la clôture : Contestation de livraison',
@@ -1374,6 +1387,7 @@ test('Suspicion de fraude : bouton de la fiche, étiquette et filtres', async ({
     .getByRole('button', { name: /Vue d’ensemble/ })
     .click();
   const overview = page.getByRole('region', { name: 'Filtres de la vue d’ensemble' });
+  await overview.getByRole('button', { name: 'Autres filtres' }).click();
   await overview.getByLabel('Suspicion de fraude').selectOption('yes');
   await expect(overview.locator('.afb-count b')).toHaveText('1');
   await page
@@ -1381,6 +1395,7 @@ test('Suspicion de fraude : bouton de la fiche, étiquette et filtres', async ({
     .getByRole('button', { name: /Analyses litiges/ })
     .click();
   const analytics = page.getByRole('region', { name: 'Filtres des analyses' });
+  await analytics.getByRole('button', { name: 'Autres filtres' }).click();
   await analytics.getByLabel('Suspicion de fraude').selectOption('yes');
   await expect(analytics.locator('.afb-count b')).toHaveText('1');
   // « Ma data » de la RC : même filtre

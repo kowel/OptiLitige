@@ -1,7 +1,22 @@
 'use client';
-import { ArrowUpRight, FileBarChart, Filter, FolderOpen, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  FileBarChart,
+  Filter,
+  FolderOpen,
+  RotateCcw,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import PeriodPicker from './period-picker';
-import { ANALYTICS_LABELS, EMPTY_ANALYTICS, countAnalytics } from './analytics-filters.mjs';
+import {
+  ANALYTICS_LABELS,
+  EMPTY_ANALYTICS,
+  countAnalytics,
+  describeAnalytics,
+} from './analytics-filters.mjs';
 import { SOURCE_LABELS } from './advanced-filters.mjs';
 import { FRAUD_FILTERS } from './fraud-flag.mjs';
 import { OUTCOME_FILTERS } from './outcomes.mjs';
@@ -19,6 +34,10 @@ export interface AnalyticsOptions {
 
 // Grande barre de filtres en haut d'« Analyses & rapports » : période + critères.
 // Tout l'écran en dessous (indicateurs, graphiques, issues, tableau) suit ces choix.
+// Les critères les plus utiles restent visibles, les autres sont repliés dans « Autres filtres » ;
+// les filtres posés s'affichent en pastilles, à retirer d'un clic (28/12/2026).
+const MAIN: (keyof AnalyticsFilters)[] = ['brand', 'carrier', 'type', 'outcome'];
+
 export default function AnalyticsFilterBar({
   filters,
   onChange,
@@ -73,7 +92,16 @@ export default function AnalyticsFilterBar({
     </label>
   );
   const plain = (list: string[]) => list.map((v) => [v, v] as [string, string]);
-  const showStore = !filters.brand || filters.brand === 'MAGASIN';
+  const [open, setOpen] = useState(false);
+  const activeKeys = (Object.keys(EMPTY_ANALYTICS) as (keyof AnalyticsFilters)[]).filter(
+    (k) => filters[k],
+  );
+  // Filtres posés parmi ceux de « Autres filtres » (le magasin est visible avec l'enseigne MAGASIN)
+  const hidden = activeKeys.filter(
+    (k) => !MAIN.includes(k) && !(k === 'store' && filters.brand === 'MAGASIN'),
+  ).length;
+  // Le magasin n'a de sens qu'avec l'enseigne « MAGASIN », ou sans enseigne choisie
+  const store = select('store', 'Tous', plain(options.stores));
 
   return (
     <section className="analytics-filter-bar" aria-label={title}>
@@ -87,15 +115,6 @@ export default function AnalyticsFilterBar({
           {active > 0 && <em> · {active} filtre(s) actif(s)</em>}
         </span>
         <div className="afb-actions">
-          {active > 0 && (
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => onChange({ ...EMPTY_ANALYTICS })}
-            >
-              <RotateCcw size={15} /> Réinitialiser
-            </button>
-          )}
           {onReport && (
             <button type="button" className="secondary" onClick={onReport}>
               <FileBarChart size={15} /> Rapport (PDF)
@@ -124,37 +143,83 @@ export default function AnalyticsFilterBar({
             <PeriodPicker value={period} onChange={onPeriod} label="Période d’ouverture" />
           </label>
         )}
-        {select('brand', 'Toutes les enseignes', plain(options.brands))}
-        {showStore && select('store', 'Tous les magasins', plain(options.stores))}
-        {select('carrier', 'Tous les transporteurs', plain(options.carriers))}
-        {select('type', 'Tous les types', plain(options.types))}
-        {select('outcome', 'Toutes les conclusions', [
+        {select('brand', 'Toutes', plain(options.brands))}
+        {filters.brand === 'MAGASIN' && store}
+        {select('carrier', 'Tous', plain(options.carriers))}
+        {select('type', 'Tous', plain(options.types))}
+        {select('outcome', 'Toutes', [
           ...Object.entries(OUTCOME_FILTERS),
           ...plain(options.outcomes),
         ])}
-        {select('productType', 'Tous les produits', plain(options.products))}
-        {select('origin', 'Toutes les origines', plain(['Transport', 'Interne']))}
-        {select('source', 'Tous les services', Object.entries(SOURCE_LABELS) as [string, string][])}
-        {select('assignee', 'Tous les agents', [
-          ['none', 'Auteur sans compte'],
-          ...options.members.map((m) => [m.email, m.name || m.email] as [string, string]),
-        ])}
-        {select('priority', 'Toutes', [
-          ['urgent', 'Urgents seulement'],
-          ['normal', 'Hors urgents'],
-        ])}
-        {select('credit', 'Avec ou sans', [
-          ['with', 'Avec avoir'],
-          ['without', 'Sans avoir'],
-        ])}
-        {select('imputation', 'Toutes', [
-          ['Interne', 'Interne'],
-          ['Transporteur', 'Transporteur'],
-          ['Autre', 'Autre'],
-          ['none', 'Non précisée'],
-        ])}
-        {select('fraud', 'Avec ou sans', Object.entries(FRAUD_FILTERS))}
+        <button
+          type="button"
+          className={'afb-more' + (open ? ' open' : '')}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <SlidersHorizontal size={15} /> Autres filtres
+          {hidden > 0 && <b>{hidden}</b>}
+          <ChevronDown size={15} className="afb-chevron" />
+        </button>
       </div>
+      {open && (
+        <div className="afb-groups">
+          <div role="group" aria-label="Dossier">
+            <h3>Dossier</h3>
+            <div>
+              {!filters.brand && store}
+              {select('productType', 'Tous', plain(options.products))}
+              {select('origin', 'Toutes', plain(['Transport', 'Interne']))}
+              {select('priority', 'Toutes', [
+                ['urgent', 'Urgents seulement'],
+                ['normal', 'Hors urgents'],
+              ])}
+            </div>
+          </div>
+          <div role="group" aria-label="Ouvert par">
+            <h3>Ouvert par</h3>
+            <div>
+              {select('source', 'Tous', Object.entries(SOURCE_LABELS) as [string, string][])}
+              {select('assignee', 'Tous', [
+                ['none', 'Auteur sans compte'],
+                ...options.members.map((m) => [m.email, m.name || m.email] as [string, string]),
+              ])}
+            </div>
+          </div>
+          <div role="group" aria-label="Suites données">
+            <h3>Suites données</h3>
+            <div>
+              {select('credit', 'Avec ou sans', [
+                ['with', 'Avec avoir'],
+                ['without', 'Sans avoir'],
+              ])}
+              {select('imputation', 'Toutes', [
+                ['Interne', 'Interne'],
+                ['Transporteur', 'Transporteur'],
+                ['Autre', 'Autre'],
+                ['none', 'Non précisée'],
+              ])}
+              {select('fraud', 'Avec ou sans', Object.entries(FRAUD_FILTERS))}
+            </div>
+          </div>
+        </div>
+      )}
+      {active > 0 && (
+        <div className="afb-chips">
+          {activeKeys.map((k) => (
+            <button key={k} type="button" title="Retirer ce filtre" onClick={() => set(k, '')}>
+              {describeAnalytics({ [k]: filters[k] }, options.members)[0]} <X size={13} />
+            </button>
+          ))}
+          <button
+            type="button"
+            className="afb-reset"
+            onClick={() => onChange({ ...EMPTY_ANALYTICS })}
+          >
+            <RotateCcw size={13} /> Réinitialiser
+          </button>
+        </div>
+      )}
     </section>
   );
 }
