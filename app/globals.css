@@ -1543,17 +1543,38 @@ label.checkbox input {
   justify-content: flex-end;
   gap: 8px;
 }
-.afb-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+/* Groupes de filtres sur 7 colonnes : 5 + 2, puis 4 + 3, pour que tout s'aligne */
+.afb-groups {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.afb-g5 {
+  grid-column: span 5;
+}
+.afb-g4 {
+  grid-column: span 4;
+}
+.afb-g3 {
+  grid-column: span 3;
+}
+.afb-g2 {
+  grid-column: span 2;
+}
+.afb-groups h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.afb-groups > div > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 12px;
+  align-items: start;
 }
-.afb-grid > label {
-  flex: 1 1 170px;
-  max-width: 300px;
-}
-.afb-grid > label,
 .afb-groups label {
   display: flex;
   flex-direction: column;
@@ -1564,101 +1585,66 @@ label.checkbox input {
   font-weight: 600;
   color: var(--muted);
 }
-.afb-grid select,
 .afb-groups select {
   width: 100%;
   text-overflow: ellipsis;
 }
-.afb-grid label.on > span:first-child,
 .afb-groups label.on > span:first-child {
   color: var(--purple);
 }
-.afb-grid label.on select,
 .afb-groups label.on select {
   border-color: var(--purple);
 }
-/* Dates personnalisées : du … au … sur la même ligne que la période */
-.afb-grid > .afb-period:has(.period-dates) {
-  flex: 1 1 460px;
-  max-width: 520px;
-}
-.afb-period .period-picker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.afb-period .period-picker > select {
-  flex: 1 1 150px;
-}
-.afb-period .period-dates {
-  display: flex;
-  gap: 8px;
-}
-.afb-period .period-dates label {
-  margin: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-}
-.afb-more {
-  height: 44px;
+.text-btn.afb-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
+  gap: 4px;
   color: var(--purple);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  white-space: nowrap;
 }
-.afb-more b {
-  min-width: 20px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--purple);
-  color: #ffffff;
-  font-size: 11.5px;
-  text-align: center;
+/* Barre réduite : les filtres principaux sur une ligne */
+.afb-groups.afb-short {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  align-items: start;
 }
-.afb-chevron {
-  transition: transform 0.15s;
-}
-.afb-more.open .afb-chevron {
-  transform: rotate(180deg);
-}
-.afb-groups {
+/* Dates personnalisées : du … au … sous la période */
+.afb-period .period-picker,
+.afb-period .period-dates {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px 28px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
-.afb-groups > div {
-  flex: 3 1 400px;
+.afb-period .period-dates label {
+  flex-direction: row;
+  align-items: center;
 }
-.afb-groups > div:first-child {
-  flex: 4 1 540px;
+.afb-period .period-dates input {
+  flex: 1;
+  min-width: 0;
 }
-.afb-groups > div:nth-child(2) {
-  flex: 2 1 264px;
+/* Écran moyen : 5 colonnes sur trois rangées */
+@media (min-width: 1101px) and (max-width: 1450px) {
+  .afb-groups {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .afb-g4 {
+    order: 1;
+  }
 }
-.afb-groups h3 {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: var(--ink);
-}
-.afb-groups > div > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.afb-groups label {
-  flex: 1 1 120px;
-  max-width: 240px;
+@media (max-width: 1100px) {
+  .afb-groups {
+    display: block;
+  }
+  .afb-groups > div + div {
+    margin-top: 14px;
+  }
+  .afb-groups > div > div {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  }
 }
 .afb-chips {
   display: flex;
