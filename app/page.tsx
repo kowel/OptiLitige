@@ -1919,7 +1919,7 @@ export default function App() {
     page === 'analytics' ? filterAnalytics(records, aFilters, data.members) : records;
   const listOf = (
     base: string[] | undefined,
-    key: 'brand' | 'carrier' | 'type' | 'productType' | 'store',
+    key: 'brand' | 'carrier' | 'type' | 'productType' | 'store' | 'outcome',
     sort = true,
   ) => {
     const all = [
@@ -1934,6 +1934,7 @@ export default function App() {
           stores: listOf(data.catalogs?.stores || stores, 'store'),
           carriers: listOf(data.catalogs?.carriers || carriers, 'carrier'),
           types: listOf(data.types, 'type'),
+          outcomes: listOf(data.catalogs?.outcomes || outcomes, 'outcome'),
           products: listOf(data.catalogs?.products || products, 'productType', false),
           // Filtre « Agent (créateur) » : comptes actifs, puis auteurs de dossiers repris de
           // SharePoint qui n'ont pas de compte (comptés sous leur nom)
@@ -1952,7 +1953,15 @@ export default function App() {
               .map((o) => ({ email: o, name: o + ' (sans compte)' })),
           ],
         }
-      : { brands: [], stores: [], carriers: [], types: [], products: [], members: [] };
+      : {
+          brands: [],
+          stores: [],
+          carriers: [],
+          types: [],
+          outcomes: [],
+          products: [],
+          members: [],
+        };
   const creditSettings = data.creditSettings || DEFAULT_CREDIT_SETTINGS;
   const slaRules = data.sla || DEFAULT_SLA,
     lateOf = (x: Dossier) => lateRules(x, slaRules, slaNow),
